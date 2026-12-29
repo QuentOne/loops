@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "Create root main.tex with a short reading note and graded entries for the plainly false statements, each with source page, exact quote, what fails, corrected statement, full proof and what survives.",
     "measure": "Test passes. Every confirmed error has an entry with page, exact quote, grade (false / proof gap / missing hypothesis / presentation), corrected statement and proof or counterexample; a chapter-by-chapter table states what was checked. A reviewer can re-derive each entry.",
     "critique": "The guide is mostly sound, so this could become quibbles: grade entries and put mathematics first. A wrong correction is worse than the original. The test only proves that LaTeX compiles, so correctness rests on independent re-derivation. The student reads two documents. Lead with the false statements; the nowhere-differentiability proof is the most valuable single entry.",
-    "accepted": 0
+    "accepted": 1
   },
   "paths": [
     {
@@ -54,13 +54,23 @@
       "reason": "Many sessions of transcription before the student gains anything, with new typos and lost figures. The owner may still have the source, which would make the work a waste. Corrections entries can be pasted in later, so little is lost by waiting."
     }
   ],
-  "batch": null,
+  "batch": {
+    "branch": "claude/nightdesk-batch-a290c4ba",
+    "ideas": [
+      {
+        "title": "Start the corrections companion with three false statements",
+        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+        "plan": "Need: a student revising from source.pdf can memorise false claims. Evidence, read on the pages: p.9 Ex 2.10 says ES_n=0 for all n though X_1=-1 a.s.; p.12 Kelly box says betting more than Kelly eventually ruins the gambler; p.26 Intuition says that when K has infinite mass near 0 only the compensated sum converges and the absolute sum diverges.\nDesign: new root main.tex, plain article class with common AMS packages, readable alone. A short note says what it is, that source.pdf is unchanged, how entries are graded (false, proof gap, missing hypothesis, presentation) and that the course notes were not available. Each entry has the same parts: source page and exact quote, what fails, corrected statement, proof, what survives.\nEntry 1: ES_n=-1 for n>=1; still a martingale for n>=1, not from S_0=0; a.s. limits survive; ES_n^- = ES_n^+ + 1, both tend to infinity.\nEntry 2: for 1/2<p<1 and constant fraction f in [0,1), growth rate g(f)=p log(1+f)+q log(1-f) has a unique zero f_c in (p-q,1); wealth tends to infinity below f_c and to 0 above it; treat f=f_c honestly.\nEntry 3: for a Levy measure K the jumps of size at most 1 up to time t>0 are absolutely summable a.s. iff the integral of |y| over 0<|y|<=1 is finite, and otherwise the sum is infinite a.s.; Gamma counterexample K(dy)=e^{-y}/y dy on y>0.\nRisks: a wrong correction is worse than the original, so every step is justified and named theorems have their hypotheses checked. Compiling proves nothing about the mathematics; review must re-derive it. Must build with both latexmk and tectonic."
+      }
+    ],
+    "head": "33bccfe5ae2144b86b2515005d25c436a7bcf79c"
+  },
   "drops": 0,
   "wake": 0,
   "tests": "Passed · attempt 2",
-  "review": "Waiting for the reviewer",
+  "review": "Accepted · 33bccfe5ae2144b86b2515005d25c436a7bcf79c",
   "blocker": "",
-  "rounds": 1,
+  "rounds": 2,
   "lastAssessment": 0,
   "ideas": 0,
   "serial": 1,
@@ -68,9 +78,9 @@
   "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
   "lease": {
     "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
-    "until": 1798590014893
+    "until": 1798590081457
   },
-  "updated": "2026-12-29T23:45:14.892Z",
+  "updated": "2026-12-29T23:46:21.457Z",
   "idea": {
     "id": 1,
     "title": "Start the corrections companion with three false statements",
@@ -88,6 +98,7 @@
     "attempt": 2,
     "failures": 1,
     "base": "bc4a24906d72648250cb61400cf0e4bc31097c84",
-    "head": "33bccfe5ae2144b86b2515005d25c436a7bcf79c"
+    "head": "33bccfe5ae2144b86b2515005d25c436a7bcf79c",
+    "verdict": "accept"
   }
 }
