@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -58,9 +58,9 @@
   "drops": 0,
   "wake": 0,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for the reviewer",
+  "review": "Changes requested · e0aa00594b2b8e1b3c455c10835ba5785bf0b82f",
   "blocker": "",
-  "rounds": 0,
+  "rounds": 1,
   "lastAssessment": 0,
   "ideas": 0,
   "serial": 1,
@@ -68,9 +68,9 @@
   "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
   "lease": {
     "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
-    "until": 1798589819750
+    "until": 1798589877202
   },
-  "updated": "2026-12-29T23:41:59.750Z",
+  "updated": "2026-12-29T23:42:57.202Z",
   "idea": {
     "id": 1,
     "title": "Start the corrections companion with three false statements",
@@ -88,6 +88,7 @@
     "attempt": 1,
     "failures": 0,
     "base": "bc4a24906d72648250cb61400cf0e4bc31097c84",
-    "head": "e0aa00594b2b8e1b3c455c10835ba5785bf0b82f"
+    "head": "e0aa00594b2b8e1b3c455c10835ba5785bf0b82f",
+    "verdict": "revise"
   }
 }
