@@ -69,8 +69,11 @@ each step well within that. The owner's goal outranks lessons, paths and agents.
   is 2 or 5 a further failure is the third or sixth: include a real redesign.
 - **assess** → compare the path with its measure and the goal, then `assess`:
   `{"decision":"continue","evidence":"criteria met, test and review evidence, what is missing"}`.
-  Use `finished` when the measure is met by accepted work and `stalled` when
-  more work is unlikely to pay off. Both lead to a new exploration.
+  Use `finished` when accepted work meets the measure and does what the goal
+  asks. This ends the whole job, so do not invent more work. Use `stalled` when
+  more work is unlikely to pay off; that leads to a new exploration.
+- **finish** → `finish`, without JSON. It publishes the final pull request, which
+  also removes the goal when the owner merges it. Then this start is done.
 
 Accepted ideas collect in one batch pull request. Accepted is not merged: only
 the owner merges. End with a short report: path, ideas accepted or dropped,
