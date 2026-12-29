@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "assess",
+  "phase": "plan",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -75,9 +75,9 @@
   "wake": 2,
   "tests": "Passed · attempt 1",
   "review": "Accepted · 07d5132d6953f758b6a641449df2b2090f48b004",
-  "blocker": "",
+  "blocker": "Pilot complete. Stop and start a new run to continue.",
   "rounds": 3,
-  "lastAssessment": 0,
+  "lastAssessment": 3,
   "ideas": 2,
   "serial": 2,
   "pulls": [
@@ -86,10 +86,6 @@
     }
   ],
   "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
-  "lease": {
-    "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
-    "until": 1798590380782
-  },
-  "updated": "2026-12-29T23:51:20.780Z",
+  "updated": "2026-12-29T23:51:41.082Z",
   "afterAssessment": "plan"
 }
