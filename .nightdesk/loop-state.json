@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "phase": "explore",
+  "direction": "Exploring",
+  "project": "",
+  "path": null,
+  "paths": [],
+  "batch": null,
+  "drops": 0,
+  "wake": 0,
+  "tests": "Not run",
+  "review": "Not requested",
+  "blocker": "",
+  "rounds": 0,
+  "lastAssessment": 0,
+  "ideas": 0,
+  "serial": 0,
+  "pulls": [],
+  "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
+  "lease": {
+    "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
+    "until": 1798589184519
+  },
+  "updated": "2026-12-29T23:31:24.518Z"
+}
