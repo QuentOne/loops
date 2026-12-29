@@ -1,0 +1,326 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+
+% To add an entry, start a new \section and use the same parts in this order:
+% Source, Grade, What fails, Corrected statement, Proof (a proof environment),
+% What survives.
+\newcommand{\entrypart}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}
+
+\title{Corrections to the Advanced Probability mastery guide\\
+(\texttt{source.pdf})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{About this document}
+This is a companion to the guide in \texttt{source.pdf}. It records statements
+in the guide that need correction, with proofs of the corrected versions.
+\texttt{source.pdf} itself is unchanged. Page numbers refer to its pages. The
+course notes and example sheets were not available, so nothing here has been
+checked against their statements or conventions. A part of the guide with no
+entry here should not be taken as verified.
+
+Each entry has one of the following grades.
+\begin{description}
+  \item[False] A statement in the guide is untrue as written.
+  \item[Proof gap] The argument given does not establish the statement.
+  \item[Missing hypothesis] The statement needs an assumption that the guide
+  does not make.
+  \item[Presentation] The mathematics is right but the wording or notation can
+  mislead.
+\end{description}
+
+%----------------------------------------------------------------------------
+\section{Exercise 2.10: the mean of \texorpdfstring{$S_n$}{S\_n} is
+\texorpdfstring{$-1$}{-1}, not \texorpdfstring{$0$}{0}}
+
+\entrypart{Source} Page 9. The exercise takes $X_n$ independent,
+$\PP(X_n=-1/p_n)=p_n$, $\PP(X_n=1/q_n)=q_n$, $p_n=n^{-2}$, $q_n=1-p_n$, and
+$S_n=X_1+\dots+X_n$. The solution says
+\begin{quote}
+``$\EE X_n=p_n(-1/p_n)+q_n(1/q_n)=-1+1=0$, so $(S_n)$ is a martingale by 2.1.
+(For $n=1$, $p_1=1$ and $X_1=-1$ a.s.)''
+\end{quote}
+and the discussion after it says
+\begin{quote}
+``$\EE S_n=0$ for all $n$ while $S_n\to\infty$'' \quad and \quad
+``by Fatou $\EE S_n^-=\EE S_n^+\to\infty$.''
+\end{quote}
+
+\entrypart{Grade} False.
+
+\entrypart{What fails} Here $p_1=1$ and $q_1=0$, so the value $1/q_1$ is
+undefined. It is taken with probability $q_1=0$, and we read the definition as
+$X_1=-1$ a.s., as the guide does. Then $\EE X_1=-1$: the computation
+$-1+1=0$ is valid only for $n\ge2$. Consequently $\EE S_n=-1$, not $0$, and
+$\EE S_n^-$ is not equal to $\EE S_n^+$.
+
+\entrypart{Corrected statement} Let $\mathcal F_n=\sigma(X_1,\dots,X_n)$. Then:
+\begin{enumerate}
+  \item $\EE S_n=-1$ for all $n\ge1$;
+  \item $(S_n)_{n\ge1}$ is a martingale for $(\mathcal F_n)_{n\ge1}$, but it is
+  not a martingale if it is started from $S_0=0$;
+  \item $S_n/n\to1$ a.s., and hence $S_n\to\infty$ a.s.;
+  \item $\EE S_n^-=\EE S_n^++1$ for all $n\ge1$, and both sides tend to
+  infinity.
+\end{enumerate}
+
+\begin{proof}
+(1) We have $\EE X_1=-1$. For $n\ge2$, $0<p_n<1$, so
+$\EE X_n=p_n(-1/p_n)+q_n(1/q_n)=0$. Sum over $k\le n$.
+
+(2) $S_n$ is $\mathcal F_n$-measurable, and it is integrable because each
+$X_k$ takes at most two finite values a.s. For $n\ge1$, $X_{n+1}$ is
+independent of $\mathcal F_n$ and $n+1\ge2$, so
+\[
+  \EE(S_{n+1}\mid\mathcal F_n)=S_n+\EE X_{n+1}=S_n .
+\]
+If we add $S_0=0$, with $\mathcal F_0$ trivial, then
+$\EE(S_1\mid\mathcal F_0)=-1\ne S_0$.
+
+(3) For $n\ge2$ the two values of $X_n$ differ, so
+$\PP(X_n\ne1/q_n)=p_n=n^{-2}$, which is summable. By the first
+Borel--Cantelli lemma, a.s.\ $X_n=1/q_n$ for all large $n$. Since $q_n\to1$,
+$X_n\to1$ a.s. Ces\`aro's lemma (the averages of a convergent sequence have the
+same limit) gives $S_n/n\to1$ a.s., and therefore $S_n\to\infty$ a.s.
+
+(4) $S_n$ is integrable and $S_n=S_n^+-S_n^-$, so by (1)
+$\EE S_n^+-\EE S_n^-=-1$. By (3), $S_n^+\to\infty$ a.s. The variables $S_n^+$
+are non-negative, so Fatou's lemma gives
+$\liminf_n\EE S_n^+\ge\EE\liminf_n S_n^+=\infty$. Hence $\EE S_n^+\to\infty$,
+and so $\EE S_n^-=\EE S_n^++1\to\infty$.
+\end{proof}
+
+\entrypart{What survives} $(S_n)_{n\ge1}$ is a martingale, $S_n/n\to1$ and
+$S_n\to\infty$ a.s., and the martingale is not bounded in $L^1$. The point of
+the example, a martingale that tends to infinity a.s., stands. From the second
+period onwards each bet is fair; the first is a certain loss of $1$.
+
+%----------------------------------------------------------------------------
+\section{Kelly sizing: betting more than Kelly need not ruin}
+
+\entrypart{Source} Page 12, box ``Finance: Kelly sizing''.
+\begin{quote}
+``Betting more than Kelly (here $f=0.5$, simulated) lowers the growth rate and
+eventually ruins the gambler even though every bet has positive expectation''
+\end{quote}
+
+\entrypart{Grade} False.
+
+\entrypart{What fails} Betting somewhat more than the Kelly fraction $p-q$
+lowers the growth rate but leaves it positive, and then the wealth tends to
+infinity a.s. Ruin in the long run happens only beyond a second, larger
+threshold.
+
+\entrypart{Corrected statement} Consider i.i.d.\ even-money bets
+$\varepsilon_n=\pm1$ with $\PP(\varepsilon_n=1)=p\in(1/2,1)$ and $q=1-p$. A
+constant fraction $f\in[0,1)$ of current wealth is staked each time, so the
+wealth, starting from a constant $Z_0>0$, is
+\[
+  Z_n=Z_0\prod_{k=1}^n(1+f\varepsilon_k).
+\]
+Let $g(f)=p\log(1+f)+q\log(1-f)$. Then:
+\begin{enumerate}
+  \item $g$ is strictly concave on $[0,1)$, has its unique maximum at $p-q$,
+  and has a unique zero $f_c$ in $(p-q,1)$; moreover $g>0$ on $(0,f_c)$ and
+  $g<0$ on $(f_c,1)$;
+  \item if $0<f<f_c$ then $Z_n\to\infty$ a.s.;
+  \item if $f_c<f<1$ then $Z_n\to0$ a.s.;
+  \item if $f=f_c$ then a.s.\ $\limsup_n Z_n=\infty$ and $\liminf_n Z_n=0$, so
+  $Z_n$ has no limit.
+\end{enumerate}
+Here ``ruin'' can only mean $Z_n\to0$: for $f<1$ we have
+$Z_n\ge Z_0(1-f)^n>0$, so the wealth is never equal to $0$. (If $f=0$ then
+$Z_n=Z_0$ for all $n$.)
+
+\begin{proof}
+(1) On $[0,1)$,
+\[
+  g'(f)=\frac{p}{1+f}-\frac{q}{1-f}=\frac{p-q-f}{1-f^2},\qquad
+  g''(f)=-\frac{p}{(1+f)^2}-\frac{q}{(1-f)^2}<0 .
+\]
+So $g$ is strictly concave, strictly increasing on $[0,p-q]$ and strictly
+decreasing on $[p-q,1)$. Since $g(0)=0$, we get $g>0$ on $(0,p-q]$. As
+$f\uparrow1$, $p\log(1+f)\to p\log2$ and $q\log(1-f)\to-\infty$ because $q>0$,
+so $g(f)\to-\infty$. The intermediate value theorem and strict monotonicity
+give exactly one zero $f_c$ of $g$ in $(p-q,1)$, with $g>0$ on $[p-q,f_c)$ and
+$g<0$ on $(f_c,1)$.
+
+(2), (3) Put $Y_k=\log(1+f\varepsilon_k)$. These are i.i.d.\ and bounded, since
+$f<1$, with $\EE Y_k=g(f)$. By the strong law of large numbers,
+\[
+  \frac1n\log Z_n=\frac{\log Z_0}{n}+\frac1n\sum_{k=1}^nY_k\to g(f)
+  \quad\text{a.s.}
+\]
+Hence $\log Z_n\to\infty$ a.s.\ if $g(f)>0$, and $\log Z_n\to-\infty$ a.s.\ if
+$g(f)<0$. Apply (1).
+
+(4) Take $f=f_c$ and $W_n=Y_1+\dots+Y_n$. The $Y_k$ are i.i.d.\ with mean
+$g(f_c)=0$, and their variance $\sigma^2$ is finite and positive, since $Y_k$
+takes two different values, each with positive probability. By the central
+limit theorem, $W_n/(\sigma\sqrt n)$ converges in distribution to a standard
+normal variable $N$, whose distribution function is continuous. Hence, by the
+reverse Fatou lemma for events,
+\[
+  \PP(W_n>\sqrt n\text{ infinitely often})
+  \ge\limsup_n\PP(W_n>\sqrt n)=\PP(N>1/\sigma)>0 .
+\]
+So the event $\{\limsup_n W_n/\sqrt n\ge1\}$ has positive probability.
+Changing finitely many $Y_k$ changes $W_n$ by a bounded amount, so this is a
+tail event of the independent sequence $(Y_k)$. By Kolmogorov's 0--1 law its
+probability is $1$. Hence $\limsup_n W_n=\infty$ a.s. The same argument applied
+to $-W_n$ gives $\liminf_n W_n=-\infty$ a.s. Finally, $Z_n=Z_0e^{W_n}$.
+\end{proof}
+
+\entrypart{A numerical example} Take $p=0.6$, so that the Kelly fraction is
+$0.2$. The fraction $f=0.3$ is above Kelly, and
+\[
+  g(0.3)=0.6\log1.3+0.4\log0.7\approx0.15742-0.14267=0.01475>0,
+\]
+so $Z_n\to\infty$ a.s. For comparison, $g(0.2)\approx0.02014$. Since
+$g(0.38)\approx0.00199>0$ and $g(0.39)\approx-0.00012<0$, the threshold $f_c$
+lies between $0.38$ and $0.39$.
+
+\entrypart{What survives} Every bet with $f>0$ has positive expected gain,
+$(p-q)fZ_{n-1}$ given the past. The growth rate $g$ does decrease as $f$
+increases beyond $p-q$. Wealth does tend to $0$ a.s.\ when $f_c<f<1$. This
+includes the guide's $f=0.5$ with $p=0.6$ (the value of $p$ matching the
+legend ``$f=0.2$ (Kelly)'' in the figure on page 12):
+\[
+  g(0.5)=0.6\log1.5+0.4\log0.5\approx-0.03398<0 .
+\]
+Outside the range above, staking everything ($f=1$) does ruin the gambler
+literally. The first $n$ bets are all won with probability $p^n\to0$, so a.s.\
+some bet is lost, and from then on $Z_n=0$.
+
+%----------------------------------------------------------------------------
+\section{Infinitely many small jumps can be absolutely summable}
+
+\entrypart{Source} Page 26, ``Intuition'' box of chapter 8.
+\begin{quote}
+``When $K$ has infinite mass near $0$ (infinitely many small jumps), only the
+compensated sum converges, because small jumps cancel in $L^2$ even though
+their absolute sum diverges.''
+\end{quote}
+
+\entrypart{Grade} False.
+
+\entrypart{What fails} Infinite mass of $K$ near $0$ does not make the sum of
+the absolute jump sizes diverge. What decides this is whether
+$\int_{0<|y|\le1}|y|\,K(dy)$ is finite.
+
+\entrypart{Corrected statement} Let $K$ be a L\'evy measure on
+$\RR\setminus\{0\}$, that is, $\int\min(1,y^2)\,K(dy)<\infty$. Let $M$ be a
+Poisson random measure on $(0,\infty)\times(\RR\setminus\{0\})$ with intensity
+$dt\otimes K(dy)$, fix $t>0$, and put
+\[
+  V=\int_{(0,t]\times\{0<|y|\le1\}}|y|\,M(ds,dy)\in[0,\infty],
+  \qquad I=\int_{0<|y|\le1}|y|\,K(dy),
+\]
+so that $V$ is the sum of $|y|$ over the jumps $(s,y)$ with $s\le t$ and
+$0<|y|\le1$. If $I<\infty$ then $V<\infty$ a.s. If $I=\infty$ then $V=\infty$
+a.s. In particular, $V<\infty$ a.s.\ if and only if $I<\infty$.
+
+\begin{proof}
+Let $A_n=\{1/n<|y|\le1\}$ and let $V_n$ be defined as $V$ with $A_n$ in place
+of $\{0<|y|\le1\}$. On $A_n$ we have $\min(1,y^2)=y^2\ge n^{-2}$, so
+$K(A_n)\le n^2\int\min(1,y^2)\,dK<\infty$.
+
+Fix $\theta>0$. The restriction of $M$ to $(0,t]\times A_n$ is a Poisson random
+measure with finite intensity $\mu_n$, of total mass $\lambda=tK(A_n)$. If
+$\lambda>0$, it has the law of $N$ i.i.d.\ points with law $\mu_n/\lambda$,
+where $N$ is Poisson with parameter $\lambda$ and independent of the points
+(construction and uniqueness in law: page 26, Theorem 8.1.3 of the guide).
+Conditioning on $N$,
+\[
+  \EE e^{-\theta V_n}
+  =\sum_{k\ge0}e^{-\lambda}\frac{\lambda^k}{k!}
+   \Bigl(\int e^{-\theta|y|}\,\frac{\mu_n(ds,dy)}{\lambda}\Bigr)^{k}
+  =\exp\Bigl(-t\int_{A_n}\bigl(1-e^{-\theta|y|}\bigr)K(dy)\Bigr).
+\]
+This exponential formula holds trivially if $\lambda=0$. Now let $n\to\infty$.
+Since $A_n$ increases to $\{0<|y|\le1\}$, monotone convergence gives
+$V_n\uparrow V$. On the left, dominated convergence applies
+($0\le e^{-\theta V_n}\le1$); on the right, monotone convergence applies to the
+integral. With $e^{-\infty}=0$,
+\begin{equation}\label{eq:laplace}
+  \EE e^{-\theta V}=e^{-t\Phi(\theta)},\qquad
+  \Phi(\theta)=\int_{0<|y|\le1}\bigl(1-e^{-\theta|y|}\bigr)K(dy)\in[0,\infty].
+\end{equation}
+
+\emph{Case $I<\infty$.} Since $1-e^{-x}\le x$ for $x\ge0$, we have
+$\Phi(\theta)\le\theta I$. As $\theta\downarrow0$,
+$e^{-\theta V}\uparrow\ind_{\{V<\infty\}}$. By monotone convergence and
+\eqref{eq:laplace},
+\[
+  \PP(V<\infty)=\lim_{\theta\downarrow0}\EE e^{-\theta V}
+  \ge\lim_{\theta\downarrow0}e^{-t\theta I}=1 .
+\]
+
+\emph{Case $I=\infty$.} The function $u\mapsto1-e^{-\theta u}$ is concave, so on
+$[0,1]$ it lies above its chord: $1-e^{-\theta u}\ge(1-e^{-\theta})u$. Hence
+$\Phi(\theta)\ge(1-e^{-\theta})I=\infty$, and \eqref{eq:laplace} gives
+$\EE e^{-\theta V}=0$. Since $e^{-\theta V}\ge0$, it vanishes a.s., that is,
+$V=\infty$ a.s.
+\end{proof}
+
+\entrypart{Counterexample to the quoted sentence} Let
+$K(dy)=y^{-1}e^{-y}\,dy$ on $y>0$, with no mass on $y<0$ (the jump measure of a
+Gamma process; page 27 lists Gamma processes among the examples of L\'evy
+processes). It is a L\'evy measure, since
+\[
+  \int\min(1,y^2)\,K(dy)=\int_0^1ye^{-y}\,dy+\int_1^\infty\frac{e^{-y}}{y}\,dy
+  \le1+e^{-1}<\infty .
+\]
+It has infinite mass near $0$: for every $\delta\in(0,1]$,
+\[
+  K((0,\delta])\ge e^{-\delta}\int_0^\delta\frac{dy}{y}=\infty .
+\]
+So $M((0,t]\times(0,\delta])$ is Poisson with infinite parameter, hence
+infinite a.s.\ (by the convention
+$P(\infty)\equiv\infty$ on page 25): there are infinitely many small jumps. Nevertheless
+\[
+  I=\int_0^1e^{-y}\,dy=1-e^{-1}<\infty,
+\]
+so $V<\infty$ a.s. The uncompensated sum of the small jumps converges
+absolutely.
+
+\entrypart{What survives} When $I=\infty$, the absolute sum of the small jumps
+does diverge a.s., as the sentence says. The compensated $L^2$ construction is
+valid for every L\'evy measure, whether $I$ is finite or not. To see this, for
+$0<\eta<1$ let
+\begin{gather*}
+  U_\eta=\int_{(0,t]\times\{\eta<|y|\le1\}}y\,M(ds,dy),\qquad
+  c_\eta=t\int_{\eta<|y|\le1}y\,K(dy),\\
+  C_\eta=U_\eta-c_\eta .
+\end{gather*}
+For $\delta<\eta$, apply the second-moment identity for finite intensity
+(Exercise 8.3, page 27) to $g(y)=y$ and the restriction of $K$ to
+$\{\delta<|y|\le\eta\}$, which has finite mass:
+\[
+  \EE(C_\delta-C_\eta)^2=t\int_{\delta<|y|\le\eta}y^2\,K(dy),
+\]
+which tends to $0$ as $\eta\downarrow0$ because
+$\int\min(1,y^2)\,K(dy)<\infty$. So $C_\eta$ is Cauchy, and hence converges, in
+$L^2$ as $\eta\downarrow0$.
+
+The words ``only the compensated sum converges'' still need care when
+$I=\infty$. Absolute convergence fails, but since $U_\eta=C_\eta+c_\eta$, the
+uncompensated truncated sums $U_\eta$ converge in $L^2$ exactly when the
+numbers $c_\eta$ converge. For example, $K(dy)=y^{-2}\,dy$ on $0<|y|\le1$ has
+$I=\infty$, but it is symmetric, so $c_\eta=0$ and $U_\eta=C_\eta$ converges.
+If instead all jumps are positive and $I=\infty$, then $c_\eta\to\infty$ and
+$U_\eta$ does not converge in $L^2$.
+
+\end{document}
