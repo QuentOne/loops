@@ -1,0 +1,5 @@
+{
+  "test": "if command -v latexmk >/dev/null; then latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex; else tectonic main.tex; fi && test -s main.pdf",
+  "owner": "QuentOne",
+  "allowPublic": true
+}
