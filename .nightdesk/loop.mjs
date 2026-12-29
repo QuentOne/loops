@@ -127,7 +127,7 @@ function main() {
   const branchHead = fetchHead(stateBranch)
   const control = load(branchHead, controlPath)
   if (control.enabled !== true) return output({ phase: 'stopped' })
-  check(typeof control.runId === 'string' && control.runId && [0, 2].includes(control.maxIdeas), 'Invalid run control')
+  check(typeof control.runId === 'string' && control.runId && Number.isInteger(control.maxIdeas) && control.maxIdeas >= 0, 'Invalid run control')
   const baseHead = fetchHead(base)
   check(protectedBranch.commit?.sha === baseHead, 'Selected repository and checkout do not match')
   const goal = show(baseHead, 'GOAL.md').trim()
@@ -169,7 +169,7 @@ function main() {
       s.afterAssessment = s.phase
       s.phase = 'assess'
     }
-    if (finishedPilot()) return pause('Pilot complete. Stop and start a new run to continue.')
+    if (finishedPilot()) return pause(`Reached your limit of ${control.maxIdeas} completed idea${control.maxIdeas === 1 ? '' : 's'}. Stop and start again to continue.`)
     // Release after a few ideas so the next start gets a fresh context.
     save(s.wake >= ideasPerWake)
   }
@@ -395,7 +395,6 @@ function main() {
     s.idea.failures++
     if (s.idea.failures >= dropAfter) {
       lesson('ideas', `Dropped after ${dropAfter} failures: ${s.idea.title}`)
-      s.ideas++
       s.wake++
       s.drops++
       delete s.idea
