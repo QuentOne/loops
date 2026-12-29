@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "context",
+  "phase": "build",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -68,9 +68,9 @@
   "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
   "lease": {
     "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
-    "until": 1798589877202
+    "until": 1798589892259
   },
-  "updated": "2026-12-29T23:42:57.202Z",
+  "updated": "2026-12-29T23:43:12.259Z",
   "idea": {
     "id": 1,
     "title": "Start the corrections companion with three false statements",
@@ -86,9 +86,10 @@
       "The jump entry verifies that K(dy)=e^{-y}/y dy on y>0 has infinite mass near 0 yet absolutely summable jumps, contradicting the quoted sentence."
     ],
     "attempt": 1,
-    "failures": 0,
+    "failures": 1,
     "base": "bc4a24906d72648250cb61400cf0e4bc31097c84",
     "head": "e0aa00594b2b8e1b3c455c10835ba5785bf0b82f",
     "verdict": "revise"
-  }
+  },
+  "work": "/private/tmp/claude-501/s/892128611414/scratchpad/run-tmp/nightdesk-build-kE3c2N"
 }
