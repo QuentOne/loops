@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "build",
+  "phase": "review",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -68,8 +68,8 @@
   },
   "drops": 0,
   "wake": 1,
-  "tests": "Not run",
-  "review": "Not requested",
+  "tests": "Passed · attempt 1",
+  "review": "Waiting for the reviewer",
   "blocker": "",
   "rounds": 2,
   "lastAssessment": 0,
@@ -83,9 +83,9 @@
   "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
   "lease": {
     "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
-    "until": 1798590112468
+    "until": 1798590316707
   },
-  "updated": "2026-12-29T23:46:52.467Z",
+  "updated": "2026-12-29T23:50:16.702Z",
   "idea": {
     "id": 2,
     "title": "Prove that Brownian paths are nowhere differentiable",
@@ -99,9 +99,9 @@
       "It repairs the p.21 interval argument: a.s. convergence along a subsequence is justified and all intervals are handled through countably many.",
       "The existing entries are unchanged in meaning, source.pdf is unchanged, and main.tex builds with the owner's test command without undefined references."
     ],
-    "attempt": 0,
+    "attempt": 1,
     "failures": 0,
-    "base": "33bccfe5ae2144b86b2515005d25c436a7bcf79c"
-  },
-  "work": "/private/tmp/claude-501/s/892128611414/scratchpad/run-tmp/nightdesk-build-HUAaUN"
+    "base": "33bccfe5ae2144b86b2515005d25c436a7bcf79c",
+    "head": "07d5132d6953f758b6a641449df2b2090f48b004"
+  }
 }
