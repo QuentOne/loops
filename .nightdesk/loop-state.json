@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "build",
+  "phase": "review",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -57,8 +57,8 @@
   "batch": null,
   "drops": 0,
   "wake": 0,
-  "tests": "Not run",
-  "review": "Not requested",
+  "tests": "Passed · attempt 1",
+  "review": "Waiting for the reviewer",
   "blocker": "",
   "rounds": 0,
   "lastAssessment": 0,
@@ -68,9 +68,9 @@
   "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
   "lease": {
     "id": "0372f6c8-705c-494a-a712-bb7411dd22f2",
-    "until": 1798589560600
+    "until": 1798589819750
   },
-  "updated": "2026-12-29T23:37:40.599Z",
+  "updated": "2026-12-29T23:41:59.750Z",
   "idea": {
     "id": 1,
     "title": "Start the corrections companion with three false statements",
@@ -85,9 +85,9 @@
       "The jump entry (p.26) proves that small jumps up to a fixed time are absolutely summable a.s. if and only if the integral of |y|K(dy) over 0<|y|<=1 is finite, and that otherwise their sum is infinite a.s.",
       "The jump entry verifies that K(dy)=e^{-y}/y dy on y>0 has infinite mass near 0 yet absolutely summable jumps, contradicting the quoted sentence."
     ],
-    "attempt": 0,
+    "attempt": 1,
     "failures": 0,
-    "base": "bc4a24906d72648250cb61400cf0e4bc31097c84"
-  },
-  "work": "/private/tmp/claude-501/s/892128611414/scratchpad/run-tmp/nightdesk-build-UBVtVO"
+    "base": "bc4a24906d72648250cb61400cf0e4bc31097c84",
+    "head": "e0aa00594b2b8e1b3c455c10835ba5785bf0b82f"
+  }
 }
