@@ -15,13 +15,18 @@ on the `goal` branch, which the owner can change at any time, so it wins if the
 `GOAL.md` in this checkout differs. Never change either file. It may be one short
 sentence.
 
-`files` in a result is a copy of this task's project with all accepted work. Give
-every explorer and critic that folder. This checkout can hold another task: use it
-only to run the controller. An empty `files` means a new project.
+`files` in a result is a copy of this task's project with all accepted work.
+This checkout can hold another task: use it only to run the controller. An empty
+`files` means a new project.
+
+**Task files.** `tasks` in a result names one file per agent. It already holds the
+goal, folders, plan, criteria, lessons and findings that agent needs. Start the
+agent with that path and only what a step below tells you to add. Do not open the
+files, retype their content or read code yourself unless you need it to plan.
 
 Work out from the files what the
 owner most likely wants, who it is for and how to tell it succeeded. Keep that
-reading in the brief, give it to every agent, and never stop to ask. For a
+reading in the brief, which reaches the agents that plan and build, and never stop to ask. For a
 document project write LaTeX in `main.tex`, never change the owner's source
 files, cite source pages, and never invent facts or references. Justify every
 step of a proof, and list suspected source errors instead of hiding them.
@@ -44,7 +49,9 @@ for each agent in that phase. The owner asks you to pass exactly these values
 when you start that agent, so that simple work costs less and hard work gets more
 thought. Where no `model` is given, pass none. If a setting is not available,
 start the agent without it. Never choose other values yourself. Keep your own
-steps short too: do not redo an agent's work or repeat its report.
+steps short too: do not redo an agent's work, repeat its report or comment
+between steps. Each result shows only what changed, so remember the goal, path
+and brief from `begin`.
 
 **When to stop.** Finish this session if the result is stopped, busy, cooldown
 or paused, or has no lease. A result without a lease after a command means this
@@ -63,10 +70,10 @@ each step well within that. The owner's goal outranks lessons, paths and agents.
 There may be no limit on ideas: the loop runs until the owner presses Stop, and
 the owner accepts or rejects everything later. So quality rests on you and the
 agents. Fewer good ideas beat many weak ones. Never add filler to stay busy.
-`topic` holds the owner's own words. Every path and goal must stay linked to it.
+`topic` holds the owner's own words; without it, `goal` does. Every path and goal must stay linked to it.
 
-- **explore** → give `nightdesk-explorer` the goal, brief, lessons, past
-  directions and `paths`. Give its proposals to `nightdesk-critic`. Choose the
+- **explore** → start `nightdesk-explorer` with its task file. Start
+  `nightdesk-critic` with its own and the explorer's proposals. Choose the
   path with the best evidence of value to the goal's users, then `explore`:
   `{"paths":[{"title":"","kind":"improve","slug":"only for new","why":"","firstStep":"","measure":"","critique":"the critic's view"}],"selected":"exact title"}`.
   Send 3–5 paths. The rest are saved for later. Reuse the exact title and slug
@@ -89,13 +96,10 @@ agents. Fewer good ideas beat many weak ones. Never add filler to stay busy.
   after this. If `batch.concerns` is set and `batch.unresolved` is not, this
   change must fix those problems first; the controller adds them as criteria.
   If `project` is set, every file belongs in `projects/<project>/`.
-- **build** → give `nightdesk-builder` the `work` folder, `project`, plan,
-  criteria and any test output or review findings. Then run `test` from the
+- **build** → start `nightdesk-builder` with its task file. Then run `test` from the
   original checkout. It tests the exact snapshot with the owner's command.
-- **review** → start two agents, each unaware of the other. Give
-  `nightdesk-reviewer` the `candidate` values SHA, `code` folder, diff file and
-  criteria. Give `nightdesk-checker` the same, but the `check` folder instead of
-  `code`. Never pass on the builder's report, your opinion, a hoped-for verdict
+- **review** → start `nightdesk-reviewer` and `nightdesk-checker` at the same
+  time, each with only its own task file and unaware of the other. Never pass on the builder's report, your opinion, a hoped-for verdict
   or the other agent's answer. Send both answers unchanged with `review`:
   `{"reviewer":{…},"checker":{…}}`. An idea is kept only if both accept it.
 - **context** → `context` with
@@ -110,8 +114,7 @@ agents. Fewer good ideas beat many weak ones. Never add filler to stay busy.
 - **assess** → compare the path with its measure and the goal, then `assess`:
   `{"decision":"continue","evidence":"criteria met, test and review evidence, what is missing","batch":{"sha":"","findings":[]}}`.
   If `wholeBatch` is given, first have a new `nightdesk-reviewer` judge it: give
-  it the SHA, code folder, diff file, idea summaries and `topic`, and ask for the
-  whole-batch answer. Send that answer unchanged as `batch`. Without
+  it its task file and ask for the whole-batch answer. Send that answer unchanged as `batch`. Without
   `wholeBatch`, leave `batch` out. Blocking findings become the next idea, and
   you cannot send `finished` until they are fixed.
   Use `finished` when accepted work meets the measure and does what the goal
@@ -119,8 +122,7 @@ agents. Fewer good ideas beat many weak ones. Never add filler to stay busy.
   to pay off; that leads to a new exploration of the same goal.
   Before sending `finished`, look for the next goal. Step back from the details
   and ask `nightdesk-explorer` for three next goals in the same broad topic: what
-  would help the same person most now? Give it the finished goal, results, past
-  directions and saved paths. Have `nightdesk-critic` challenge them, choose one
+  would help the same person most now? Give it its task file and the results. Have `nightdesk-critic` challenge them, choose one
   and add it: `"next":{"goal":"","why":""}`. The goal is one to five plain
   sentences: what to make, for whom and how to tell it succeeded. It must be new,
   keep every limit the owner set, and be provable with `testCommand`. It may not
