@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "context",
+  "phase": "assess",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -147,23 +147,24 @@
           "Whether the lower bounds for the potential can be attained is open; the paper says so and proves no upper bound.",
           "The description of Kekkonen (2022), including what its abstract reports, and its bibliographic data were not compared with the source, because network use is not allowed. The text itself marks the rates and assumptions as unconfirmed."
         ],
-        "at": "2026-12-30T18:47:00.276Z"
+        "at": "2026-12-30T18:47:00.276Z",
+        "summary": "The essay now treats a second unknown: how strongly a substance is absorbed at each place, instead of the starting state. It proves that the solution determines this absorption in a stable way, and that no method can recover it faster than a stated speed. It explains why this is harder than recovering the starting state. Whether that speed can be reached is not shown, and the text says so. Two inexact statements about the simulation script were also corrected."
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
     "head": "fb23d927884c3ef209a436fed0ff62c011bcb9b9",
-    "overview": "This batch builds the theoretical core of the essay: it proves how fast the Bayesian method recovers the starting state of a reaction-diffusion equation from noisy data, and that no method can be faster when that state is smooth enough. It compares this with five recent papers, seen only through abstracts and search excerpts, and shows for the heat equation, by proof and by a reproducible simulation, why measuring from the very beginning matters. Unknown coefficients, sampling algorithms and systems of equations are still to come.",
+    "overview": "This batch builds the theoretical core of the essay: for noisy measurements of a reaction-diffusion equation it proves how fast the Bayesian method recovers the starting state and that no method is faster when that state is smooth enough, and it gives a speed limit for recovering an unknown absorption term. It compares recent papers, seen only through abstracts and search excerpts, and shows by proof and a reproducible simulation for the heat equation why early measurements matter. Unknown diffusivity, sampling algorithms and systems of equations are still to come.",
     "pr": 15,
-    "document": 3
+    "document": 6
   },
   "drops": 0,
-  "wake": 2,
+  "wake": 3,
   "tests": "Passed · attempt 1",
   "review": "Accepted · fb23d927884c3ef209a436fed0ff62c011bcb9b9",
   "blocker": "",
   "rounds": 11,
   "lastAssessment": 8,
-  "ideas": 5,
+  "ideas": 6,
   "serial": 10,
   "pulls": [
     {
@@ -179,7 +180,7 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T18:47:00.276Z",
+  "updated": "2026-12-30T18:47:07.299Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
@@ -188,31 +189,5 @@
     "over": "69da8dfce20fa3da6400cfa18d926375a95555b8"
   },
   "target": "essay",
-  "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
-  "lease": {
-    "id": "9d25f4e6-f8b0-4f8e-85a6-af131cca8fe6",
-    "until": 1798658520276
-  },
-  "pdf": "/tmp/nightdesk-pdf-BcWvTw/main.pdf",
-  "idea": {
-    "id": 10,
-    "title": "The same stability method for a second unknown: the absorption potential",
-    "plan": "Need: the goal names the absorption/creation potential, yet the essay treats only the initial state. This shows that the path's method (two-sided stability, then rates) carries over, and what changes. Design: a new section after the minimax section. Model: u_t=Lap u-qu on the torus, known u(0)=theta0 in C^2, theta0>=m>0, unknown q with C^2 norm at most B, uniform design on Q. Theorem: L2(Q) distance of u_q1,u_q2 is equivalent to the H^-2 distance of q1,q2. Lower half: w=u_q1-u_q2 solves w_t=Lap w-q1 w-(q1-q2)u_q2, w(0)=0; test in time with a bump psi supported in (0,T), so (q1-q2)U is bounded in H^-2 by the L2(Q) norm of w, U=int psi u_q2 dt; U is in C^2 and bounded below, so 1/U is a multiplier on H^2 and by duality on H^-2. Upper half: duality with the backward equation and its L2(0,T;H^2) bound. Consequences: interpolation from prediction to L2 error; minimax lower bound N^(-alpha/(2alpha+4+d)) over an H^alpha ball, alpha>2+d/2 (so the ball lies in a C^2 ball), by the hypercube argument already in the essay. Compare with the initial state: loss of two orders instead of one, since the potential acts through a source that is smoothed fully, while the initial state is smoothed only for t>0. No matching upper bound is claimed. Kekkonen (Inverse Problems 38, 2022, arXiv 2103.13213) studies this problem; its rates stay unconfirmed. No new literature is needed. Also small fixes: script docstring on failure, the sentence on where numbers come from. Risks: multiplier and duality steps need care; q may change sign; no novelty may be claimed.",
-    "criteria": [
-      "The model with unknown potential is stated with all hypotheses, and well-posedness, a C^2 bound on the solution and a positive lower bound on it, all uniform over the class of potentials, are proved.",
-      "A two-sided stability theorem is stated and proved in full: the L2(Q) distance of two solutions is bounded above and below by constants times the H^-2 distance of the potentials, with constants depending only on listed quantities. Every multiplier and duality step is justified.",
-      "An interpolation corollary turning a prediction error into an L2 error for the potential on a Sobolev ball is stated and proved, with the correct exponent alpha/(alpha+2).",
-      "A minimax lower bound of order N^(-alpha/(2alpha+4+d)) in L2 for the potential over an H^alpha ball, alpha>2+d/2, is stated and proved, stating exactly which steps of the earlier hypercube proof are reused and what changes.",
-      "The text compares the potential with the initial state (two orders of smoothness lost instead of one, and why), says that no matching upper bound is proved, claims no novelty, and cites Kekkonen (2022) with its exact rates marked unconfirmed.",
-      "Abstract, introduction and outlook agree with the new section and still say that diffusivity, systems, Gaussian limits and sampling algorithms are not treated.",
-      "The script docstring says correctly what happens when each check fails, the simulation section says correctly which numbers are not in the CSV files, committed CSV files are unchanged, and the paper compiles without undefined references."
-    ],
-    "attempt": 1,
-    "failures": 0,
-    "base": "75516cb3b64c7082a261aeda9134353d351a1acf",
-    "tree": "5a4a928f50d1a55d31d824dbd4b208b74e0f066e",
-    "head": "fb23d927884c3ef209a436fed0ff62c011bcb9b9",
-    "pdf": "/tmp/nightdesk-pdf-BcWvTw/main.pdf",
-    "verdict": "accept"
-  }
+  "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles."
 }
