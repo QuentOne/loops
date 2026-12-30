@@ -1,15 +1,17 @@
 // Standalone Node 20+ controller. Claude supplies decisions as JSON, not shell commands.
 // Only the operator's test command on the protected default branch runs in a shell.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, basename } from 'node:path'
 
 const stateBranch = 'claude/nightdesk-state'
 const statePath = '.nightdesk/loop-state.json'
 const controlPath = '.nightdesk/control.json'
-const roles = ['explorer', 'critic', 'builder', 'reviewer']
+const chosenByLoop = 'Chosen by the loop after finishing its last goal.'
+const documentPath = 'ai-workspace-packages/document.pdf'
+const roles = ['explorer', 'critic', 'builder', 'reviewer', 'checker']
 const ideasPerWake = 3, roundsPerAssessment = 3, dropAfter = 6
 const [action, repo, lease] = process.argv.slice(2)
 const check = (ok, why) => { if (!ok) throw new Error(why) }
@@ -64,14 +66,26 @@ function checkpoint(parent, files, { candidate, batch } = {}) {
   const index = (...args) => run('git', args, { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } })
   try {
     index('read-tree', parent)
-    for (const [path, text] of Object.entries(files)) {
-      const blob = run('git', ['hash-object', '-w', '--stdin'], { input: text + '\n' })
+    for (const [path, content] of Object.entries(files)) {
+      const blob = content.file ? run('git', ['hash-object', '-w', '--no-filters', '--', content.file])
+        : run('git', ['hash-object', '-w', '--stdin'], { input: content + '\n' })
       index('update-index', '--add', '--cacheinfo', '100644', blob, path)
     }
     const next = commit(index('write-tree'), candidate ? [parent, candidate] : [parent], 'Nightdesk: checkpoint')
     const refs = [`${next}:${ref(stateBranch)}`]
     if (batch) refs.push(`${batch.head}:${ref(batch.branch)}`)
     git('push', '--atomic', 'origin', ...refs)
+  } finally { rmSync(temp, { recursive: true, force: true }) }
+}
+
+// The finished work and its next goal reach the owner in one pull request.
+function withGoal(parent, goal, blob = run('git', ['hash-object', '-w', '--stdin'], { input: goal + '\n' })) {
+  const temp = mkdtempSync(join(tmpdir(), 'nightdesk-index-'))
+  const index = (...args) => run('git', args, { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } })
+  try {
+    index('read-tree', parent)
+    index('update-index', '--add', '--cacheinfo', '100644', blob, 'GOAL.md')
+    return commit(index('write-tree'), [parent], 'Set the next goal')
   } finally { rmSync(temp, { recursive: true, force: true }) }
 }
 
@@ -96,7 +110,14 @@ function testTree(tree, test) {
       encoding: 'utf8', timeout: 540000, maxBuffer: 4e6, stdio: ['ignore', 'pipe', 'pipe'],
     })
     const passed = !result.error && result.status === 0
-    return { tree, passed, diagnostic: passed ? '' : clean((result.error?.message || '') + (result.stderr || result.stdout || '').slice(-2500)) }
+    // Keep the finished document, so the owner can read the result instead of its source.
+    const built = join(cwd, 'main.pdf')
+    let pdf
+    if (passed && existsSync(built) && lstatSync(built).isFile() && lstatSync(built).size < 10e6) {
+      pdf = join(mkdtempSync(join(tmpdir(), 'nightdesk-pdf-')), 'main.pdf')
+      copyFileSync(built, pdf)
+    }
+    return { tree, passed, pdf, diagnostic: passed ? '' : clean((result.error?.message || '') + (result.stderr || result.stdout || '').slice(-2500)) }
   } finally { rmSync(scratch, { recursive: true, force: true }) }
 }
 
@@ -127,9 +148,10 @@ function main() {
   const branchHead = fetchHead(stateBranch)
   const control = load(branchHead, controlPath)
   if (control.enabled !== true) return output({ phase: 'stopped' })
-  check(typeof control.runId === 'string' && control.runId && [0, 2].includes(control.maxIdeas), 'Invalid run control')
+  check(typeof control.runId === 'string' && control.runId && Number.isInteger(control.maxIdeas) && control.maxIdeas >= 0, 'Invalid run control')
   const baseHead = fetchHead(base)
   check(protectedBranch.commit?.sha === baseHead, 'Selected repository and checkout do not match')
+  if (!exists(baseHead, 'GOAL.md')) return output({ phase: 'stopped', blocker: 'No goal. Add GOAL.md to continue.' })
   const goal = show(baseHead, 'GOAL.md').trim()
   const config = load(baseHead, '.nightdesk/config.json')
   check(goal && config.test?.trim() && config.owner, 'Missing owner goal, test command or owner')
@@ -158,9 +180,16 @@ function main() {
     s.updated = stamp()
     if (release) delete s.lease
     else s.lease.until = Date.now() + 35 * 60000
+    // Once per start is enough: every saved copy stays in the branch's history.
+    if (release && s.pdf && s.batch) {
+      files[documentPath] = { file: s.pdf }
+      s.batch.document = s.batch.ideas.length
+    }
+    if (release) delete s.pdf
     files[statePath] = json(s)
     checkpoint(branchHead, files, refs)
-    output({ ...s, ...extra })
+    // A long batch would fill the lead's context at every step.
+    output({ ...s, ...(s.batch ? { batch: { ...s.batch, ideas: s.batch.ideas.map(i => i.title) } } : {}), ...extra })
   }
   function pause(reason, refs) { s.blocker = reason; save(true, refs) }
   function finishedPilot() { return control.maxIdeas && s.ideas >= control.maxIdeas && ['plan', 'explore'].includes(s.phase) }
@@ -169,9 +198,10 @@ function main() {
       s.afterAssessment = s.phase
       s.phase = 'assess'
     }
-    if (finishedPilot()) return pause('Pilot complete. Stop and start a new run to continue.')
+    if (finishedPilot()) return pause(`Reached your limit of ${control.maxIdeas} completed idea${control.maxIdeas === 1 ? '' : 's'}. Stop and start again to continue.`)
     // Release after a few ideas so the next start gets a fresh context.
-    save(s.wake >= ideasPerWake)
+    const release = s.wake >= ideasPerWake
+    save(release, undefined, !release && s.phase === 'assess' ? batchFiles() : {})
   }
   function prepareWorktree() {
     const dir = mkdtempSync(join(tmpdir(), 'nightdesk-build-'))
@@ -182,8 +212,40 @@ function main() {
     const dir = mkdtempSync(join(tmpdir(), 'nightdesk-review-'))
     const code = join(dir, 'code'), diff = join(dir, 'change.diff')
     extract(s.idea.head, code)
+    extract(s.idea.head, join(dir, 'check'))
     git('diff', '--no-ext-diff', `--output=${diff}`, s.idea.base, s.idea.head)
-    return { candidate: { sha: s.idea.head, code, diff, criteria: s.idea.criteria } }
+    return { candidate: { sha: s.idea.head, code, check: join(dir, 'check'), diff, criteria: s.idea.criteria } }
+  }
+  // Everything the owner has not accepted yet, judged as one piece of work.
+  function batchFiles() {
+    if (!s.batch) return {}
+    const dir = mkdtempSync(join(tmpdir(), 'nightdesk-batch-'))
+    const code = join(dir, 'code'), diff = join(dir, 'change.diff')
+    extract(s.batch.head, code)
+    git('diff', '--no-ext-diff', `--output=${diff}`, git('merge-base', baseHead, s.batch.head), s.batch.head)
+    return { wholeBatch: { sha: s.batch.head, code, diff, ideas: s.batch.ideas.slice(-40).map(i => ({ title: i.title, path: i.path, summary: i.summary })) } }
+  }
+  function readFindings(list) {
+    check(Array.isArray(list) && list.length <= 20, 'Provide at most 20 findings')
+    return list.map(f => {
+      check(typeof f.blocking === 'boolean', 'Each finding needs blocking true or false')
+      return { file: field(f.file, 300), issue: field(f.issue, 600), blocking: f.blocking }
+    })
+  }
+  function readVerdict(data, who) {
+    check(data?.sha === s.idea.head, `The ${who}'s verdict is for a different commit`)
+    check(['accept', 'revise'].includes(data.verdict), 'Verdict must be accept or revise')
+    check(Array.isArray(data.criteria) && data.criteria.length === s.idea.criteria.length, 'Judge every acceptance criterion in order')
+    const criteria = data.criteria.map(c => {
+      check(typeof c.met === 'boolean', 'Each criterion needs met true or false')
+      return { met: c.met, evidence: field(c.evidence, 600) }
+    })
+    const findings = readFindings(data.findings)
+    // An empty list is a statement that everything was checked, so it must be there.
+    check(Array.isArray(data.unchecked) && data.unchecked.length <= 5, 'List up to 5 things that were not checked, or an empty list')
+    const problem = criteria.some(c => !c.met) || findings.some(f => f.blocking)
+    check((data.verdict === 'revise') === problem, 'Verdict contradicts its criteria or findings')
+    return { who, accepted: !problem, criteria, findings, unchecked: data.unchecked.map(u => field(u, 300)) }
   }
   function endPath(status, reason) {
     s.paths = [...s.paths.filter(p => p.title !== s.path.title), { ...s.path, status, reason }]
@@ -201,10 +263,20 @@ function main() {
     const head = `${repo.split('/')[0]}:${s.batch.branch}`
     const matches = pages(`/pulls?state=all&head=${encodeURIComponent(head)}`)
     check(matches.length <= 1, 'Ambiguous PR')
+    const b = s.batch, count = b.ideas.length, detailed = b.ideas.slice(-30), older = b.ideas.slice(0, -30)
+    const list = (title, items) => items?.length ? `\n\n${title}\n${items.map(x => `- ${x}`).join('\n')}` : ''
     const content = {
-      title: `Nightdesk: ${s.batch.ideas.length} tested idea${s.batch.ideas.length === 1 ? '' : 's'}`,
-      body: `${s.batch.ideas.map(i => `- **${i.title}** (${i.path}): ${i.plan.slice(0, 500)}`).join('\n')}\n\n` +
-        'Each idea passed your test command and a review by a separate Claude agent. Merge to accept them all, or comment and close to reject them all.',
+      title: `Nightdesk: ${count} tested idea${count === 1 ? '' : 's'}`,
+      body: [
+        b.overview,
+        s.nextGoal && `The earlier goal is finished. Merging this also sets the next goal in GOAL.md:\n\n${s.nextGoal.replace(/^/gm, '> ')}`,
+        b.concerns?.length && `### Needs your attention${list('The check of the whole batch found:', b.concerns)}`,
+        ...detailed.map(i => `### ${i.title}\n_${i.path}_\n\n${i.summary ?? i.plan?.slice(0, 500) ?? ''}` +
+          (i.criteria ? `\n\n${i.criteria} of ${i.criteria} criteria met · ${i.attempts} attempt${i.attempts === 1 ? '' : 's'}` +
+            (i.unchecked.length ? list('**Not checked**', i.unchecked) : '\n\nThe reviewers listed nothing as unchecked.') : '')),
+        older.length && `### Earlier ideas in this batch${list('', older.slice(-200).map(i => i.title))}`,
+        'Each idea passed your test command and was accepted by two separate Claude agents. They can share a mistake, so check what matters to you. Merge to accept everything, or comment and close to reject everything.',
+      ].filter(Boolean).join('\n\n').slice(0, 60000),
     }
     const pr = matches[0] ?? api('/pulls', { ...content, head: s.batch.branch, base })
     check(pr.base.ref === base && !pr.auto_merge, 'PR target changed or auto-merge enabled')
@@ -219,6 +291,8 @@ function main() {
     delete s.idea.head
     if (s.phase === 'review') s.phase = 'build'
   }
+  function newBatch() { s.batch ??= { branch: `claude/nightdesk-batch-${randomUUID().slice(0, 8)}`, ideas: [], since: stamp() } }
+  let goalRejected = false
   function feedback() {
     for (const pull of s.pulls.filter(p => !p.closed)) {
       const pr = api(`/pulls/${pull.number}`)
@@ -231,15 +305,27 @@ function main() {
       if (s.batch?.pr === pull.number) {
         if (pr.merged_at && pr.head.sha !== s.batch.head) lesson('ideas', `PR ${pull.number} was merged before its last ideas; those remain on ${s.batch.branch}`)
         s.batch = null
+        delete s.dropped
+        if (s.nextGoal && !pr.merged_at) {
+          // Closing the pull request also turns down the goal it carried.
+          delete s.nextGoal
+          delete s.idea
+          delete s.work
+          Object.assign(s, { phase: 'explore', direction: 'Exploring', project: '', path: null })
+          goalRejected = true
+        }
         s.review = `PR ${pull.number} ${pull.closed} by owner`
       }
     }
     rebase()
   }
 
+  const turnedDown = 'You closed the pull request with the next goal. Set a new goal, or start again to continue the old one.'
+
   if (action === 'begin') {
     if (s.runId === control.runId && s.lease?.until > Date.now()) return output({ phase: 'busy' })
-    if (s.runId !== control.runId) {
+    const restarted = s.runId !== control.runId
+    if (restarted) {
       s.runId = control.runId
       s.ideas = 0
       if (s.phase === 'paused') s.phase = 'explore'
@@ -251,12 +337,33 @@ function main() {
     s.lease = { id: randomUUID(), until: 0 }
     s.blocker = ''
     s.wake = 0
-    // Cloud worktrees disappear between sessions. Never reuse a persisted path.
+    // Cloud files disappear between sessions. Never reuse a persisted path.
     delete s.work
+    delete s.pdf
+    if (s.idea) delete s.idea.pdf
     feedback()
+    const hash = text => createHash('sha256').update(text).digest('hex')
+    if (goalRejected && !restarted && s.goalId === hash(goal)) { s.phase = 'paused'; return pause(turnedDown) }
+    if (s.batch && fetchHead(s.batch.branch) !== s.batch.head) return pause('The batch branch changed outside the loop. Merge or close its PR.')
     let refs
+    if (s.nextGoal && hash(s.nextGoal) === hash(goal)) delete s.nextGoal // The owner accepted it.
+    else if (s.goalId && s.goalId !== hash(goal)) {
+      // The owner's own goal always wins. Plans for an earlier one would mislead
+      // the agents, but lessons still apply.
+      if (s.nextGoal && s.batch) {
+        s.batch.head = withGoal(s.batch.head, goal, git('rev-parse', `${baseHead}:GOAL.md`))
+        refs = { batch: s.batch }
+      }
+      delete s.nextGoal
+      Object.assign(s, { phase: 'explore', direction: 'Exploring', project: '', path: null, paths: [], drops: 0, lastAssessment: s.rounds })
+      delete s.idea
+      for (const name of ['PROJECT', 'DIRECTION', 'ASSESSMENT', 'PAST-DIRECTIONS']) files[`${packages}/${name}.md`] = ''
+    }
+    // The owner's own words, so that later goals chosen by the loop stay on the subject.
+    if (!s.topic || !goal.includes(chosenByLoop)) s.topic = goal
+    s.goalId = hash(goal)
+    s.goal = s.nextGoal ?? goal
     if (s.batch) {
-      if (fetchHead(s.batch.branch) !== s.batch.head) return pause('The batch branch changed outside the loop. Merge or close its PR.')
       if (!contains(s.batch.head, baseHead)) {
         const merge = spawnSync('git', ['merge-tree', '--write-tree', s.batch.head, baseHead], { encoding: 'utf8', timeout: 60000 })
         check(merge.status === 0 || merge.status === 1, 'Could not merge the default branch')
@@ -272,8 +379,8 @@ function main() {
     const context = Object.fromEntries(['PROJECT.md', 'DIRECTION.md', 'ASSESSMENT.md', 'PAST-DIRECTIONS.md'].map(name => [name, read(`${packages}/${name}`).slice(-5000)]))
     const skills = ['ideas', 'building', 'testing'].map(k => read(`ai-workspace-skills/${k}.md`).slice(-3000))
     const current = s.idea ? git('ls-tree', '-r', '--name-only', branchHead, '--', pkg()).split('\n').filter(Boolean).slice(-12) : []
-    save(false, refs, { goal, testCommand: config.test, context, skills, package: Object.fromEntries(current.map(p => [p, read(p)])),
-      ...(s.phase === 'review' ? reviewFiles() : {}) })
+    save(false, refs, { testCommand: config.test, context, skills, package: Object.fromEntries(current.map(p => [p, read(p)])),
+      ...(s.phase === 'review' ? reviewFiles() : s.phase === 'assess' ? batchFiles() : {}) })
     return
   }
   check(s.runId === control.runId && lease && s.lease?.id === lease && s.lease.until > Date.now(), 'Lease expired or stopped. Begin again.')
@@ -283,7 +390,7 @@ function main() {
     s.retryAt = new Date(Date.now() + 1800000).toISOString()
     return pause('Subscription limit. Resume on the next eligible wake.')
   }
-  const data = action === 'test' ? {} : JSON.parse(readFileSync(0, 'utf8'))
+  const data = ['test', 'finish'].includes(action) ? {} : JSON.parse(readFileSync(0, 'utf8'))
   if (action === 'explore') {
     check(s.phase === 'explore' && !finishedPilot(), 'Not exploring')
     check(Array.isArray(data.paths) && data.paths.length >= 3 && data.paths.length <= 5, 'Provide 3–5 paths')
@@ -305,7 +412,11 @@ function main() {
     // Keep every finished or stalled path; only old unused proposals expire.
     const unused = s.paths.filter(p => p.status === 'saved').slice(0, -20)
     s.paths = s.paths.filter(p => !unused.includes(p))
-    if (!chosen) { s.phase = 'paused'; return pause('No path was worth pursuing. Owner direction needed.') }
+    if (!chosen) {
+      s.quiet = (s.quiet ?? 0) + 1
+      return pause('No path was worth pursuing this time. The next start looks more widely.')
+    }
+    delete s.quiet
     s.path = { ...chosen, accepted: 0 }
     s.direction = chosen.title
     s.project = chosen.slug
@@ -317,8 +428,11 @@ function main() {
   if (action === 'idea') {
     check(s.phase === 'plan' && !finishedPilot(), 'Not planning')
     check(Array.isArray(data.criteria) && data.criteria.length >= 1 && data.criteria.length <= 8, 'Provide 1–8 acceptance criteria')
-    s.idea = { id: ++s.serial, title: field(data.title, 100), plan: field(data.plan), criteria: data.criteria.map(c => field(c, 300)),
-      attempt: 0, failures: 0, base: tip() }
+    // Problems found in the whole batch come first. Reviewers judge each one like any other criterion.
+    const repairs = s.batch?.unresolved ? [] : (s.batch?.concerns ?? [])
+    s.idea = { id: ++s.serial, title: field(data.title, 100), plan: field(data.plan),
+      criteria: [...data.criteria.map(c => field(c, 300)), ...repairs.map(c => `Fixed: ${c}`)],
+      attempt: 0, failures: 0, base: tip(), ...(repairs.length ? { repairs: true } : {}) }
     files[`${pkg()}/plan.md`] = `${s.direction}\n${s.idea.title}\n${s.idea.plan}\n${s.idea.criteria.map(c => `- ${c}`).join('\n')}\nBase: ${s.idea.base}`
     s.phase = 'build'
     s.tests = 'Not run'; s.review = 'Not requested'
@@ -338,42 +452,36 @@ function main() {
       return save(false, undefined, { diagnostic: result.diagnostic })
     }
     s.idea.head = commit(result.tree, [parent], s.idea.title)
+    s.idea.pdf = result.pdf
     delete s.idea.verdict
     delete s.work
     s.phase = 'review'
-    s.review = 'Waiting for the reviewer'
+    s.review = 'Waiting for both reviewers'
     return save(false, { candidate: s.idea.head }, reviewFiles())
   }
   if (action === 'review') {
     check(s.phase === 'review', 'Nothing to review')
-    check(data.sha === s.idea.head, 'The review is for a different commit')
-    check(['accept', 'revise'].includes(data.verdict), 'Verdict must be accept or revise')
-    check(Array.isArray(data.criteria) && data.criteria.length === s.idea.criteria.length, 'Judge every acceptance criterion in order')
-    const criteria = data.criteria.map(c => {
-      check(typeof c.met === 'boolean', 'Each criterion needs met true or false')
-      return { met: c.met, evidence: field(c.evidence, 600) }
-    })
-    check(Array.isArray(data.findings) && data.findings.length <= 20, 'Provide at most 20 findings')
-    const findings = data.findings.map(f => {
-      check(typeof f.blocking === 'boolean', 'Each finding needs blocking true or false')
-      return { file: field(f.file, 300), issue: field(f.issue, 600), blocking: f.blocking }
-    })
-    const problem = criteria.some(c => !c.met) || findings.some(f => f.blocking)
-    check((data.verdict === 'revise') === problem, 'Verdict contradicts its criteria or findings')
+    const verdicts = [readVerdict(data.reviewer, 'reviewer'), readVerdict(data.checker, 'checker')]
+    const accepted = verdicts.every(v => v.accepted)
     // The owner may have closed the batch during this wake.
     feedback()
+    if (goalRejected) { s.phase = 'paused'; return pause(turnedDown) }
     if (s.phase !== 'review') { prepareWorktree(); return save() }
     s.rounds++
-    s.idea.verdict = data.verdict
-    s.review = `${data.verdict === 'accept' ? 'Accepted' : 'Changes requested'} · ${s.idea.head}`
-    files[`${pkg()}/review-${s.idea.attempt}.md`] = [s.review,
-      ...criteria.map((c, i) => `- ${c.met ? 'Met' : 'Not met'}: ${s.idea.criteria[i]} (${c.evidence})`),
-      ...findings.map(f => `- ${f.blocking ? 'Blocking' : 'Note'} ${f.file}: ${f.issue}`)].join('\n')
+    s.idea.verdict = accepted ? 'accept' : 'revise'
+    s.review = `${accepted ? 'Accepted' : 'Changes requested'} · ${s.idea.head}`
+    files[`${pkg()}/review-${s.idea.attempt}.md`] = [s.review, ...verdicts.flatMap(v => [`By the ${v.who}: ${v.accepted ? 'accept' : 'revise'}`,
+      ...v.criteria.map((c, i) => `- ${c.met ? 'Met' : 'Not met'}: ${s.idea.criteria[i]} (${c.evidence})`),
+      ...v.findings.map(f => `- ${f.blocking ? 'Blocking' : 'Note'} ${f.file}: ${f.issue}`),
+      ...v.unchecked.map(u => `- Not checked: ${u}`)])].join('\n')
     s.phase = 'context'
-    if (data.verdict === 'revise') return save()
-    s.batch ??= { branch: `claude/nightdesk-batch-${randomUUID().slice(0, 8)}`, ideas: [] }
+    if (!accepted) return save()
+    newBatch()
     s.batch.head = s.idea.head
-    s.batch.ideas.push({ title: s.idea.title, path: s.direction, plan: s.idea.plan })
+    s.batch.ideas.push({ title: s.idea.title, path: s.direction, criteria: s.idea.criteria.length, attempts: s.idea.attempt,
+      unchecked: [...new Set(verdicts.flatMap(v => v.unchecked))], at: stamp() })
+    if (s.idea.repairs) delete s.batch.concerns
+    if (s.idea.pdf) s.pdf = s.idea.pdf
     s.path.accepted++
     s.drops = 0
     return save(false, { batch: s.batch })
@@ -384,6 +492,12 @@ function main() {
     files[`${packages}/PROJECT.md`] = brief
     files[`${pkg()}/context-${s.idea.attempt}.md`] = brief
     if (s.idea.verdict === 'accept') {
+      const summary = field(data.summary, 600), overview = field(data.overview, 800)
+      // The owner may have merged or closed the batch since the review.
+      if (s.batch) {
+        s.batch.ideas.at(-1).summary = summary
+        s.batch.overview = overview
+      }
       publishBatch()
       s.ideas++
       s.wake++
@@ -395,9 +509,11 @@ function main() {
     s.idea.failures++
     if (s.idea.failures >= dropAfter) {
       lesson('ideas', `Dropped after ${dropAfter} failures: ${s.idea.title}`)
-      s.ideas++
       s.wake++
       s.drops++
+      s.dropped = [...(s.dropped ?? []), { title: s.idea.title, path: s.direction, at: stamp() }].slice(-50)
+      // Leave a repair that keeps failing to the owner instead of trying it forever.
+      if (s.idea.repairs && s.batch) s.batch.unresolved = true
       delete s.idea
       delete s.work
       if (s.drops >= 2) endPath('stalled', 'Two ideas in a row were dropped')
@@ -416,7 +532,20 @@ function main() {
     check(s.phase === 'assess', 'Assessment not due')
     check(['continue', 'finished', 'stalled'].includes(data.decision), 'Decide continue, finished or stalled')
     const evidence = field(data.evidence, 4000)
+    let concerns = []
+    if (s.batch) {
+      check(data.batch?.sha === s.batch.head, 'Judge the whole batch at its current commit')
+      concerns = readFindings(data.batch.findings).filter(f => f.blocking).slice(0, 4).map(f => `${f.file}: ${f.issue}`.slice(0, 600))
+      check(!concerns.length || data.decision !== 'finished', 'Fix the problems in the batch before finishing')
+    }
     files[`${packages}/ASSESSMENT.md`] = `${s.direction} · round ${s.rounds} · ${data.decision}\n${evidence}`
+    // Checked before anything changes. Null means that nothing worthwhile is left.
+    const next = data.decision === 'finished' && data.next !== null ? { goal: field(data.next?.goal, 1500), why: field(data.next?.why, 1500) } : null
+    if (s.batch) {
+      delete s.batch.unresolved
+      if (concerns.length) s.batch.concerns = concerns
+      else delete s.batch.concerns
+    }
     s.lastAssessment = s.rounds
     s.phase = s.afterAssessment
     if (data.decision !== 'continue') {
@@ -425,6 +554,24 @@ function main() {
       delete s.work
       endPath(data.decision, evidence.slice(0, 500))
     }
+    if (data.decision === 'finished') {
+      append(`${packages}/PAST-DIRECTIONS.md`, `finished goal · ${s.goal}`)
+      if (next) {
+        s.goal = s.nextGoal = `${next.goal}\n\n${chosenByLoop} Why: ${next.why}`
+        delete s.quiet
+        newBatch()
+        s.batch.head = withGoal(tip(), s.nextGoal)
+      } else s.quiet = (s.quiet ?? 0) + 1
+      s.phase = 'finish'
+      return save(false, next ? { batch: s.batch } : undefined)
+    }
+    return advance()
+  }
+  if (action === 'finish') {
+    check(s.phase === 'finish', 'The job is not finished')
+    publishBatch()
+    s.phase = 'explore'
+    if (s.quiet) return pause('This goal is finished and no next one was good enough yet. The next start looks more widely.')
     return advance()
   }
   throw new Error('Unknown loop action')
