@@ -1,1 +1,7 @@
-Work on the probability guide in source.pdf.
+Work on an essay on "Statistical inference for reaction-diffusion systems". Its purpose is to review recent developments, in particular [N24] and [MvMvV26], in the light of statistical theory for infinite-dimensional parameter spaces.
+
+Background to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and [N2023] gives a theoretical paradigm for analysing commonly used algorithms.
+
+A good essay is mathematically correct, clear and well structured. It states models, assumptions and theorems precisely, explains the main proof ideas, and compares the results with each other and with the [N2023] framework.
+
+Find the references and any existing draft in the project's files. Attribute every result accurately. Never invent theorems or citations; if a source is unavailable, mark the gap clearly. A change succeeds when it makes the essay more accurate, complete or understandable and can be checked against the sources.
