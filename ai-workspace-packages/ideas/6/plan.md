@@ -1,0 +1,14 @@
+Foundations and a worked story: inferring the state of a reaction-diffusion equation
+Posterior contraction theorem for the initial state, with full proof
+Need: the essay has stability but no statistical theorem. Add a section stating and proving: theta0 in H^alpha, alpha>d, prior = Gaussian series with RKHS H^alpha rescaled by N^{-d/(4alpha+4+2d)}; then the posterior contracts at N^{-(alpha+1)/(2alpha+2+d)} for the solution in L2(Q) and N^{-alpha/(2alpha+2+d)} for theta in L2. Proof: general theorem (prior mass, sieve, entropy) with outline; elementary small-ball and covering bounds on Fourier modes; Cameron-Martin; Borell; sup bound for solutions; the stability theorem; interpolation. Replace the heuristic rate by a pointer to it. Explain each step's idea and compare with the general theory. Also complete author names and say only a scalar equation is treated.
+New sources: Ghosal, Ghosh & van der Vaart, Convergence rates of posterior distributions, 2000, doi.org/10.1214/aos/1016218228. Borell, The Brunn-Minkowski inequality in Gauss space, 1975, doi.org/10.1007/BF01425510. Gine & Nickl, Mathematical Foundations of Infinite-Dimensional Statistical Models, 2016 (ch. 2), www.cambridge.org. Giordano & Nickl, Consistency of Bayesian inference with Gaussian process priors in an elliptic inverse problem, 2020, arxiv.org/abs/1910.07343. van der Vaart & van Zanten, Bayesian inference with rescaled Gaussian process priors, arxiv.org/abs/0710.3679. Knapik, van der Vaart & van Zanten, Bayesian inverse problems with Gaussian priors, 2011, arxiv.org/abs/1103.2692.
+Risks: constants chosen in a circular order; claiming novelty or quoting unseen theorems.
+- The contraction theorem states model, prior, scaling, smoothness conditions, both rates and the mode of convergence, with every constant's dependence clear
+- The proof is complete and correct: small ball, Cameron-Martin shift, sup bound, Kullback-Leibler neighbourhood, sieve mass, entropy, Hellinger comparison, stability, and the L2 rate for the initial state
+- The order in which constants are chosen is explicit and not circular
+- External theorems used (general contraction or testing, Gaussian isoperimetry) are stated with hypotheses, attributed and linked, and marked where the exact wording was not checked
+- The text explains the main proof idea in words and relates the result to the general theory without claiming novelty or a lower bound
+- The heuristic rate passage, abstract, introduction and outlook agree with the new theorem, and the text says only a scalar equation is treated
+- New references have clickable links, claims about them match what the search showed, and author names are completed where confirmed
+- The paper compiles without undefined references or citations
+Base: 1546cefebcbfa4867a9b80260a6680edcdfbfb94
