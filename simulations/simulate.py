@@ -3,8 +3,11 @@
 
     python3 simulations/simulate.py
 
-The solver is checked first; the script exits with a nonzero status, and
-writes nothing, if a check fails. The seeds are fixed.
+The solver is checked first; if one of these checks fails, the script exits
+with a nonzero status and writes nothing. Next the profiles of the cubic
+equation are computed; if one leaves [-1, 1], the script exits with a nonzero
+status after writing solver_checks.csv, and writes no other file. The seeds
+are fixed.
 """
 import sys
 from pathlib import Path
