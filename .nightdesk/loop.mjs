@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os'
 import { join, dirname, basename } from 'node:path'
 
 const stateBranch = 'claude/nightdesk-state'
+// Holds only GOAL.md, so the owner can change it from anywhere without a merge.
+const goalBranch = 'goal'
 const statePath = '.nightdesk/loop-state.json'
 const controlPath = '.nightdesk/control.json'
 const chosenByLoop = 'Chosen by the loop after finishing its last goal.'
@@ -47,6 +49,13 @@ const ref = branch => `refs/heads/${branch}`
 function fetchHead(branch) {
   git('fetch', '--quiet', '--no-tags', 'origin', ref(branch))
   return git('rev-parse', 'FETCH_HEAD')
+}
+function readGoal() {
+  if (!git('ls-remote', '--heads', 'origin', ref(goalBranch))) return
+  const id = fetchHead(goalBranch)
+  // An empty or missing file falls back to the default branch instead of stopping the loop.
+  const goal = exists(id, 'GOAL.md') ? show(id, 'GOAL.md').trim().slice(0, 20000) : ''
+  return goal ? { id, goal } : undefined
 }
 const show = (revision, path) => git('show', `${revision}:${path}`)
 const exists = (revision, path) => !!git('ls-tree', '--name-only', revision, '--', path)
@@ -156,9 +165,9 @@ function main() {
   const baseHead = fetchHead(base)
   check(protectedBranch.commit?.sha === baseHead, 'Selected repository and checkout do not match')
   if (!exists(baseHead, 'GOAL.md')) return output({ phase: 'stopped', blocker: 'No goal. Add GOAL.md to continue.' })
-  const goal = show(baseHead, 'GOAL.md').trim()
+  const written = show(baseHead, 'GOAL.md').trim(), writtenId = git('rev-parse', `${baseHead}:GOAL.md`)
   const config = load(baseHead, '.nightdesk/config.json')
-  check(goal && config.test?.trim() && config.owner, 'Missing owner goal, test command or owner')
+  check(written && config.test?.trim() && config.owner, 'Missing owner goal, test command or owner')
   check(repository.private === true || config.allowPublic === true, 'Public repository without owner consent. Merge a new setup PR or make it private.')
   check(git('rev-parse', 'HEAD') === baseHead, 'Start from a fresh default-branch checkout')
   check(roles.every(role => exists(baseHead, `.claude/agents/nightdesk-${role}.md`)), 'Agent roles missing. Merge a new setup PR.')
@@ -170,6 +179,11 @@ function main() {
     rounds: saved.rounds ?? 0, lastAssessment: saved.rounds ?? 0, ideas: saved.ideas ?? 0, serial: saved.serial ?? 0,
     pulls: saved.pulls ?? [], runId: saved.runId, lease: saved.lease, retryAt: saved.retryAt,
   }
+  // A new commit on the goal branch always counts. Once taken up it stands until
+  // GOAL.md changes on the default branch, which is then the newer wish.
+  const steer = action === 'begin' ? readGoal() : undefined
+  const newSteer = !!steer && s.steer?.id !== steer.id
+  const goal = newSteer || (steer && s.steer.over === writtenId) ? steer.goal : written
   const files = {}
   if (s.idea) check(Number.isSafeInteger(s.idea.id) && sha(s.idea.base) && (!s.idea.head || sha(s.idea.head)), 'Unexpected idea')
   if (s.batch) check(/^claude\/nightdesk-batch-[a-f0-9]{8}$/.test(s.batch.branch) && sha(s.batch.head), 'Unexpected batch branch')
@@ -335,6 +349,7 @@ function main() {
       s.ideas = 0
       if (s.phase === 'paused') s.phase = 'explore'
     }
+    if (newSteer && s.phase === 'paused') s.phase = 'explore'
     if (Date.parse(s.retryAt) > Date.now()) return output({ phase: 'cooldown', retryAt: s.retryAt })
     delete s.retryAt
     if (s.phase === 'paused' || finishedPilot()) return output(s)
@@ -342,6 +357,7 @@ function main() {
     s.lease = { id: randomUUID(), until: 0 }
     s.blocker = ''
     s.wake = 0
+    if (newSteer) s.steer = { id: steer.id, over: writtenId }
     // Cloud files disappear between sessions. Never reuse a persisted path.
     delete s.work
     delete s.pdf
