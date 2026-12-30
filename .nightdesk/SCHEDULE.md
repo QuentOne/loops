@@ -13,7 +13,13 @@ one anybody can read them. Never put personal or private details in them.
 The goal is the `goal` that `begin` returns. It comes from `GOAL.md`
 on the `goal` branch, which the owner can change at any time, so it wins if the
 `GOAL.md` in this checkout differs. Never change either file. It may be one short
-sentence. Then work out from the files what the
+sentence.
+
+`files` in a result is a copy of this task's project with all accepted work. Give
+every explorer and critic that folder. This checkout can hold another task: use it
+only to run the controller. An empty `files` means a new project.
+
+Work out from the files what the
 owner most likely wants, who it is for and how to tell it succeeded. Keep that
 reading in the brief, give it to every agent, and never stop to ask. For a
 document project write LaTeX in `main.tex`, never change the owner's source
@@ -64,7 +70,9 @@ agents. Fewer good ideas beat many weak ones. Never add filler to stay busy.
 - **plan** → `idea` with
   `{"title":"short change","plan":"user need, evidence, design, risks","criteria":["observable, testable result"]}`.
   One small change that moves the current path forward, building on what is
-  already accepted. 1–8 criteria of up to 300 characters; they cannot change
+  already accepted. If it needs sources that are not in `files`, first have
+  `nightdesk-explorer` find them, and put the title, authors, year and link of each
+  in the plan. Cite only those and the ones in `files`. 1–8 criteria of up to 300 characters; they cannot change
   after this. If `batch.concerns` is set and `batch.unresolved` is not, this
   change must fix those problems first; the controller adds them as criteria.
   If `project` is set, every file belongs in `projects/<project>/`.

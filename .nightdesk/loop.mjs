@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os'
 import { join, dirname, basename } from 'node:path'
 
 const stateBranch = 'claude/nightdesk-state'
-// Holds only GOAL.md, so the owner can change it from anywhere without a merge.
+// Holds GOAL.md, so the owner can change it from anywhere without a merge. An optional
+// file BRANCH names the branch that this task's work belongs to.
 const goalBranch = 'goal'
 const statePath = '.nightdesk/loop-state.json'
 const controlPath = '.nightdesk/control.json'
@@ -50,12 +51,14 @@ function fetchHead(branch) {
   git('fetch', '--quiet', '--no-tags', 'origin', ref(branch))
   return git('rev-parse', 'FETCH_HEAD')
 }
+const onRemote = branch => !!git('ls-remote', '--heads', 'origin', ref(branch))
 function readGoal() {
-  if (!git('ls-remote', '--heads', 'origin', ref(goalBranch))) return
+  if (!onRemote(goalBranch)) return {}
   const id = fetchHead(goalBranch)
   // An empty or missing file falls back to the default branch instead of stopping the loop.
   const goal = exists(id, 'GOAL.md') ? show(id, 'GOAL.md').trim().slice(0, 20000) : ''
-  return goal ? { id, goal } : undefined
+  const branch = exists(id, 'BRANCH') ? show(id, 'BRANCH').trim() : ''
+  return { steer: goal ? { id, goal } : undefined, branch }
 }
 const show = (revision, path) => git('show', `${revision}:${path}`)
 const exists = (revision, path) => !!git('ls-tree', '--name-only', revision, '--', path)
@@ -97,7 +100,8 @@ function withGoal(parent, goal, blob = run('git', ['hash-object', '-w', '--stdin
   const index = (...args) => run('git', args, { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } })
   try {
     index('read-tree', parent)
-    index('update-index', '--add', '--cacheinfo', '100644', blob, 'GOAL.md')
+    if (blob) index('update-index', '--add', '--cacheinfo', '100644', blob, 'GOAL.md')
+    else index('rm', '-q', '--cached', '--ignore-unmatch', '--', 'GOAL.md')
     return commit(index('write-tree'), [parent], 'Set the next goal')
   } finally { rmSync(temp, { recursive: true, force: true }) }
 }
@@ -181,9 +185,13 @@ function main() {
   }
   // A new commit on the goal branch always counts. Once taken up it stands until
   // GOAL.md changes on the default branch, which is then the newer wish.
-  const steer = action === 'begin' ? readGoal() : undefined
+  const { steer, branch: wanted } = action === 'begin' ? readGoal() : {}
   const newSteer = !!steer && s.steer?.id !== steer.id
   const goal = newSteer || (steer && s.steer.over === writtenId) ? steer.goal : written
+  const target = action === 'begin' ? wanted || base : s.target ?? base
+  const usable = target === base || (/^[A-Za-z0-9][\w.-]{0,60}$/.test(target) && !/\.\.|\.lock$|\.$/.test(target) && target !== goalBranch)
+  let workHead = baseHead
+  if (usable && target !== base && (action !== 'begin' || onRemote(target))) workHead = fetchHead(target)
   const files = {}
   if (s.idea) check(Number.isSafeInteger(s.idea.id) && sha(s.idea.base) && (!s.idea.head || sha(s.idea.head)), 'Unexpected idea')
   if (s.batch) check(/^claude\/nightdesk-batch-[a-f0-9]{8}$/.test(s.batch.branch) && sha(s.batch.head), 'Unexpected batch branch')
@@ -193,7 +201,7 @@ function main() {
   const pkg = () => `ai-workspace-packages/ideas/${s.idea.id}`
   const packages = 'ai-workspace-packages'
   const lesson = (kind, text) => append(`ai-workspace-skills/${kind}.md`, `- ${stamp()}: ${field(text, 700)}`)
-  const tip = () => s.batch?.head ?? baseHead
+  const tip = () => s.batch?.head ?? workHead
   function save(release = false, refs, extra) {
     s.updated = stamp()
     if (release) delete s.lease
@@ -206,6 +214,12 @@ function main() {
     if (release) delete s.pdf
     files[statePath] = json(s)
     checkpoint(branchHead, files, { ...refs, candidate: s.idea?.verdict === 'accept' ? undefined : s.idea?.tree })
+    // The checkout may hold another task, or miss accepted work. Planning needs the real files.
+    if (!release && ['explore', 'plan'].includes(s.phase)) {
+      const dir = join(mkdtempSync(join(tmpdir(), 'nightdesk-files-')), 'files')
+      extract(tip(), dir)
+      extra = { ...extra, files: dir }
+    }
     // A long batch would fill the lead's context at every step.
     output({ ...s, ...(s.batch ? { batch: { ...s.batch, ideas: s.batch.ideas.map(i => i.title) } } : {}), ...extra })
   }
@@ -240,7 +254,7 @@ function main() {
     const dir = mkdtempSync(join(tmpdir(), 'nightdesk-batch-'))
     const code = join(dir, 'code'), diff = join(dir, 'change.diff')
     extract(s.batch.head, code)
-    git('diff', '--no-ext-diff', `--output=${diff}`, git('merge-base', baseHead, s.batch.head), s.batch.head)
+    git('diff', '--no-ext-diff', `--output=${diff}`, git('merge-base', workHead, s.batch.head), s.batch.head)
     return { wholeBatch: { sha: s.batch.head, code, diff, ideas: s.batch.ideas.slice(-40).map(i => ({ title: i.title, path: i.path, summary: i.summary })) } }
   }
   function readFindings(list) {
@@ -287,7 +301,7 @@ function main() {
       title: `Nightdesk: ${count} tested idea${count === 1 ? '' : 's'}`,
       body: [
         b.overview,
-        s.nextGoal && `The earlier goal is finished. Merging this also sets the next goal in GOAL.md:\n\n${s.nextGoal.replace(/^/gm, '> ')}`,
+        s.nextGoal && `The earlier goal is finished. Merging this also accepts the next goal:\n\n${s.nextGoal.replace(/^/gm, '> ')}`,
         b.concerns?.length && `### Needs your attention${list('The check of the whole batch found:', b.concerns)}`,
         ...detailed.map(i => `### ${i.title}\n_${i.path}_\n\n${i.summary ?? i.plan?.slice(0, 500) ?? ''}` +
           (i.criteria ? `\n\n${i.criteria} of ${i.criteria} criteria met · ${i.attempts} attempt${i.attempts === 1 ? '' : 's'}` +
@@ -296,8 +310,8 @@ function main() {
         'Each idea passed your test command and was accepted by two separate Claude agents. They can share a mistake, so check what matters to you. Merge to accept everything, or comment and close to reject everything.',
       ].filter(Boolean).join('\n\n').slice(0, 60000),
     }
-    const pr = matches[0] ?? api('/pulls', { ...content, head: s.batch.branch, base })
-    check(pr.base.ref === base && !pr.auto_merge, 'PR target changed or auto-merge enabled')
+    const pr = matches[0] ?? api('/pulls', { ...content, head: s.batch.branch, base: target })
+    check(pr.base.ref === target && !pr.auto_merge, 'PR target changed or auto-merge enabled')
     if (matches[0]?.state === 'open') api(`/pulls/${pr.number}`, content, 'PATCH')
     s.batch.pr = pr.number
     if (!s.pulls.some(p => p.number === pr.number)) s.pulls.push({ number: pr.number })
@@ -363,6 +377,27 @@ function main() {
     delete s.pdf
     if (s.idea) delete s.idea.pdf
     feedback()
+    const reset = () => {
+      delete s.nextGoal
+      Object.assign(s, { phase: 'explore', direction: 'Exploring', project: '', path: null, paths: [], drops: 0, lastAssessment: s.rounds })
+      delete s.idea
+      for (const name of ['PROJECT', 'DIRECTION', 'ASSESSMENT', 'PAST-DIRECTIONS']) files[`${packages}/${name}.md`] = ''
+    }
+    if (!usable) return pause(`BRANCH on the ${goalBranch} branch does not hold a usable branch name.`)
+    if (target !== (s.target ?? base)) {
+      // Another task. An open batch keeps its own pull request, and the owner decides on it there.
+      if (target !== base && !onRemote(target)) {
+        // It starts empty: the files on the default branch belong to another task.
+        const tree = run('git', ['mktree'], { input: exists(baseHead, '.gitignore') ? git('ls-tree', baseHead, '--', '.gitignore') + '\n' : '' })
+        workHead = commit(tree, [], `Start ${target}`)
+        try { git('push', 'origin', `${workHead}:${ref(target)}`) } catch { return pause(`Could not create the branch ${target}. Create it on GitHub, then the loop continues.`) }
+      }
+      s.target = target
+      s.batch = null
+      delete s.dropped
+      reset()
+      goalRejected = false
+    }
     const hash = text => createHash('sha256').update(text).digest('hex')
     if (goalRejected && !restarted && s.goalId === hash(goal)) { s.phase = 'paused'; return pause(turnedDown) }
     if (s.batch && fetchHead(s.batch.branch) !== s.batch.head) return pause('The batch branch changed outside the loop. Merge or close its PR.')
@@ -372,26 +407,23 @@ function main() {
       // The owner's own goal always wins. Plans for an earlier one would mislead
       // the agents, but lessons still apply.
       if (s.nextGoal && s.batch) {
-        s.batch.head = withGoal(s.batch.head, goal, git('rev-parse', `${baseHead}:GOAL.md`))
+        s.batch.head = withGoal(s.batch.head, goal, exists(workHead, 'GOAL.md') ? git('rev-parse', `${workHead}:GOAL.md`) : null)
         refs = { batch: s.batch }
       }
-      delete s.nextGoal
-      Object.assign(s, { phase: 'explore', direction: 'Exploring', project: '', path: null, paths: [], drops: 0, lastAssessment: s.rounds })
-      delete s.idea
-      for (const name of ['PROJECT', 'DIRECTION', 'ASSESSMENT', 'PAST-DIRECTIONS']) files[`${packages}/${name}.md`] = ''
+      reset()
     }
     // The owner's own words, so that later goals chosen by the loop stay on the subject.
     if (!s.topic || !goal.includes(chosenByLoop)) s.topic = goal
     s.goalId = hash(goal)
     s.goal = s.nextGoal ?? goal
     if (s.batch) {
-      if (!contains(s.batch.head, baseHead)) {
-        const merge = spawnSync('git', ['merge-tree', '--write-tree', s.batch.head, baseHead], { encoding: 'utf8', timeout: 60000 })
+      if (!contains(s.batch.head, workHead)) {
+        const merge = spawnSync('git', ['merge-tree', '--write-tree', s.batch.head, workHead], { encoding: 'utf8', timeout: 60000 })
         check(merge.status === 0 || merge.status === 1, 'Could not merge the default branch')
-        if (merge.status === 1) return pause('The default branch conflicts with the open batch. Merge or close its PR.')
+        if (merge.status === 1) return pause('The branch it builds on conflicts with the open batch. Merge or close its PR.')
         const result = testTree(merge.stdout.trim(), config.test)
-        if (!result.passed) return pause('Tests fail after combining the open batch with the default branch. Merge or close its PR.')
-        s.batch.head = commit(result.tree, [s.batch.head, baseHead], 'Merge the default branch')
+        if (!result.passed) return pause('Tests fail after combining the open batch with the branch it builds on. Merge or close its PR.')
+        s.batch.head = commit(result.tree, [s.batch.head, workHead], `Merge ${target}`)
         rebase()
         refs = { batch: s.batch }
       }
