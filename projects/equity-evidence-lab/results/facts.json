@@ -1,0 +1,17 @@
+{
+  "first_return_day": "1990-10-17",
+  "last_return_day": "2018-12-31",
+  "return_days": 7106,
+  "trades": 190,
+  "sharpe_gap_t": 0.7254,
+  "reconciliation": {
+    "start": "1999-01-04",
+    "end": "2018-12-31",
+    "common_days": 5031,
+    "days_in_one_source_only": 0,
+    "max_gap_points": 0.000117,
+    "max_gap_date": "2014-12-05",
+    "max_gap_bps": 0.0006,
+    "max_daily_return_gap_bps": 0.0011
+  }
+}

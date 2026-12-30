@@ -1,0 +1,4 @@
+role,rule,parameters,data,sample_start,sample_end,execution_lag
+trial,close above moving average,window=200,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
+benchmark,buy and hold,starts after 200 closes,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
+benchmark,constant exposure,average of window=200 rule (hindsight); starts after 200 closes,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
