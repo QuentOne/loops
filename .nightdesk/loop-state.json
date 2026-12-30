@@ -1,0 +1,91 @@
+{
+  "version": 2,
+  "phase": "plan",
+  "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+  "project": "",
+  "path": {
+    "title": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+    "slug": "",
+    "why": "A student revising from source.pdf may memorise false statements. Confirmed by explorer and critic: p.9 Ex 2.10 claims mean 0 though X_1=-1 a.s.; pp.19-20 Donsker omits the variance normalisation; p.26 says infinite mass of K near 0 forces the absolute jump sum to diverge (false for the Gamma process of p.27); p.12 says betting above Kelly eventually ruins the gambler (only when the growth rate is negative); pp.19, 21 the printed argument does not prove nowhere differentiability.",
+    "firstStep": "Create root main.tex with a short reading note and graded entries for the plainly false statements, each with source page, exact quote, what fails, corrected statement, full proof and what survives.",
+    "measure": "Test passes. Every confirmed error has an entry with page, exact quote, grade (false / proof gap / missing hypothesis / presentation), corrected statement and proof or counterexample; a chapter-by-chapter table states what was checked. A reviewer can re-derive each entry.",
+    "critique": "The guide is mostly sound, so this could become quibbles: grade entries and put mathematics first. A wrong correction is worse than the original. The test only proves that LaTeX compiles, so correctness rests on independent re-derivation. The student reads two documents. Lead with the false statements; the nowhere-differentiability proof is the most valuable single entry.",
+    "accepted": 2
+  },
+  "paths": [
+    {
+      "title": "Write the missing In depth proofs for chapters 4, 5, 6, 8 and 9",
+      "slug": "",
+      "why": "p.1 promises an In depth section in every chapter, but only chapters 1, 2, 3 and 7 have one. Kolmogorov's criterion, Prohorov, Levy continuity, the Cramer lower bound, Poisson random measures and Levy-Khinchin are only stated or sketched.",
+      "firstStep": "Add a full proof of Kolmogorov's criterion as stated on p.14, with hypotheses and where each is used.",
+      "measure": "Test passes. Each of the five chapters has a full proof of at least one theorem the guide only states or sketches, with a table mapping theorem, source page and proof.",
+      "critique": "Standard proofs that the course notes probably contain; several are already sketched, so the real gap is completing them. Cost is uneven: Kolmogorov or Cramer fits one change, Levy-Khinchin is long and easy to get subtly wrong. Best second path.",
+      "status": "saved",
+      "reason": "Standard proofs that the course notes probably contain; several are already sketched, so the real gap is completing them. Cost is uneven: Kolmogorov or Cramer fits one change, Levy-Khinchin is long and easy to get subtly wrong. Best second path."
+    },
+    {
+      "title": "Hypothesis stress-test: what breaks when a condition of a key theorem is dropped",
+      "slug": "",
+      "why": "Summary boxes are terse and sometimes drop conditions (p.6 asset pricing, p.7 closing variable, p.26 Campbell). Failure examples exist but are scattered (pp.6, 8, 9, 15, 17).",
+      "firstStep": "Add an optional-stopping page: exact statement, then one proved counterexample per dropped condition.",
+      "measure": "Test passes. Key theorems across chapters 1-9 each list their hypotheses with a proved counterexample, or an explicit note that none is given.",
+      "critique": "A quota of theorems rewards filler, and the most examinable examples already exist in the guide. It builds on summaries that should be corrected first. Better folded into the corrections path where a missing hypothesis matters.",
+      "status": "saved",
+      "reason": "A quota of theorems rewards filler, and the most examinable examples already exist in the guide. It builds on summaries that should be corrected first. Better folded into the corrections path where a missing hypothesis matters."
+    },
+    {
+      "title": "Exam practice set: original problems with staged hints and full solutions",
+      "slug": "",
+      "why": "All 53 exercises are followed at once by solutions, and only 14 of 53 open with the key idea promised on p.1. The p.29 table of tools has no practice problems.",
+      "firstStep": "One problem deriving E exp(-lambda T_a)=exp(-a sqrt(2 lambda)), which p.29 lists but the guide never derives, with hints and a full solution.",
+      "measure": "Test passes. Problems, hints and solutions are separate and cross-referenced; every solution names its theorems and source pages; none duplicates the 53 exercises.",
+      "critique": "No past papers or syllabus are in the repository, so style and difficulty are guesses. The missing key ideas argue for adding key ideas, not new problems. Worth doing once the statements are trusted.",
+      "status": "saved",
+      "reason": "No past papers or syllabus are in the repository, so style and difficulty are guesses. The missing key ideas argue for adding key ideas, not new problems. Worth doing once the statements are trusted."
+    },
+    {
+      "title": "Rebuild the guide as editable LaTeX, chapter by chapter, corrected as it goes",
+      "slug": "",
+      "why": "There is no LaTeX source, so no line of the guide can be edited. A rebuilt document would be the single corrected copy.",
+      "firstStep": "Transcribe chapter 1 (pp.2-5) with matching boxes, marking every departure from the source.",
+      "measure": "Test passes. Every exercise and summary item of each finished chapter appears, and each difference in meaning is marked and listed.",
+      "critique": "Many sessions of transcription before the student gains anything, with new typos and lost figures. The owner may still have the source, which would make the work a waste. Corrections entries can be pasted in later, so little is lost by waiting.",
+      "status": "saved",
+      "reason": "Many sessions of transcription before the student gains anything, with new typos and lost figures. The owner may still have the source, which would make the work a waste. Corrections entries can be pasted in later, so little is lost by waiting."
+    }
+  ],
+  "batch": {
+    "branch": "claude/nightdesk-batch-a290c4ba",
+    "ideas": [
+      {
+        "title": "Start the corrections companion with three false statements",
+        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+        "plan": "Need: a student revising from source.pdf can memorise false claims. Evidence, read on the pages: p.9 Ex 2.10 says ES_n=0 for all n though X_1=-1 a.s.; p.12 Kelly box says betting more than Kelly eventually ruins the gambler; p.26 Intuition says that when K has infinite mass near 0 only the compensated sum converges and the absolute sum diverges.\nDesign: new root main.tex, plain article class with common AMS packages, readable alone. A short note says what it is, that source.pdf is unchanged, how entries are graded (false, proof gap, missing hypothesis, presentation) and that the course notes were not available. Each entry has the same parts: source page and exact quote, what fails, corrected statement, proof, what survives.\nEntry 1: ES_n=-1 for n>=1; still a martingale for n>=1, not from S_0=0; a.s. limits survive; ES_n^- = ES_n^+ + 1, both tend to infinity.\nEntry 2: for 1/2<p<1 and constant fraction f in [0,1), growth rate g(f)=p log(1+f)+q log(1-f) has a unique zero f_c in (p-q,1); wealth tends to infinity below f_c and to 0 above it; treat f=f_c honestly.\nEntry 3: for a Levy measure K the jumps of size at most 1 up to time t>0 are absolutely summable a.s. iff the integral of |y| over 0<|y|<=1 is finite, and otherwise the sum is infinite a.s.; Gamma counterexample K(dy)=e^{-y}/y dy on y>0.\nRisks: a wrong correction is worse than the original, so every step is justified and named theorems have their hypotheses checked. Compiling proves nothing about the mathematics; review must re-derive it. Must build with both latexmk and tectonic."
+      },
+      {
+        "title": "Prove that Brownian paths are nowhere differentiable",
+        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+        "plan": "Need: p.19 states that paths are nowhere alpha-Holder for alpha>1/2, in particular nowhere differentiable. The only argument, p.21, assumes |X_t-X_s|<=K|t-s|^alpha on an interval and contradicts the limit of quadratic sums. That excludes a uniform bound on an interval, not regularity at a single, possibly random, time. The statement is true; the student has no proof of it.\nDesign: append one entry, grade proof gap, in the existing format. Explain the gap with a deterministic function that is differentiable at one point but not alpha-Holder on any interval containing it, or an equally clear example. State and prove: for alpha in (1/2,1], a.s. there is no t>=0 with limsup_{h->0+} |X_{t+h}-X_t|/h^alpha finite. Take one coordinate, choose an integer m with m(alpha-1/2)>1, and work on t in [0,1). A bound with constant M near t forces m consecutive increments over grid intervals of length 1/n just after t to be at most 2M((m+2)/n)^alpha. By independence and the bounded normal density, the probability that this happens for some starting index is at most a constant times n^{1+m(1/2-alpha)}, which tends to 0. Take countable unions over M and unit time intervals. Deduce nowhere differentiability with alpha=1.\nAlso repair the interval argument: the quadratic sums converge in L2, so a.s. along a subsequence, and countably many rational intervals suffice.\nRisks: off-by-one errors in the grid, increments reaching past time 1, measurability of the exceptional set (contain it in a null event), and treating a random t as fixed."
+      }
+    ],
+    "head": "07d5132d6953f758b6a641449df2b2090f48b004",
+    "pr": 2
+  },
+  "drops": 0,
+  "wake": 2,
+  "tests": "Passed · attempt 1",
+  "review": "Accepted · 07d5132d6953f758b6a641449df2b2090f48b004",
+  "blocker": "Pilot complete. Stop and start a new run to continue.",
+  "rounds": 3,
+  "lastAssessment": 3,
+  "ideas": 2,
+  "serial": 2,
+  "pulls": [
+    {
+      "number": 2
+    }
+  ],
+  "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
+  "updated": "2026-12-29T23:51:41.082Z",
+  "afterAssessment": "plan"
+}
