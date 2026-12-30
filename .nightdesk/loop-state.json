@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
     "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
     "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 4
+    "accepted": 5
   },
   "paths": [
     {
@@ -116,10 +116,26 @@
         ],
         "at": "2026-12-30T18:18:25.899Z",
         "summary": "The essay now compares its own results with five recent papers on recovering the state of an evolving system, in one table. It also explains why published speeds differ so much. For the heat equation it proves that recovery of the starting state is extremely slow if nothing is measured near the beginning, while later states can be estimated quickly when measurements start at time zero. Details of the papers come from abstracts and search excerpts and are marked where they could not be confirmed."
+      },
+      {
+        "title": "First reproducible simulations: a checked solver and the effect of the observation window",
+        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+        "criteria": 7,
+        "attempts": 1,
+        "unchecked": [
+          "The script was not run in this review (read-only tools): the five-minute limit, the exit code and the reproduction of the committed CSV numbers were judged from the code only.",
+          "The paper was not compiled: absence of LaTeX errors and undefined references, and the look of both figures, were judged from the source. It needs a TeX installation with pgfplots 1.18 or later and a BibTeX run.",
+          "The (abstract) and (excerpt) tags in the comparison table, including those added here, were not checked against the cited papers or search excerpts.",
+          "The [-1,1] check covers only the six plotted times on the grid, not every time step or points between grid points.",
+          "The simulation uses one true state, one noise level and one truncation K=32. How the fitted slopes change with other choices was not tested; the closeness to -2/7 may depend on them.",
+          "Whether the (abstract) and (excerpt) tags and the rates attributed to the five cited papers match the sources; the papers are not in the copy and the network is not allowed.",
+          "Bit-level reproducibility and run time on other machines or numpy versions; only this machine with numpy 2.5.3 was tested."
+        ],
+        "at": "2026-12-30T18:37:39.022Z"
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
-    "head": "52d9096288a40fa659451dd1fa39bb59ef95baed",
+    "head": "75516cb3b64c7082a261aeda9134353d351a1acf",
     "overview": "This batch builds the theoretical core of the essay: it proves how fast the Bayesian method recovers the starting state of a reaction-diffusion equation from noisy data, and that no method can be faster when that state is smooth enough. It then compares this with five recent papers and shows, for the heat equation, why measuring from the very beginning matters so much. The papers were seen only through abstracts and search excerpts, and simulations, unknown coefficients and algorithms are still to come.",
     "pr": 15,
     "document": 3
@@ -127,9 +143,9 @@
   "drops": 0,
   "wake": 1,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for both reviewers",
+  "review": "Accepted · 75516cb3b64c7082a261aeda9134353d351a1acf",
   "blocker": "",
-  "rounds": 9,
+  "rounds": 10,
   "lastAssessment": 8,
   "ideas": 4,
   "serial": 9,
@@ -147,7 +163,7 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T18:31:26.287Z",
+  "updated": "2026-12-30T18:37:39.022Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
@@ -159,9 +175,9 @@
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "9d25f4e6-f8b0-4f8e-85a6-af131cca8fe6",
-    "until": 1798657586288
+    "until": 1798657959022
   },
-  "pdf": "/tmp/nightdesk-pdf-OlQUdi/main.pdf",
+  "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf",
   "idea": {
     "id": 9,
     "title": "First reproducible simulations: a checked solver and the effect of the observation window",
@@ -180,6 +196,7 @@
     "base": "52d9096288a40fa659451dd1fa39bb59ef95baed",
     "tree": "b2e0b936fe2172d405b4ac8efbed894dfe861bc3",
     "head": "75516cb3b64c7082a261aeda9134353d351a1acf",
-    "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf"
+    "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf",
+    "verdict": "accept"
   }
 }
