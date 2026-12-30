@@ -223,6 +223,10 @@ def test_slide_wording_agrees_with_the_results(table):
 
     text = frame(r"Turn of the month and reversal lose their return lead below \MidCost~bps")
     assert "``None'': behind even at zero cost" in text
+    # Break-even costs are found by varying the cost, so "all net of 5 bps" would be wrong.
+    assert (r"\LastReturnDay. Correlations and t-statistics are net of \BaseCost~bps; the"
+            " t-statistics treat days as independent") in text
+    assert text.count("net of") == 1
     assert all(0 < facts["break_even_bps"][name]["return"] < 10
                for name in ("turn_of_month", "reversal"))
     assert all(facts["break_even_bps"][name]["return"] > 10 for name in ("sma200", "vol_target"))
@@ -292,10 +296,12 @@ def test_slides_and_readme_define_the_volatility_rule_and_its_limits():
             "Moreira, Muir", "Harvey, Hoyle, Korgaonkar, Rattray, Sargaison, Van Hemert",
             "Cederburg, O'Doherty, Wang, Yan", "53 had a higher Sharpe ratio",
             "simplified long-only variant}, not a replication",
-            "were fixed before its first run", "only search extracts"]:
+            "were fixed before its first run, and no other choice was backtested on market data",
+            "only search extracts"]:
         assert needed in text
     readme = " ".join((PROJECT / "README.md").read_text().split())
-    for needed in ["min(1, 10% / volatility)", "10.1111/jofi.12513", "10.3905/jpm.2018.45.1.014",
+    for needed in ["min(1, 10% / volatility), decided at the close of each month's first trading day",
+                   "10.1111/jofi.12513", "10.3905/jpm.2018.45.1.014",
                    "10.1016/j.jfineco.2020.04.015", "simplified long-only variant",
                    "fixed before its first run"]:
         assert needed in readme
@@ -337,7 +343,8 @@ def test_omitted_drift_cost_is_shown():
 def test_slides_disclose_the_earlier_test_window_and_circular_blocks():
     book = frame(r"\LedgerTrials{} trials are recorded, and choosing these rules was not blind")
     assert ("An earlier version of one test also ran a 100-day trend window, on the 1990--1991"
-            " excerpt. It checked only the ledger rows, not the performance.") in book
+            " excerpt. It checked only the ledger rows, not the performance."
+            " No other window, weighting or combination was backtested on market data.") in book
     assert r"\textbf{circular}: the end of the data runs on into its start" in SLIDES
     assert "resamples of circular blocks" in SLIDES
     assert "last slide" not in SLIDES

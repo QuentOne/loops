@@ -58,6 +58,15 @@ def test_a_resample_without_variance_is_a_clear_error(market, flat):
             sharpe_gap_draws(*pair, 200, draws=500)
 
 
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_a_return_that_is_not_finite_is_a_clear_error(market, bad):
+    broken = market.copy()
+    broken[500] = bad
+    for pair in [(market, broken), (broken, market)]:
+        with pytest.raises(ValueError, match="must be finite"):
+            sharpe_gap_draws(*pair, 21, draws=500)
+
+
 def test_a_planted_gap_gives_an_interval_above_zero(market):
     # Same noise, plus 0.05% a day: about 0.8 more annual Sharpe on every draw.
     draws = sharpe_gap_draws(market + 0.0005, market, 21, draws=2000)

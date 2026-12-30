@@ -130,7 +130,7 @@
       portfolios'', \textit{Journal of Financial Economics} 138, 2020. Of 103 strategies, 53 had a
       higher Sharpe ratio when managed this way, 8 of them significantly.
     \item \textbf{Ours is a simplified long-only variant}, not a replication. Target, window and timing
-      were fixed before its first run, and no other choice was tried.
+      were fixed before its first run, and no other choice was backtested on market data.
   \end{itemize}
   \vspace{0.2em}
   \smallprint{We saw only search extracts of these three papers, not the full texts.}
@@ -248,7 +248,7 @@
   All four hold only the same index and cash, so correlations fall below one only because they hold
   different amounts on different days and pay different costs. No combination was tried.
 
-  \smallprint{\FirstReturnDay{} to \LastReturnDay. All net of \BaseCost~bps;
+  \smallprint{\FirstReturnDay{} to \LastReturnDay. Correlations and t-statistics are net of \BaseCost~bps;
     the t-statistics treat days as independent and normal, and do not allow for several trials.}
 \end{frame}
 
@@ -429,7 +429,7 @@
       not trials.
     \item \textbf{Not in the ledger.} An earlier version of one test also ran a 100-day trend window, on
       the 1990--1991 excerpt. It checked only the ledger rows, not the performance. No other window,
-      weighting or combination was run.
+      weighting or combination was backtested on market data.
     \item \textbf{Papers that saw our years.} McConnell and Xu (data to 2005), Baltussen,
       van Bekkum and Da (published in 2019), Moreira and Muir (2017) and Harvey and others (data to
       2017) used years inside our sample. Picking their ideas is hindsight, so our test is not an

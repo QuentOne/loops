@@ -9,7 +9,7 @@ edge**. The slides (`main.tex`) give the results, the sources and their limits.
 | 200-day trend | while it closes above its 200-day average |
 | Turn of the month | for the returns of the last trading day of a month and the first three of the next |
 | Short-term reversal | if 4r(t) + 3r(t-1) + 2r(t-2) + r(t-3) < 0 at close *t* |
-| Volatility target | with weight min(1, 10% / volatility), reset at the close of each month's first trading day; volatility is the standard deviation of the last 21 daily returns times √252 |
+| Volatility target | with weight min(1, 10% / volatility), decided at the close of each month's first trading day; volatility is the standard deviation of the last 21 daily returns times √252 |
 
 All four follow published ideas. Each has one variant, fixed before its first run.
 The slides name the papers, what we could not confirm in them, and the papers that
@@ -122,7 +122,7 @@ choose anything.
 
 ## Allowing for luck
 
-The settings were fixed before the first run. All series are net of 5 bps.
+The settings were fixed before the first run. All series in this section are net of 5 bps.
 
 - **Bootstrap.** The Sharpe gap is the rule's annual Sharpe minus its constant's. It is
   measured again on 10,000 made-up histories of random 21-day blocks (circular: the end of the data

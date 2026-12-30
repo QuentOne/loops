@@ -22,13 +22,16 @@ def sharpe_gap_draws(a, b, block, draws=DRAWS, seed=SEED):
 
     A resample joins random blocks of consecutive days, the last one cut short,
     until it has as many days as the data. The end of the data runs on into its
-    start. Both series take the same blocks, so days stay paired. Raises if a series
-    does not vary within some resample, because it has no Sharpe ratio there.
+    start. Both series take the same blocks, so days stay paired. Raises if a return is
+    not finite, or if a series does not vary within some resample, because it has no
+    Sharpe ratio there.
     """
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     days = len(a)
     if len(b) != days or not 1 <= block <= days:
         raise ValueError("needs two series of equal length and a block that fits")
+    if not (np.isfinite(a).all() and np.isfinite(b).all()):
+        raise ValueError("returns must be finite: found NaN or infinity")
     blocks = -(-days // block)  # rounded up
     last = days - (blocks - 1) * block
     columns = np.column_stack([a, a**2, b, b**2])
