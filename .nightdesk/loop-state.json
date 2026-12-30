@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "context",
+  "phase": "plan",
   "direction": "Index timing book with a sealed holdout and trial ledger",
   "project": "equity-evidence-lab",
   "path": {
@@ -142,22 +142,23 @@
           "The commit SHA itself was not confirmed, because the check folder is not a git repository. The diff does reverse cleanly against it.",
           "The size and net direction of the cash and dividend effects with real, changing rates were not tested. The slides say the net effect was not measured."
         ],
-        "at": "2026-12-30T22:47:35.619Z"
+        "at": "2026-12-30T22:47:35.619Z",
+        "summary": "The four strategies are now combined in one portfolio that gives each an equal share. After trading costs it earned 5.4% a year from 1990 to 2018, against 4.5% for a steady holding of the same average size, and its worst fall was 24% against 34%. Mixing the strategies about halved the ups and downs that come from their timing. The lead is still too small to rule out luck, and it disappears if trading costs about 10 bps instead of the assumed 5. The slides say this and show how much each strategy adds."
       }
     ],
     "since": "2026-12-30T20:35:10.924Z",
     "head": "e72f1f6aea052c638ca5df1a7691ce5b950d1cfa",
-    "overview": "The project tests four strategies on real S&P 500 prices from 1990 to 2018, with trading costs, a one-day trading delay and later data set aside for a final test. After allowing for the number of strategies tried, none shows a proven edge over a steady holding, though following the long-term trend and holding less in volatile times both had smaller worst falls. Slides written from the results explain the evidence, its uncertainty and the limits of the data.",
+    "overview": "The project tests four strategies and an equal mix of them on real S&P 500 prices from 1990 to 2018, with trading costs, a one-day trading delay and later data set aside for a final test. The mix had smaller falls and a better return for its risk than a steady holding, but after allowing for the number of strategies tried, nothing here is a proven edge. Slides written from the results explain the evidence, its uncertainty and the limits of the data.",
     "pr": 18
   },
   "drops": 0,
-  "wake": 1,
+  "wake": 2,
   "tests": "Passed · attempt 1",
   "review": "Accepted · e72f1f6aea052c638ca5df1a7691ce5b950d1cfa",
   "blocker": "",
   "rounds": 18,
   "lastAssessment": 17,
-  "ideas": 4,
+  "ideas": 5,
   "serial": 15,
   "pulls": [
     {
@@ -177,7 +178,7 @@
     }
   ],
   "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
-  "updated": "2026-12-30T22:47:35.620Z",
+  "updated": "2026-12-30T22:47:42.000Z",
   "afterAssessment": "plan",
   "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
   "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
@@ -189,28 +190,6 @@
   "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "lease": {
     "id": "32ce458e-16a5-42b6-a0e4-c7d97aaf1a6a",
-    "until": 1798672955620
-  },
-  "idea": {
-    "id": 15,
-    "title": "Combine the four fixed rules in one equal-weight portfolio and study what combining does",
-    "plan": "Need: the goal asks how strategies combine; so far four separate rules exist. This is the last missing part of the path's measure.\nOne combination, fixed before any run: the portfolio's target weight is the plain average of the four rules' target weights at each close. All four stay in, including the two behind. Equal weight is chosen because it estimates nothing; equal-risk weights would add a window and a second choice. It is one account, so opposite trades net before the 5 bps cost. Usual one-day lag, start day, constant-exposure benchmark, bootstrap, Bonferroni, Deflated Sharpe, drift-cost estimate. It is trial 5, so N=5 changes every corrected number. No leave-one-out or other weighting may be run: each would be another trial.\nStudy, from active returns (rule minus its constant): their correlation matrix; average standalone active volatility against the combination's; each rule's share of the combination's gross active mean (additive, so no new trial); cost saved by netting. Say that the rules were known to be weak or strong before the combination was run, so it is not an independent confirmation, and that all four time one index.\nAlso from the batch review: say trend and volatility targeting overlap; call 5 bps an assumption that the reversal verdict turns on; let the wealth chart cover all rules or state what it omits; README gives all rules evenly; say which way zero cash and missing dividends push the gaps, only where it can be shown.\nRisks: stale prose after N changes; a crowded deck. Merge or cut to stay at 18 slides. Holdout stays closed. Report a weak result plainly.",
-    "criteria": [
-      "The combination's target weight is the plain average of the four fixed rules' target weights at each close; tests check a hand-worked example including netted turnover and cost, and that later prices never change earlier weights",
-      "The ledger has exactly 5 trials with one combination row and its constant-exposure benchmark, no old row removed, and N=5 feeds Bonferroni and the Deflated Sharpe Ratio",
-      "run.py regenerates all results including the combination's return, Sharpe, drawdown, turnover, cost, Sharpe-gap intervals, Deflated Sharpe and omitted drift cost; the holdout is never loaded",
-      "Script computes and tests active-return correlations, average standalone versus combined active volatility, each rule's additive share of gross active mean, and the cost saved by netting; the slides show them",
-      "Slides state the combination was fixed before its run but after the four single results were known, keeps the two weak rules, times only one index, and state its result plainly, weak or not",
-      "Slides say trend and volatility targeting overlap, with the figure; call 5 bps an assumption and say the reversal verdict depends on it; and the wealth chart covers all rules or states what it omits",
-      "README gives the four rules and the combination even coverage; slides or README state which way zero cash return and missing dividends push the Sharpe gaps, with a correct reason",
-      "Every number and verbal claim in slides and README matches the regenerated results after N changes to 5; the deck has at most 18 slides with no overflowing content"
-    ],
-    "difficulty": "hard",
-    "attempt": 1,
-    "failures": 0,
-    "base": "07c18ff97d08ef24363c2e8cbe71f323dfe9fa08",
-    "tree": "599a7d444dddf3fa880caada1239c170292c70d7",
-    "head": "e72f1f6aea052c638ca5df1a7691ce5b950d1cfa",
-    "verdict": "accept"
+    "until": 1798672962000
   }
 }
