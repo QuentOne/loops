@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "context",
+  "phase": "plan",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -78,22 +78,23 @@
           "Wording of the Le Cam-Birge testing fact, GGV Theorem 2.1, Borell's inequality and Gine-Nickl Chapter 2 against the sources: no network. The stated forms agree with the standard results as I know them.",
           "Bibliographic data and literature claims were compared only with the supplied search notes, not with the papers; whether the URLs resolve was not tested."
         ],
-        "at": "2026-12-30T17:27:52.231Z"
+        "at": "2026-12-30T17:27:52.231Z",
+        "summary": "The essay now has its first full statistical theorem. It shows how fast the Bayesian method recovers the starting state of a reaction-diffusion equation as the number of noisy measurements grows, and proves it step by step. The idea is first explained in words. Three classical facts used in the proof are named, linked and marked where their exact wording was not checked. The introduction now says that only a single equation, not a system, is covered."
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
     "head": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
-    "overview": "This batch starts the essay with its foundations: the equation, the noisy measurement model, and a full proof that the solution determines the starting state in a stable way. Seven recent and classical sources are linked. Results on how fast the Bayesian method learns, and simulations, are not included yet.",
+    "overview": "This batch starts the essay. It proves that the solution of a reaction-diffusion equation determines its starting state in a stable way, and then proves how fast the Bayesian method recovers that state from noisy data. The equation, the measurement model and thirteen linked sources are set out first. Simulations, and a proof that no method can do better, are not included yet.",
     "pr": 15
   },
   "drops": 0,
-  "wake": 1,
+  "wake": 2,
   "tests": "Passed · attempt 1",
   "review": "Accepted · 7a5aa135748451e3ce3841e361b7903a30e2a09f",
   "blocker": "",
   "rounds": 7,
   "lastAssessment": 5,
-  "ideas": 1,
+  "ideas": 2,
   "serial": 6,
   "pulls": [
     {
@@ -109,13 +110,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:27:52.231Z",
+  "updated": "2026-12-30T17:27:57.222Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798653772231
+    "until": 1798653777223
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
@@ -123,27 +124,5 @@
   },
   "target": "essay",
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
-  "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf",
-  "idea": {
-    "id": 6,
-    "title": "Posterior contraction theorem for the initial state, with full proof",
-    "plan": "Need: the essay has stability but no statistical theorem. Add a section stating and proving: theta0 in H^alpha, alpha>d, prior = Gaussian series with RKHS H^alpha rescaled by N^{-d/(4alpha+4+2d)}; then the posterior contracts at N^{-(alpha+1)/(2alpha+2+d)} for the solution in L2(Q) and N^{-alpha/(2alpha+2+d)} for theta in L2. Proof: general theorem (prior mass, sieve, entropy) with outline; elementary small-ball and covering bounds on Fourier modes; Cameron-Martin; Borell; sup bound for solutions; the stability theorem; interpolation. Replace the heuristic rate by a pointer to it. Explain each step's idea and compare with the general theory. Also complete author names and say only a scalar equation is treated.\nNew sources: Ghosal, Ghosh & van der Vaart, Convergence rates of posterior distributions, 2000, doi.org/10.1214/aos/1016218228. Borell, The Brunn-Minkowski inequality in Gauss space, 1975, doi.org/10.1007/BF01425510. Gine & Nickl, Mathematical Foundations of Infinite-Dimensional Statistical Models, 2016 (ch. 2), www.cambridge.org. Giordano & Nickl, Consistency of Bayesian inference with Gaussian process priors in an elliptic inverse problem, 2020, arxiv.org/abs/1910.07343. van der Vaart & van Zanten, Bayesian inference with rescaled Gaussian process priors, arxiv.org/abs/0710.3679. Knapik, van der Vaart & van Zanten, Bayesian inverse problems with Gaussian priors, 2011, arxiv.org/abs/1103.2692.\nRisks: constants chosen in a circular order; claiming novelty or quoting unseen theorems.",
-    "criteria": [
-      "The contraction theorem states model, prior, scaling, smoothness conditions, both rates and the mode of convergence, with every constant's dependence clear",
-      "The proof is complete and correct: small ball, Cameron-Martin shift, sup bound, Kullback-Leibler neighbourhood, sieve mass, entropy, Hellinger comparison, stability, and the L2 rate for the initial state",
-      "The order in which constants are chosen is explicit and not circular",
-      "External theorems used (general contraction or testing, Gaussian isoperimetry) are stated with hypotheses, attributed and linked, and marked where the exact wording was not checked",
-      "The text explains the main proof idea in words and relates the result to the general theory without claiming novelty or a lower bound",
-      "The heuristic rate passage, abstract, introduction and outlook agree with the new theorem, and the text says only a scalar equation is treated",
-      "New references have clickable links, claims about them match what the search showed, and author names are completed where confirmed",
-      "The paper compiles without undefined references or citations"
-    ],
-    "attempt": 1,
-    "failures": 0,
-    "base": "1546cefebcbfa4867a9b80260a6680edcdfbfb94",
-    "tree": "ec86a1551a8565fb039e33232db3b4692417fb5e",
-    "head": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
-    "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf",
-    "verdict": "accept"
-  }
+  "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf"
 }
