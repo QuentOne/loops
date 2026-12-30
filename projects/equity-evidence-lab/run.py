@@ -1,7 +1,7 @@
 """Rebuild every committed result: python3 run.py
 
-Downloads the data if needed, runs the four fixed rules and their comparisons, and
-rewrites everything in results/, including the numbers used by the slides.
+Downloads the data if needed, runs the four fixed rules, their equal-weight combination
+and the comparisons, and rewrites everything in results/, including the numbers used by the slides.
 """
 import hashlib
 import json
@@ -13,12 +13,13 @@ import pandas as pd
 from fetch_data import fetch
 from lab import ledger
 from lab.data import DEV_END, SOURCES, load_raw, raw_path, reconcile
-from lab.engine import (EXECUTION_LAG, backtest, break_even_bps, metrics,
+from lab.engine import (DAYS_PER_YEAR, EXECUTION_LAG, backtest, break_even_bps,
+                        equal_weight_average, metrics,
                         monthly_volatility_weight, omitted_drift_cost, reversal_weight,
                         sharpe_difference_t, sma_weight, turn_of_month_weight, wealth)
 from lab.inference import (ALPHA, BLOCK_DAYS, DRAWS, OTHER_BLOCK_DAYS, SEED, daily_shape,
                            deflated_sharpe, luck_hurdle, percentile_interval, sharpe_gap_draws)
-from lab.report import BASE_BPS, CONSTANT_OF, render
+from lab.report import BASE_BPS, COMBINATION, CONSTANT_OF, RULES, render
 
 RESULTS = Path(__file__).resolve().parent / "results"
 WINDOW = 200  # fixed before the first run, not tuned
@@ -38,9 +39,15 @@ def rule_weights(close):
     }
 
 
-def all_weights(close):
-    """The rules, buy and hold, and constant exposure at each rule's own average."""
+def trial_weights(close):
+    """The four rules, then the one combination: their plain average."""
     rules = rule_weights(close)
+    return {**rules, COMBINATION: equal_weight_average(rules.values())}
+
+
+def all_weights(close):
+    """The trials, buy and hold, and constant exposure at each trial's own average."""
+    rules = trial_weights(close)
     started = rules["sma200"].notna()
     weights = {"sma200": rules["sma200"], "buy_and_hold": started.astype(float).where(started)}
     for name, rule in rules.items():
@@ -73,7 +80,39 @@ def drift_costs(close):
     weights = all_weights(close)
     return {name: round(1e4 * omitted_drift_cost(
                 close, backtest(close, weights[name], BASE_BPS), BASE_BPS), 2)
-            for name in ["vol_target", *CONSTANT_OF.values()]}
+            for name in ["vol_target", COMBINATION, *CONSTANT_OF.values()]}
+
+
+def combination_study(runs):
+    """What combining does, from the active returns (a trial minus its constant).
+
+    The combination holds the average of the rules' weights, and its constant the average
+    of theirs. So before costs its active return is the average of theirs, and each rule's
+    share of the mean adds up to one. No other combination is run.
+    """
+    def active(bps):
+        return pd.DataFrame({name: runs[name, bps]["net"] - runs[constant, bps]["net"]
+                             for name, constant in CONSTANT_OF.items()})
+
+    def cost(name):
+        return 1e4 * metrics(runs[name, BASE_BPS])["cost"]
+
+    net, gross = active(BASE_BPS), active(0).mean()
+    volatility = net.std() * DAYS_PER_YEAR ** 0.5
+    shares = gross[RULES] / len(RULES) / gross[COMBINATION]
+    average_cost = sum(cost(name) for name in RULES) / len(RULES)
+    return {
+        "active_correlation": {f"{a}, {b}": round(float(net[a].corr(net[b])), 4)
+                               for a, b in combinations(RULES, 2)},
+        "active_volatility": {name: round(float(volatility[name]), 6) for name in CONSTANT_OF},
+        "average_rule_active_volatility": round(float(volatility[RULES].mean()), 6),
+        "gross_active_mean_bps_a_year": {
+            name: round(float(1e4 * DAYS_PER_YEAR * gross[name]), 2) for name in CONSTANT_OF},
+        "share_of_gross_active_mean": {name: round(float(shares[name]), 4) for name in RULES},
+        "average_rule_cost_bps_a_year": round(average_cost, 2),
+        "cost_bps_a_year": round(cost(COMBINATION), 2),
+        "cost_saved_by_netting_bps_a_year": round(average_cost - cost(COMBINATION), 2),
+    }
 
 
 def summarise(runs):
@@ -92,7 +131,8 @@ def summarise(runs):
         "sharpe_gap_t": {name: round(float(sharpe_difference_t(net[name], net[constant])), 4)
                          for name, constant in CONSTANT_OF.items()},
         "daily_correlation": {f"{a}, {b}": round(float(net[a].corr(net[b])), 4)
-                              for a, b in combinations(CONSTANT_OF, 2)},
+                              for a, b in combinations(RULES, 2)},
+        "combination": combination_study(runs),
     }
     curves = pd.DataFrame({name: wealth(result["net"]) for name, result in base.items()})
     curves = curves.groupby(curves.index.strftime("%Y-%m")).last().round(4)
@@ -167,7 +207,10 @@ def main():
             ("short-term index reversal", "long if 4-3-2-1 weighted sum of last 4 returns < 0"),
             ("monthly volatility target",
              f"min(1, {VOL_TARGET:.0%} / yearly std of last {VOL_WINDOW} returns) set on first"
-             " trading day of month")]:
+             " trading day of month"),
+            # Fixed before its run, but after the results of the four rules were known.
+            ("equal-weight combination",
+             "plain average of the weights of the four rules above at each close")]:
         ledger.register(book, role="trial", rule=rule, parameters=f"{parameters}; {warm_up}",
                         **shared)
         ledger.register(book, role="benchmark", rule="constant exposure",

@@ -61,6 +61,16 @@ def monthly_volatility_weight(close, target, window):
     return (target / volatility).clip(upper=1.0).where(first_day).ffill()
 
 
+def equal_weight_average(weights):
+    """Plain average of several rules' weights at each close.
+
+    Traded as one account, so opposite trades of the rules net before any cost. NaN
+    while any rule is NaN.
+    """
+    weights = list(weights)
+    return sum(weights) / len(weights)
+
+
 def backtest(close, weight, cost_bps):
     """Daily results from the first day a decided weight can earn a return.
 

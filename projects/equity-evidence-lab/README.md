@@ -1,8 +1,9 @@
 # Equity evidence lab
 
-The data and backtest engine for a future multi-strategy equity study, with four
-fixed rules that split money between the S&P 500 and cash. It makes **no claim of an
-edge**. The slides (`main.tex`) give the results, the sources and their limits.
+The data and backtest engine for a multi-strategy equity study, with four fixed rules
+that split money between the S&P 500 and cash, and one equal-weight combination of
+them. It makes **no claim of an edge**. The slides (`main.tex`) give the results, the
+sources and their limits.
 
 | Rule | Hold the index |
 |---|---|
@@ -10,35 +11,64 @@ edge**. The slides (`main.tex`) give the results, the sources and their limits.
 | Turn of the month | for the returns of the last trading day of a month and the first three of the next |
 | Short-term reversal | if 4r(t) + 3r(t-1) + 2r(t-2) + r(t-3) < 0 at close *t* |
 | Volatility target | with weight min(1, 10% / volatility), decided at the close of each month's first trading day; volatility is the standard deviation of the last 21 daily returns times √252 |
+| Combination | with the plain average of the four weights above, at each close |
 
-All four follow published ideas. Each has one variant, fixed before its first run.
-The slides name the papers, what we could not confirm in them, and the papers that
-used years inside this sample.
+Each rule has one variant, fixed before its first run. The combination was fixed before
+its run, but after the results of the four rules were known, so it is not independent
+confirmation. It keeps the two rules that trail their constants, is traded as one account
+(opposite trades net before costs), and times the same single index as they do. No other
+weighting, and no version without one of the rules, was run.
 
-Net of 5 bps, October 1990 to December 2018, every bootstrap interval for the Sharpe gap
-between a rule and its constant exposure includes zero, and no rule reaches 0.95 on the
-Deflated Sharpe Ratio. The intervals are wide, so this is not proof of no effect either.
+## Results
 
-**Volatility target.** It came closest to a clear lead, but does not show one. Net of 5 bps
-it had a Sharpe ratio of 0.65 against 0.52 for its constant exposure, a return of 6.5% a year
-against 6.1%, and a worst drawdown of -32.2% against -45.5%. Its turnover of 1.64 a year costs
-8.2 bps a year. The Sharpe gap of 0.13 has a 95% interval of -0.02 to 0.28 (-0.06 to 0.32 with
-Bonferroni). Its Deflated Sharpe Ratio is 0.31, the lowest of the four: the gap comes almost
-entirely from lower volatility, with hardly any extra average return.
+Each cell with a slash gives the rule, then a constant position of the same average exposure.
+October 1990 to December 2018, net of 5 bps. The 5 bps is our assumption, not a sourced
+figure.
 
-It is a simplified long-only variant of volatility targeting, not a replication. The target,
-window and timing were fixed before its first run, and it uses no leverage. The papers, of
-which we saw only search extracts, not the full texts:
+| | Return a year | Sharpe | Worst drawdown | Turnover a year | Cost, bps a year | Sharpe gap, 95% interval | With Bonferroni | Deflated Sharpe |
+|---|---|---|---|---|---|---|---|---|
+| 200-day rule | 6.7% / 6.1% | 0.63 / 0.52 | -24.0% / -45.7% | 6.74 | 33.7 | -0.16 to 0.39 | -0.25 to 0.50 | 0.32 |
+| Turn of the month | 1.6% / 1.7% | 0.25 / 0.52 | -21.7% / -13.4% | 24.01 | 120.0 | -0.64 to 0.09 | -0.76 to 0.19 | 0.30 |
+| Reversal | 5.1% / 3.7% | 0.44 / 0.52 | -38.9% / -28.3% | 65.18 | 325.9 | -0.30 to 0.16 | -0.37 to 0.24 | 0.70 |
+| Volatility target | 6.5% / 6.1% | 0.65 / 0.52 | -32.2% / -45.5% | 1.64 | 8.2 | -0.02 to 0.28 | -0.06 to 0.32 | 0.28 |
+| Combination | 5.4% / 4.5% | 0.66 / 0.52 | -23.8% / -34.1% | 21.33 | 106.6 | -0.02 to 0.30 | -0.07 to 0.35 | 0.63 |
 
-- [Moreira and Muir (2017)](https://doi.org/10.1111/jofi.12513): US market from 1926, monthly
-  weights from the inverse of the previous month's realised variance.
-- [Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert (2018)](https://doi.org/10.3905/jpm.2018.45.1.014):
-  a 10% target, exponentially weighted volatility, data to 2017.
-- [Cederburg, O'Doherty, Wang and Yan (2020)](https://doi.org/10.1016/j.jfineco.2020.04.015):
-  of 103 strategies, 53 had a higher Sharpe ratio when managed for volatility, 8 significantly.
-  We did not confirm its sample years.
+- **No clear edge.** Every interval for the Sharpe gap includes zero, and neither a rule nor the
+  combination reaches 0.95 on the Deflated Sharpe Ratio. The intervals are wide, so this is
+  not proof of no effect either.
+- **Combining.** The rules' active returns (rule minus constant) have an average volatility of
+  8.1% a year; the combination's is 4.3%. Netting saves 15 bps a year in costs. But 71% of its
+  average active return before costs comes from the reversal.
+- **The cost assumption matters.** The reversal leads its constant on Sharpe below about 3.5 bps
+  and trails above. The combination's lead ends at about 10.7 bps.
+- **Overlap.** The trend and volatility rules both hold about 75% on average, and their total
+  returns correlate 0.78. Of the five periods on the slides, both beat their constants in the same two:
+  the falls of 2000-02 and 2007-09.
 
-The first two used years inside this sample, so this test is not independent of them.
+**Zero cash and missing dividends.** A rule and its constant have the same average exposure.
+Sharpe ratios measured over a steady cash rate would lower both mean returns by the same amount,
+which costs the less volatile side more Sharpe. So zero cash flatters the trend rule,
+the volatility target and the combination, which are less volatile than their constants, and works
+against the turn of the month and the reversal, which are more volatile. Missing dividends push the
+other way. The net effect was not measured.
+
+## Published ideas behind the rules
+
+We saw only abstracts and search extracts, not the full texts. Our versions are not replications.
+
+- **Trend:** [Brock, Lakonishok and LeBaron (1992)](https://econpapers.repec.org/RePEc:bla:jfinan:v:47:y:1992:i:5:p:1731-64),
+  data to 1986.
+- **Turn of the month:** Lakonishok and Smidt (1988), data to 1986; McConnell and Xu (2008), data to 2005.
+- **Reversal:** Baltussen, van Bekkum and Da (2019). Ours is long or flat, theirs long/short.
+- **Volatility target**, a simplified long-only variant without leverage:
+  [Moreira and Muir (2017)](https://doi.org/10.1111/jofi.12513);
+  [Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert (2018)](https://doi.org/10.3905/jpm.2018.45.1.014),
+  data to 2017. [Cederburg, O'Doherty, Wang and Yan (2020)](https://doi.org/10.1016/j.jfineco.2020.04.015)
+  is weak support: of 103 strategies, 53 had a higher Sharpe ratio when managed for volatility, 8
+  significantly. We did not confirm its sample years.
+
+McConnell and Xu, Baltussen and others, Moreira and Muir, and Harvey and others used years inside
+this sample, so our tests are not independent of them.
 
 ## Rebuild
 
@@ -104,7 +134,7 @@ choose anything.
   sale at the end.
 - Weights between 0 and 1 drift as prices move, and the engine restores them daily for free.
   At 5 bps this omits an estimated 1.4 bps a year for the volatility rule and 1.8 for its
-  constant (`results/facts.json`). No reported result includes it.
+  constant, and 1.3 for the combination and 2.3 for its constant (`results/facts.json`). No reported result includes it.
 - The turn-of-the-month rule has to know the coming trading days. The exchange
   calendar is public in advance; here the dates in the file stand in for it, and
   weekdays do after its last row. The file's dates also reflect unscheduled closings,
@@ -114,7 +144,7 @@ choose anything.
 - Annual figures use 252 days. Return is compound. Sharpe is the mean daily net
   return over its standard deviation, times the square root of 252, with no cash
   rate subtracted.
-- Each rule is compared with a constant position equal to its own average exposure
+- Each rule, and the combination, is compared with a constant position equal to its own average exposure
   over the whole sample, which is known only in hindsight.
 - Break-even cost is the cost, paid by both, at which the rule's annual return (or
   Sharpe) falls to that of its constant position. It is empty (`null`) if the rule is
@@ -122,7 +152,7 @@ choose anything.
 
 ## Allowing for luck
 
-The settings were fixed before the first run. All series in this section are net of 5 bps.
+These settings were fixed before the first run. All series in this section are net of 5 bps.
 
 - **Bootstrap.** The Sharpe gap is the rule's annual Sharpe minus its constant's. It is
   measured again on 10,000 made-up histories of random 21-day blocks (circular: the end of the data
@@ -138,8 +168,8 @@ The settings were fixed before the first run. All series in this section are net
   compares the daily Sharpe ratio with the one expected from the best of N trials without
   skill, given skewness and raw kurtosis. See
   [Bailey and Lopez de Prado (2014)](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf).
-  It treats days and trials as independent. Its variance comes from only four trials, so
-  it is very uncertain.
+  It treats days and trials as independent, though the combination is the average of the other
+  four trials. Its variance comes from only five trials, so it is very uncertain.
 - **Undercount.** The ledger counts only runs made here, not the search by others behind
   these ideas, so both corrections are probably too small. An earlier version of one test also
   ran a 100-day trend window on the 1990-1991 excerpt. It checked only the ledger rows, and it
@@ -148,14 +178,12 @@ The settings were fixed before the first run. All series in this section are net
 If the ledger ever holds a trial that `run.py` no longer runs, the Deflated Sharpe Ratio is
 left empty (`null`), because that trial's Sharpe ratio is missing.
 
-The two papers in this section and the source of the 200-day idea,
-[Brock, Lakonishok and LeBaron (1992)](https://econpapers.repec.org/RePEc:bla:jfinan:v:47:y:1992:i:5:p:1731-64),
-were seen only as search results.
+The two papers in this section were seen only as search results.
 
 ## Files
 
 - `lab/data.py`: pinned sources, sealed loader, comparison of the two files
-- `lab/engine.py`: signals, delay, costs and measures
+- `lab/engine.py`: signals, their average, delay, costs and measures
 - `lab/inference.py`: block bootstrap and Deflated Sharpe Ratio
 - `lab/ledger.py`, `results/ledger.csv`: one row per configuration run (cost levels are not
   separate configurations)

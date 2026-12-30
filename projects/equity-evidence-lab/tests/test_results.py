@@ -11,7 +11,8 @@ import pytest
 import run
 from lab import ledger
 from lab.data import SOURCES, load_close, load_raw, raw_path, reconcile
-from lab.report import BASE_BPS, CONSTANT_OF, PERIODS, period_growth, render
+from lab.report import (BASE_BPS, COMBINATION, CONSTANT_OF, LABELS, PERIODS, RULES, period_growth,
+                        render)
 
 PROJECT = Path(__file__).parents[1]
 RESULTS = PROJECT / "results"
@@ -47,7 +48,7 @@ def test_repeated_full_run_leaves_the_same_files(tmp_path, monkeypatch):
     first = {path.name: path.read_bytes() for path in run.RESULTS.iterdir()}
     run.main()
     assert {path.name: path.read_bytes() for path in run.RESULTS.iterdir()} == first
-    assert len(ledger.read(run.RESULTS / "ledger.csv")) == 9
+    assert len(ledger.read(run.RESULTS / "ledger.csv")) == 11
 
 
 def test_a_window_change_is_recorded_for_every_series(tmp_path, monkeypatch):
@@ -63,10 +64,10 @@ def test_a_window_change_is_recorded_for_every_series(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "WINDOW", 100)
     run.main()
     rules = [row["rule"] for row in ledger.read(run.RESULTS / "ledger.csv")]
-    assert len(rules) == 18 and rules[:9] == rules[9:]
+    assert len(rules) == 22 and rules[:11] == rules[11:]
     # The old window's trial still counts, and its missing Sharpe ratio is not ignored.
     facts = json.loads((run.RESULTS / "facts.json").read_text())
-    assert facts["sharpe_gap_bootstrap"]["trials"] == 8
+    assert facts["sharpe_gap_bootstrap"]["trials"] == 10
     assert facts["deflated_sharpe"]["daily_hurdle"] is None
 
 
@@ -74,21 +75,22 @@ def test_committed_ledger_has_one_current_row_per_configuration():
     book = ledger.read(RESULTS / "ledger.csv")
     rows = [tuple(row.values()) for row in book]
     assert len(rows) == len(set(rows))
-    # One trial per rule and one constant exposure for each: no other variant.
+    # One trial per rule, one for their combination and one constant exposure for each: no other variant.
     assert [(row["role"], row["rule"]) for row in book] == [
         ("trial", "close above moving average"), ("benchmark", "buy and hold"),
         ("benchmark", "constant exposure"),
         ("trial", "turn of the month"), ("benchmark", "constant exposure"),
         ("trial", "short-term index reversal"), ("benchmark", "constant exposure"),
-        ("trial", "monthly volatility target"), ("benchmark", "constant exposure")]
-    assert ledger.count_trials(RESULTS / "ledger.csv") == 4
+        ("trial", "monthly volatility target"), ("benchmark", "constant exposure"),
+        ("trial", "equal-weight combination"), ("benchmark", "constant exposure")]
+    assert ledger.count_trials(RESULTS / "ledger.csv") == 5
     assert all(str(run.WINDOW) in row["parameters"] for row in book)
 
 
 def test_all_series_share_the_same_days():
     runs = run.evaluate(load_close(EXCERPT))
     first = runs["sma200", 0].index
-    assert len(runs) == 36  # four rules, their constants and buy and hold, at four costs
+    assert len(runs) == 44  # four rules, the combination, their constants and buy and hold, at four costs
     assert all(result.index.equals(first) for result in runs.values())
     for name, constant in CONSTANT_OF.items():
         assert runs[constant, 0]["held"].iloc[0] == pytest.approx(runs[name, 0]["held"].mean())
@@ -173,9 +175,9 @@ def frame(title):
 
 def test_slide_wording_agrees_with_the_results(table):
     facts = json.loads((RESULTS / "facts.json").read_text())
-    assert (table.groupby("strategy").size() == 4).all() and len(table) == 36
+    assert (table.groupby("strategy").size() == 4).all() and len(table) == 44
     hold = table.loc["buy_and_hold"]
-    trend, turn, reversal, vol = ((table.loc[a], table.loc[b]) for a, b in CONSTANT_OF.items())
+    trend, turn, reversal, vol, combo = ((table.loc[a], table.loc[b]) for a, b in CONSTANT_OF.items())
 
     def lead(pair, field):  # the costs, in bps, at which the rule is above its constant
         return [bps for bps in run.COSTS_BPS if pair[0][field][bps] > pair[1][field][bps]]
@@ -184,7 +186,9 @@ def test_slide_wording_agrees_with_the_results(table):
     assert r"Turn of the month: \TurnSharpe{} against \TurnConstantSharpe{} (behind)" in SLIDES
     assert r"Reversal: \ReversalSharpe{} against \ReversalConstantSharpe{} (behind)" in SLIDES
     assert r"Volatility target: \VolSharpe{} against \VolConstantSharpe{} (ahead)" in SLIDES
-    sharpe = r"At \BaseCost~bps two of the four rules beat their constant exposures on Sharpe"
+    assert r"\ComboSharpe{} against \ComboConstantSharpe{} (ahead)" in SLIDES
+    sharpe = r"At \BaseCost~bps two rules and the combination beat their constants on Sharpe"
+    assert lead(combo, "sharpe") == [0, 5, 10]
     assert BASE_BPS == 5
     assert lead(trend, "sharpe") == [0, 5, 10, 20]
     assert lead(reversal, "sharpe") == [0]
@@ -192,10 +196,13 @@ def test_slide_wording_agrees_with_the_results(table):
     assert lead(vol, "sharpe") == [0, 5, 10, 20]
     costs = frame(r"At \HighCost~bps only the volatility target still beat its constant exposure"
                   " on return")
-    assert ("the 200-day rule and the volatility target led at every cost shown, the reversal only"
-            " at zero cost and the turn of the month at none") in costs
-    assert "At zero cost all four rules returned more than their constant exposures" in costs
-    assert r"At \MidCost~bps the 200-day rule and the volatility target still did" in costs
+    assert (r"The 200-day rule and the volatility target led at every cost shown, the combination"
+            r" up to \MidCost~bps, the reversal only at zero cost and the turn of the month at"
+            " none") in costs
+    assert (r"At zero cost all four rules and the combination returned more than their constants,"
+            r" at \MidCost~bps only the 200-day rule and the volatility target.") in costs
+    assert lead(combo, "return") == [0, 5]
+    assert all(pair[0]["return"][20] > 0 for pair in (trend, vol, combo))
     assert lead(vol, "return") == [0, 5, 10, 20]
     assert lead(trend, "return") == [0, 5, 10]
     assert lead(reversal, "return") == [0, 5]
@@ -213,22 +220,29 @@ def test_slide_wording_agrees_with_the_results(table):
     assert reversal[0]["volatility"][5] > reversal[1]["volatility"][5]
     for rule, constant in (turn, reversal):
         assert rule["max_drawdown"][5] < constant["max_drawdown"][5]
-    assert ("\\textbf{200-day rule and volatility target} returned more than their constants, at"
+    assert ("\\textbf{200-day rule, volatility target and combination} returned more than their constants, at"
             " lower volatility and with shallower worst drawdowns, but less than buy and"
             " hold") in text
-    for rule, constant in (trend, vol):
+    for rule, constant in (trend, vol, combo):
         assert constant["return"][5] < rule["return"][5] < hold["return"][5]
         assert rule["volatility"][5] < constant["volatility"][5]
         assert rule["max_drawdown"][5] > constant["max_drawdown"][5]
 
-    text = frame(r"Turn of the month and reversal lose their return lead below \MidCost~bps")
+    text = frame(r"\BaseCost~bps is an assumption, and the reversal's verdict on Sharpe depends on it")
     assert "``None'': behind even at zero cost" in text
     # Break-even costs are found by varying the cost, so "all net of 5 bps" would be wrong.
-    assert (r"\LastReturnDay. Correlations and t-statistics are net of \BaseCost~bps; the"
-            " t-statistics treat days as independent") in text
+    assert (r"\LastReturnDay. The t-statistics are net of \BaseCost~bps; they treat days as"
+            " independent") in text
+    assert r"\textbf{The \BaseCost~bps is our assumption}, not a sourced figure" in text
+    assert (r"ahead of its constant's below about \ReversalSharpeBreakEven{} and behind above. No"
+            r" other Sharpe verdict here changes between zero and \MidCost~bps") in text
+    even = {name: costs["sharpe"] for name, costs in facts["break_even_bps"].items()}
+    assert [name for name, cost in even.items() if cost and cost < 10] == ["reversal"]
+    assert ("the turn of the month, the reversal and the combination all lose their lead below"
+            r" \MidCost~bps") in text
     assert text.count("net of") == 1
     assert all(0 < facts["break_even_bps"][name]["return"] < 10
-               for name in ("turn_of_month", "reversal"))
+               for name in ("turn_of_month", "reversal", COMBINATION))
     assert all(facts["break_even_bps"][name]["return"] > 10 for name in ("sma200", "vol_target"))
     numbers = (RESULTS / "numbers.tex").read_text()
     assert r"\newcommand{\MidCost}{10}" in numbers and r"\newcommand{\HighCost}{20}" in numbers
@@ -238,11 +252,11 @@ def test_interval_and_deflated_sharpe_wording_agrees_with_the_results(table):
     facts = json.loads((RESULTS / "facts.json").read_text())
     bootstrap, deflated = facts["sharpe_gap_bootstrap"], facts["deflated_sharpe"]
     trials = ledger.count_trials(RESULTS / "ledger.csv")
-    assert bootstrap["trials"] == deflated["trials"] == trials == 4
+    assert bootstrap["trials"] == deflated["trials"] == trials == 5
     base = table.xs(BASE_BPS, level="cost_bps")
 
     frame("No edge is shown: every interval for the Sharpe gap includes zero")
-    shown = frame("For all four rules the Sharpe gap could be zero, above it or below it")
+    shown = frame("For all four rules and the combination, the Sharpe gap could be zero")
     assert "Every interval includes zero}, at each block length, with or without" in shown
     assert "each is more than twice as wide as the gap itself is large" in shown
     assert list(bootstrap["rules"]) == list(CONSTANT_OF)
@@ -256,28 +270,32 @@ def test_interval_and_deflated_sharpe_wording_agrees_with_the_results(table):
                 assert low < 0 < high and low < gap < high
                 assert high - low > 2 * abs(gap)
 
-    # "The volatility target comes closest": the highest lower end, at every block length.
-    assert r"but even its \IntervalLevel{} intervals reach below zero" in shown
+    # "Come closest": these two have the highest lower ends, at every block length.
+    closest = {"vol_target", COMBINATION}
+    assert r"\textbf{The volatility target and the combination come closest}" in shown
+    assert r"but even their \IntervalLevel{} intervals reach below zero" in shown
     for block in ("21", "5", "63"):
         for kind in ("single", "bonferroni"):
             ends = {name: rule["intervals"][block][kind] for name, rule in bootstrap["rules"].items()}
-            assert max(ends, key=lambda name: ends[name][0]) == "vol_target"
+            assert set(sorted(ends, key=lambda name: ends[name][0])[-2:]) == closest
             # Also closer to zero than any end of the others, on either side.
-            assert min(ends, key=lambda name: min(-ends[name][0], ends[name][1])) == "vol_target"
+            assert set(sorted(ends, key=lambda name: min(-ends[name][0], ends[name][1]))[:2]
+                       ) == closest
 
-    text = frame(r"No rule reaches the usual \DeflatedMark{} mark on the Deflated Sharpe Ratio")
+    text = frame(r"No rule, nor the combination, reaches \DeflatedMark{} on the Deflated Sharpe Ratio")
     rules, hurdle = deflated["rules"], deflated["daily_hurdle"]
     assert all(rule["deflated"] < 0.95 for rule in rules.values())
     assert r"\textbf{200-day rule, turn of the month and volatility target:} below the hurdle" in text
-    assert r"\textbf{Reversal:} above the hurdle" in text
-    assert [name for name in rules if rules[name]["daily_active_sharpe"] > hurdle] == ["reversal"]
+    assert r"\textbf{Reversal and combination:} above the hurdle" in text
+    assert [name for name in rules if rules[name]["daily_active_sharpe"] > hurdle] == [
+        "reversal", COMBINATION]
     assert "Its average daily return was higher than its constant's, but so was its volatil" in text
     assert rules["reversal"]["daily_active_sharpe"] > 0
     assert base["volatility"]["reversal"] > base["volatility"]["constant_reversal"]
-    assert "ranks last here but has the largest Sharpe gap" in text
+    assert "ranks last here but has the largest Sharpe gap of the four rules" in text
     assert "Its gap comes almost entirely from lower volatility" in text
     scores = {name: rule["deflated"] for name, rule in rules.items()}
-    gaps = {name: rule["observed"] for name, rule in bootstrap["rules"].items()}
+    gaps = {name: bootstrap["rules"][name]["observed"] for name in RULES}
     assert min(scores, key=scores.get) == max(gaps, key=gaps.get) == "vol_target"
     assert max(scores, key=scores.get) == "reversal"
     # At its constant's volatility, the rule's mean return would leave under 5% of the gap.
@@ -308,36 +326,14 @@ def test_slides_and_readme_define_the_volatility_rule_and_its_limits():
     assert SLIDES.count(r"\begin{frame}") <= 18
 
 
-def test_readme_results_match_the_committed_files(table):
-    readme = " ".join((PROJECT / "README.md").read_text().split())
-    facts = json.loads((RESULTS / "facts.json").read_text())
-    rule, constant = table.loc[("vol_target", 5)], table.loc[("constant_vol_target", 5)]
-    found = facts["sharpe_gap_bootstrap"]["rules"]["vol_target"]
-    low, high = found["intervals"]["21"]["single"]
-    wide_low, wide_high = found["intervals"]["21"]["bonferroni"]
-    drift = facts["omitted_drift_cost_bps_a_year"]
-    for needed in [
-            f"Sharpe ratio of {rule.sharpe:.2f} against {constant.sharpe:.2f}",
-            f"{rule['return']:.1%} a year against {constant['return']:.1%}",
-            f"{rule.max_drawdown:.1%} against {constant.max_drawdown:.1%}",
-            f"turnover of {rule.turnover:.2f} a year costs {1e4 * rule.cost:.1f} bps a year",
-            f"gap of {found['observed']:.2f} has a 95% interval of {low:.2f} to {high:.2f}"
-            f" ({wide_low:.2f} to {wide_high:.2f} with Bonferroni)",
-            f"Deflated Sharpe Ratio is {facts['deflated_sharpe']['rules']['vol_target']['deflated']:.2f}",
-            f"{drift['vol_target']:.1f} bps a year for the volatility rule and"
-            f" {drift['constant_vol_target']:.1f} for its constant"]:
-        assert needed in readme, needed
-
-
 def test_omitted_drift_cost_is_shown():
     text = frame(r"At \HighCost~bps only the volatility target still beat its constant exposure"
                  " on return")
     for needed in [r"\textbf{Omitted from every result.}", r"\VolDrift~bps a year for the volatility",
-                   r"\VolConstantDrift{} for its constant", r"at most \LargestDrift{} for any constant"]:
+                   r"\VolConstantDrift{} and \ComboConstantDrift{} for their constants", r"\ComboDrift{} for the combination, against"]:
         assert needed in text
     drift = json.loads((RESULTS / "facts.json").read_text())["omitted_drift_cost_bps_a_year"]
-    assert list(drift) == ["vol_target", *CONSTANT_OF.values()]
-    assert max(drift, key=drift.get) in CONSTANT_OF.values()
+    assert list(drift) == ["vol_target", COMBINATION, *CONSTANT_OF.values()]
 
 
 def test_slides_disclose_the_earlier_test_window_and_circular_blocks():
@@ -387,7 +383,7 @@ def test_slides_disclose_sources_trials_and_hindsight():
             "Moreira and Muir (2017) and Harvey and others (data to 2017) used years inside our"
             " sample",
             "We did not confirm the sample years of Cederburg and others",
-            r"\LedgerTrials{} trials, one per rule",
+            r"\LedgerTrials{} trials, one per rule and one for the combination",
             r"index points, first reached on \MaxGapDate."]:
         assert needed in text
     assert r"\newcommand{\MaxGapDate}{5~December 2014}" in (RESULTS / "numbers.tex").read_text()
@@ -426,7 +422,7 @@ def test_period_slide_says_only_what_the_monthly_series_shows():
 
 
 def test_the_slide_with_all_periods_says_only_what_the_series_show():
-    text = frame("All four trailed their constants on return, March 2009 to December 2018")
+    text = frame("March 2009 to 2018: every rule and the combination trailed its constant")
     growth = period_growth(pd.read_csv(RESULTS / "wealth.csv", index_col="month"))
     ratio = {name: growth[name] / growth[constant] for name, constant in CONSTANT_OF.items()}
     ahead = {name: (values > 1).tolist() for name, values in ratio.items()}
@@ -443,6 +439,14 @@ def test_the_slide_with_all_periods_says_only_what_the_series_show():
             " two") in text
     assert (ratio["reversal"].iloc[:2] > 1.1).all() and (ratio["reversal"].iloc[3:] < 0.98).all()
     assert ratio["reversal"].iloc[2] == pytest.approx(1, abs=0.005)
+    assert "The periods are ours, so this is no test of the 2019 paper's finding" in text
+    assert (r"\textbf{Combination:} ahead in the first period and in both falls, about level in the"
+            " third and behind in the last") in text
+    assert (ratio[COMBINATION].iloc[[0, 1, 3]] > 1.05).all()
+    assert ratio[COMBINATION].iloc[2] == pytest.approx(1, abs=0.005)
+    # The chart draws buy and hold, every rule and the combination, and says what it omits.
+    drawn = re.findall(r"y=(\w+)\]\{results/wealth.csv", text)
+    assert set(drawn) == {"buy_and_hold", *CONSTANT_OF} and "Constants are not drawn" in text
     assert r"chosen with \textbf{hindsight}" in text
     assert "the falls are the index's two deepest between month-ends" in text
 
@@ -476,3 +480,140 @@ def test_committed_results_can_be_recomputed(table):
     saved = json.loads((RESULTS / "facts.json").read_text())
     del saved["wealth_sha256"]  # of the committed bytes, checked above without data
     assert facts == saved
+
+
+def test_combination_study_by_a_second_route():
+    """Recomputed from weights and prices, on the short excerpt."""
+    close = load_close(EXCERPT)
+    study = run.combination_study(run.evaluate(close))
+    index, held = close.pct_change(), pd.DataFrame(run.rule_weights(close)).shift(2).dropna()
+    traded = held.diff().fillna(held).abs()
+    gross = (held - held.mean()).mul(index[held.index], axis=0)
+    # The first purchase of the constant is its only cost.
+    first = pd.DataFrame(0.0, held.index, held.columns)
+    first.iloc[0] = held.mean()
+    net = gross - (traded - first) * 5 / 1e4
+    for pair, value in study["active_correlation"].items():
+        a, b = pair.split(", ")
+        assert value == pytest.approx(np.corrcoef(net[a], net[b])[0, 1], abs=1e-4)
+    assert len(study["active_correlation"]) == 6
+    deviation = net.std() * 252 ** 0.5
+    assert study["average_rule_active_volatility"] == pytest.approx(deviation.mean(), abs=1e-6)
+    # The combination trades the average weight as one account.
+    average = held.mean(axis=1)
+    netted = average.diff().fillna(average).abs()
+    combined = gross.mean(axis=1) - (netted - first.mean(axis=1)) * 5 / 1e4
+    assert study["active_volatility"]["combination"] == pytest.approx(
+        combined.std() * 252 ** 0.5, abs=1e-6)
+    shares = gross.mean() / 4 / gross.mean(axis=1).mean()
+    assert study["share_of_gross_active_mean"] == pytest.approx(shares.to_dict(), abs=1e-4)
+    years = len(held) / 252
+    saved = (traded.sum().mean() - netted.sum()) * 5 / years
+    assert saved > 0
+    assert study["cost_saved_by_netting_bps_a_year"] == pytest.approx(saved, abs=0.01)
+
+
+def test_combination_wording_agrees_with_the_results(table):
+    facts = json.loads((RESULTS / "facts.json").read_text())
+    study, base = facts["combination"], table.xs(BASE_BPS, level="cost_bps")
+    text = frame("Combining about halved the active volatility, but the result is still no clear edge")
+    noise, mean = study["active_volatility"], study["gross_active_mean_bps_a_year"]
+    assert study["average_rule_active_volatility"] == pytest.approx(
+        np.mean([noise[name] for name in RULES]), abs=1e-6)
+    assert 0.45 < noise[COMBINATION] / study["average_rule_active_volatility"] < 0.55
+    share = study["share_of_gross_active_mean"]
+    assert list(share) == RULES and sum(share.values()) == pytest.approx(1, abs=2e-4)
+    assert mean[COMBINATION] == pytest.approx(np.mean([mean[name] for name in RULES]), abs=0.01)
+    assert "The reversal has by far the largest share" in text
+    assert share["reversal"] > 0.5 and max(share, key=share.get) == "reversal"
+    # The rounded costs on the slide subtract exactly.
+    assert r"\NettedCost~bps a year, against \AverageRuleCost{} for the average" in text
+    costs = 1e4 * base["cost"]
+    assert study["cost_bps_a_year"] == pytest.approx(costs[COMBINATION], abs=0.01)
+    assert study["average_rule_cost_bps_a_year"] == pytest.approx(costs[RULES].mean(), abs=0.01)
+    assert round(study["average_rule_cost_bps_a_year"]) - round(study["cost_bps_a_year"]) == round(
+        study["cost_saved_by_netting_bps_a_year"]) > 0
+    correlation = study["active_correlation"]
+    assert "most pairs of active returns correlate near zero or below" in text
+    assert sorted(correlation.values())[4] < 0.03
+    assert max(correlation, key=correlation.get) == "sma200, vol_target"
+
+    # Trend and volatility target overlap. The periods are checked in the test above.
+    assert r"Both hold about \TrendExposure{} on average" in text
+    assert [round(base["exposure"][name], 2) for name in ("sma200", "vol_target")] == [0.75, 0.75]
+    assert facts["daily_correlation"]["sma200, vol_target"] == pytest.approx(0.78, abs=0.005)
+    assert "both beat their constants in the same two, the falls" in text
+
+    # "the rule most exposed to costs"
+    assert "came from the reversal, the rule most exposed to costs" in " ".join(SLIDES.split())
+    assert base["turnover"][RULES].idxmax() == "reversal"
+    choice = frame("The combination is the plain average of all four rules, fixed before its run")
+    for needed in [r"\textbf{after the results of the four single rules were known}",
+                   r"\textbf{Not independent confirmation.}", r"\textbf{The two weak rules stay in.}",
+                   "No other weighting and no version without one of the rules",
+                   "time the same single index"]:
+        assert needed in choice
+
+
+def test_direction_of_zero_cash_and_missing_dividends(table):
+    text = frame("This is not proof of an edge")
+    assert ("flatters the 200-day rule, the volatility target and the combination, which are less"
+            " volatile than their constants, and works against the turn of the month and the"
+            " reversal, which are more volatile") in text
+    assert "We did not measure the net effect" in text
+    base = table.xs(BASE_BPS, level="cost_bps")
+    calmer = {name for name, constant in CONSTANT_OF.items()
+              if base["volatility"][name] < base["volatility"][constant]}
+    assert calmer == {"sma200", "vol_target", COMBINATION}
+
+    # Made-up steady yearly rates, applied day by day on the short excerpt.
+    close = load_close(EXCERPT)
+    weights, index = run.all_weights(close), close.pct_change()
+
+    def gap(name, cash=0.0, dividend=0.0):
+        sharpes = []
+        for series in (name, CONSTANT_OF[name]):
+            result = run.backtest(close, weights[series], BASE_BPS)
+            held = result["held"]
+            # Cash earns the rate, which is then subtracted from everything.
+            excess = result["net"] + (1 - held) * cash / 252 - cash / 252 + held * dividend / 252
+            sharpes.append(excess.mean() / excess.std())
+        return sharpes[0] - sharpes[1]
+
+    for name, constant in CONSTANT_OF.items():
+        noise = [(weights[s].shift(2) * index).std() for s in (name, constant)]
+        sign = 1 if noise[0] < noise[1] else -1
+        assert sign * (gap(name) - gap(name, cash=0.03)) > 0  # zero cash flatters the calmer side
+        assert sign * (gap(name) - gap(name, dividend=0.02)) < 0  # no dividends: the reverse
+
+
+def test_readme_results_match_the_committed_files(table):
+    readme = " ".join((PROJECT / "README.md").read_text().split())
+    facts = json.loads((RESULTS / "facts.json").read_text())
+    for name, constant in CONSTANT_OF.items():
+        a, b = table.loc[(name, 5)], table.loc[(constant, 5)]
+        found = facts["sharpe_gap_bootstrap"]["rules"][name]["intervals"]["21"]
+        cells = [LABELS[name], f"{a['return']:.1%} / {b['return']:.1%}",
+                 f"{a.sharpe:.2f} / {b.sharpe:.2f}", f"{a.max_drawdown:.1%} / {b.max_drawdown:.1%}",
+                 f"{a.turnover:.2f}", f"{1e4 * a.cost:.1f}",
+                 *(f"{low:.2f} to {high:.2f}" for low, high in (found["single"], found["bonferroni"])),
+                 f"{facts['deflated_sharpe']['rules'][name]['deflated']:.2f}"]
+        assert f"| {' | '.join(cells)} |" in readme, name
+    study, drift = facts["combination"], facts["omitted_drift_cost_bps_a_year"]
+    even = facts["break_even_bps"]
+    for needed in [
+            f"average volatility of {study['average_rule_active_volatility']:.1%} a year; the"
+            f" combination's is {study['active_volatility'][COMBINATION]:.1%}",
+            f"Netting saves {study['cost_saved_by_netting_bps_a_year']:.0f} bps a year",
+            f"{study['share_of_gross_active_mean']['reversal']:.0%} of its average active return",
+            f"below about {even['reversal']['sharpe']:.1f} bps",
+            f"lead ends at about {even[COMBINATION]['sharpe']:.1f} bps",
+            f"correlate {facts['daily_correlation']['sma200, vol_target']:.2f}",
+            f"{drift['vol_target']:.1f} bps a year for the volatility rule and"
+            f" {drift['constant_vol_target']:.1f} for its constant",
+            f"{drift[COMBINATION]:.1f} for the combination and"
+            f" {drift[CONSTANT_OF[COMBINATION]]:.1f} for its constant",
+            "after the results of the four rules were known", "is our assumption, not a sourced",
+            "zero cash flatters the trend rule, the volatility target and the combination",
+            "Missing dividends push the other way"]:
+        assert needed in readme, needed

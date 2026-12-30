@@ -5,10 +5,10 @@ import pandas as pd
 import pytest
 
 from lab.data import load_close
-from lab.engine import (backtest, break_even_bps, metrics, monthly_volatility_weight,
+from lab.engine import (backtest, break_even_bps, equal_weight_average, metrics, monthly_volatility_weight,
                         omitted_drift_cost, reversal_weight, sharpe_difference_t, sma_weight,
                         turn_of_month_weight)
-from run import rule_weights
+from run import rule_weights, trial_weights
 
 EXCERPT = Path(__file__).parent / "data" / "sp500_1990_1991.csv"
 
@@ -36,6 +36,50 @@ def test_hand_worked_example():
     assert result["turnover"].tolist() == [0.5, 0.5, 1, 0]
     assert result["cost"].tolist() == pytest.approx([0.0005, 0.0005, 0.001, 0])
     assert result["net"].tolist() == pytest.approx([0.0495, -0.1005, -0.001, 0])
+
+
+def test_combination_by_hand():
+    # day            0    1    2    3    4      5
+    close = series([100, 100, 110, 99, 108.9, 108.9])
+    weights = [series(w) for w in ([1, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1],
+                                   [0, 0, 1, 1, 1, 1], [0.4, 0.4, 0.4, 0.8, 0.8, 0.8])]
+    average = equal_weight_average(weights)
+    assert average.tolist() == pytest.approx([0.35, 0.35, 0.6, 0.7, 0.7, 0.7])
+    # Traded one close after each decision, at 10 bps, for the returns of days 2 to 5:
+    # day 2: +10%, bought 0.35:            0.35 x 10%  - 0.00035 =  0.03465
+    # day 3: -10%, rule 1 sells 1 and rule 2 buys 1, which nets to no trade: -0.035
+    # day 4: +10%, bought 0.25 (rule 3):   0.6 x 10%   - 0.00025 =  0.05975
+    # day 5:   0%, bought 0.1 (rule 4):                - 0.0001
+    result = backtest(close, average, 10)
+    assert result["turnover"].tolist() == pytest.approx([0.35, 0, 0.25, 0.1])
+    assert result["cost"].tolist() == pytest.approx([0.00035, 0, 0.00025, 0.0001])
+    assert result["net"].tolist() == pytest.approx([0.03465, -0.035, 0.05975, -0.0001])
+    # Four separate accounts would trade 2, 1, 1 and 0.8: 1.2 on average, not 0.7.
+    alone = [backtest(close, weight, 10)["turnover"].sum() for weight in weights]
+    assert alone == pytest.approx([2, 1, 1, 0.8])
+    assert result["turnover"].sum() == pytest.approx(0.7)
+    # No weight while any rule is still warming up.
+    assert equal_weight_average([series([np.nan, 1]), series([1, 0])]).isna().tolist() == [
+        True, False]
+
+
+def test_combination_is_the_plain_average_of_the_four_rules():
+    close = load_close(EXCERPT)
+    rules, combined = rule_weights(close), trial_weights(close)["combination"]
+    by_hand = (rules["sma200"] + rules["turn_of_month"] + rules["reversal"]
+               + rules["vol_target"]) / 4
+    pd.testing.assert_series_equal(combined, by_hand)
+    assert combined.first_valid_index() == close.index[199]
+
+
+@pytest.mark.parametrize("t", [199, 260, 385, 480])
+def test_later_prices_do_not_change_earlier_combination_weights(t):
+    close = load_close(EXCERPT)
+    changed = close.copy()
+    changed.iloc[t + 1:] *= np.where(np.arange(len(close) - t - 1) % 2, 0.2, 5.0)
+    before, after = (trial_weights(prices)["combination"] for prices in (close, changed))
+    pd.testing.assert_series_equal(before.iloc[:t + 1], after.iloc[:t + 1], check_exact=True)
+    assert not before.iloc[t + 1:].equals(after.iloc[t + 1:])
 
 
 @pytest.mark.parametrize("decision_day, earned", [(3, 0.5), (4, 0), (5, 0)])
@@ -82,7 +126,8 @@ def rules_reading_ahead(rules, close):
 def test_no_rule_reads_a_later_price():
     close = load_close(EXCERPT)
     assert list(rule_weights(close)) == ["sma200", "turn_of_month", "reversal", "vol_target"]
-    assert rules_reading_ahead(rule_weights, close) == set()
+    assert list(trial_weights(close)) == [*rule_weights(close), "combination"]
+    assert rules_reading_ahead(trial_weights, close) == set()
 
 
 def test_the_check_above_catches_every_kind_of_one_day_peek():

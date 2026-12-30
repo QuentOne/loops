@@ -58,6 +58,20 @@ def test_a_resample_without_variance_is_a_clear_error(market, flat):
             sharpe_gap_draws(*pair, 200, draws=500)
 
 
+def test_the_zero_variance_check_allows_for_rounding_only():
+    # A constant return that is not exact in binary leaves a trace of variance, above or
+    # below zero. One resample at a time, so that each trace has to be caught by itself:
+    # a comparison with exactly zero would miss those above.
+    flat, other = np.full(1000, 0.001), np.random.default_rng(8).normal(0, 0.01, 1000)
+    for seed in range(20):
+        with pytest.raises(ValueError, match="zero variance"):
+            sharpe_gap_draws(flat, other, 200, draws=1, seed=seed)
+    # Variance that is real but small passes: a wobble of a thousandth of the mean.
+    calm = 0.01 * (1 + 0.001 * np.resize([1, -1], 1000))
+    draws = sharpe_gap_draws(calm, other, 200, draws=50)
+    assert np.isfinite(draws).all() and (draws > 1000).all()
+
+
 @pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
 def test_a_return_that_is_not_finite_is_a_clear_error(market, bad):
     broken = market.copy()
@@ -139,11 +153,11 @@ def test_more_trials_raise_the_hurdle_and_none_may_be_missing():
 
 def test_the_correction_uses_active_net_returns_of_every_trial():
     runs = run.evaluate(load_close(EXCERPT))
-    found = run.inference(runs, 4)["deflated_sharpe"]
+    found = run.inference(runs, 5)["deflated_sharpe"]
     active = pd.DataFrame({name: runs[name, 5]["net"] - runs[constant, 5]["net"]
                            for name, constant in run.CONSTANT_OF.items()})
     sharpes = active.mean() / active.std()  # daily, not annualised
-    hurdle = luck_hurdle(sharpes, 4)
+    hurdle = luck_hurdle(sharpes, 5)
     assert found["days"] == len(active)
     assert found["daily_sharpe_deviation"] == pytest.approx(sharpes.std(), abs=1e-6)
     assert found["daily_hurdle"] == pytest.approx(hurdle, abs=1e-6)
@@ -174,7 +188,7 @@ def test_an_added_ledger_trial_widens_the_correction(tmp_path, monkeypatch):
                     data="", sample_start="", sample_end="", execution_lag=1)
     after = facts()
     was, now = before["sharpe_gap_bootstrap"], after["sharpe_gap_bootstrap"]
-    assert (was["trials"], now["trials"]) == (4, 5)
+    assert (was["trials"], now["trials"]) == (5, 6)
     for name in run.CONSTANT_OF:
         assert list(was["rules"][name]["intervals"]) == ["21", "5", "63"]
         for block, old in was["rules"][name]["intervals"].items():

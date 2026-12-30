@@ -10,13 +10,18 @@ from lab.inference import BLOCK_DAYS, OTHER_BLOCK_DAYS
 from lab.ledger import count_trials, read
 
 BASE_BPS = 5  # the cost level of the headline table
-# Each rule and the constant exposure at its own average.
+COMBINATION = "combination"  # the plain average of the four rules
+# Each trial (the four rules, then their combination) and the constant exposure at its
+# own average.
 CONSTANT_OF = {"sma200": "constant", "turn_of_month": "constant_turn_of_month",
-               "reversal": "constant_reversal", "vol_target": "constant_vol_target"}
+               "reversal": "constant_reversal", "vol_target": "constant_vol_target",
+               COMBINATION: "constant_combination"}
+RULES = [name for name in CONSTANT_OF if name != COMBINATION]
 LABELS = {"sma200": "200-day rule", "turn_of_month": "Turn of the month",
-          "reversal": "Reversal", "vol_target": "Volatility target"}
+          "reversal": "Reversal", "vol_target": "Volatility target",
+          COMBINATION: "Combination"}
 MACRO_NAMES = {"sma200": "Trend", "turn_of_month": "Turn", "reversal": "Reversal",
-               "vol_target": "Vol"}
+               "vol_target": "Vol", COMBINATION: "Combo"}
 # Chosen with hindsight: the two falls are the index's deepest month-end falls.
 # Each period runs from the end of the one before to the end of the month given.
 PERIODS = [("Oct 1990 -- Aug 2000", "2000-08"), ("Sep 2000 -- Sep 2002 (fall)", "2002-09"),
@@ -47,7 +52,7 @@ def table(rows):
 
 
 def by_strategy(cells):
-    """Table rows: buy and hold, then each rule above its constant exposure."""
+    """Table rows: buy and hold, then each trial above its constant exposure."""
     rows = table([["Buy and hold", *cells("buy_and_hold")]])
     for name, constant in CONSTANT_OF.items():
         pair = [[LABELS[name], *cells(name)], [r"\quad its constant", *cells(constant)]]
@@ -104,10 +109,14 @@ def render(results):
         return by_strategy(
             lambda name: [show(runs.loc[(name, bps), field]) for bps in levels])
 
-    names, correlation = list(CONSTANT_OF), facts["daily_correlation"]
+    study = facts["combination"]
+    correlation = study["active_correlation"]
     correlations = [[LABELS[a], *(plain(correlation[f"{b}, {a}"]) if j < i else
-                                  plain(1) if j == i else "" for j, b in enumerate(names))]
-                    for i, a in enumerate(names)]
+                                  plain(1) if j == i else "" for j, b in enumerate(RULES)),
+                     percent(study["active_volatility"][a]),
+                     f"{plain(study['gross_active_mean_bps_a_year'][a], 0)}~bps",
+                     percent(study["share_of_gross_active_mean"][a], 0)]
+                    for i, a in enumerate(RULES)]
 
     def break_even(name, measure):
         cost = facts["break_even_bps"][name][measure]
@@ -115,7 +124,7 @@ def render(results):
 
     comparison = [[LABELS[name], f"{facts['trades'][name]:,}",
                    plain(facts["sharpe_gap_t"][name], 1), break_even(name, "return"),
-                   break_even(name, "sharpe")] for name in names]
+                   break_even(name, "sharpe")] for name in CONSTANT_OF]
 
     macros = {
         "SkfolioVersion": SOURCES["skfolio"]["version"],
@@ -131,7 +140,7 @@ def render(results):
         "ReturnByCostRows": by_cost("return", percent),
         "SharpeByCostRows": by_cost("sharpe", plain),
         "PeriodRows": table(periods),
-        "CorrelationRows": table(correlations),
+        "ActiveRows": table(correlations),
         "ComparisonRows": table(comparison),
         "CommonDays": f"{match['common_days']:,}",
         "UnmatchedDays": str(match["days_in_one_source_only"]),
@@ -157,9 +166,30 @@ def render(results):
     drift = facts["omitted_drift_cost_bps_a_year"]
     macros["VolDrift"] = plain(drift["vol_target"], 1)
     macros["VolConstantDrift"] = plain(drift["constant_vol_target"], 1)
-    macros["LargestDrift"] = plain(max(drift.values()), 1)
     for name, prefix in MACRO_NAMES.items():
         macros[f"{prefix}Sharpe"] = plain(base.loc[name, "sharpe"])
         macros[f"{prefix}ConstantSharpe"] = plain(base.loc[CONSTANT_OF[name], "sharpe"])
+    combo, constant = base.loc[COMBINATION], base.loc[CONSTANT_OF[COMBINATION]]
+    found = bootstrap["rules"][COMBINATION]
+    macros |= {
+        "TrendExposure": percent(base.loc["sma200", "exposure"], 0),
+        "ComboReturn": percent(combo["return"]),
+        "ComboConstantReturn": percent(constant["return"]),
+        "ComboDrawdown": percent(combo["max_drawdown"]),
+        "ComboConstantDrawdown": percent(constant["max_drawdown"]),
+        "ComboGap": plain(found["observed"]),
+        "ComboInterval": intervals(COMBINATION, BLOCK_DAYS)[0],
+        "ComboDrift": plain(drift[COMBINATION], 1),
+        "ComboConstantDrift": plain(drift[CONSTANT_OF[COMBINATION]], 1),
+        "AverageActiveVolatility": percent(study["average_rule_active_volatility"]),
+        "ComboActiveVolatility": percent(study["active_volatility"][COMBINATION]),
+        "ComboGrossActive": plain(study["gross_active_mean_bps_a_year"][COMBINATION], 0),
+        "AverageRuleCost": plain(study["average_rule_cost_bps_a_year"], 0),
+        "NettedCost": plain(study["cost_bps_a_year"], 0),
+        "NettingSaved": plain(study["cost_saved_by_netting_bps_a_year"], 0),
+        "TrendVolCorrelation": plain(facts["daily_correlation"]["sma200, vol_target"]),
+        "TrendVolActiveCorrelation": plain(correlation["sma200, vol_target"]),
+        "ReversalSharpeBreakEven": break_even("reversal", "sharpe"),
+    }
     lines = [f"\\newcommand{{\\{name}}}{{{text}}}" for name, text in macros.items()]
     return "% Written by run.py. Do not edit.\n" + "\n".join(lines) + "\n"
