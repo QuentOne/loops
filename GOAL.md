@@ -1,9 +1,13 @@
-Write an essay, as a LaTeX-generated paper, on "Statistical inference for reaction-diffusion systems", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.
+Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.
 
-Background to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.
+Use only free data that needs no account. State each source and its limits. Never present simulated data as real results.
 
-The essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.
+Make every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.
 
-Find references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.
+Explore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.
 
-A change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.
+Write tests for the code that run on a small data sample.
+
+Present the key findings as LaTeX slides and keep them consistent with the current code and results.
+
+A change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.
