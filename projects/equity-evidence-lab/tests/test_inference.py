@@ -48,6 +48,25 @@ def test_identical_series_give_exactly_zero(market):
     assert percentile_interval(draws, 0.05) == (0, 0)
 
 
+@pytest.mark.parametrize("flat", [
+    np.zeros(1000), np.full(1000, 0.0003),
+    # Varies as a whole, but many resamples of 5 blocks miss the one odd day.
+    np.r_[np.zeros(999), 0.01], np.r_[np.full(999, 0.0003), 0.01]])
+def test_a_resample_without_variance_is_a_clear_error(market, flat):
+    for pair in [(market, flat), (flat, market)]:
+        with pytest.raises(ValueError, match="zero variance"):
+            sharpe_gap_draws(*pair, 200, draws=500)
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_a_return_that_is_not_finite_is_a_clear_error(market, bad):
+    broken = market.copy()
+    broken[500] = bad
+    for pair in [(market, broken), (broken, market)]:
+        with pytest.raises(ValueError, match="must be finite"):
+            sharpe_gap_draws(*pair, 21, draws=500)
+
+
 def test_a_planted_gap_gives_an_interval_above_zero(market):
     # Same noise, plus 0.05% a day: about 0.8 more annual Sharpe on every draw.
     draws = sharpe_gap_draws(market + 0.0005, market, 21, draws=2000)
@@ -120,11 +139,11 @@ def test_more_trials_raise_the_hurdle_and_none_may_be_missing():
 
 def test_the_correction_uses_active_net_returns_of_every_trial():
     runs = run.evaluate(load_close(EXCERPT))
-    found = run.inference(runs, 3)["deflated_sharpe"]
+    found = run.inference(runs, 4)["deflated_sharpe"]
     active = pd.DataFrame({name: runs[name, 5]["net"] - runs[constant, 5]["net"]
                            for name, constant in run.CONSTANT_OF.items()})
     sharpes = active.mean() / active.std()  # daily, not annualised
-    hurdle = luck_hurdle(sharpes, 3)
+    hurdle = luck_hurdle(sharpes, 4)
     assert found["days"] == len(active)
     assert found["daily_sharpe_deviation"] == pytest.approx(sharpes.std(), abs=1e-6)
     assert found["daily_hurdle"] == pytest.approx(hurdle, abs=1e-6)
@@ -155,7 +174,7 @@ def test_an_added_ledger_trial_widens_the_correction(tmp_path, monkeypatch):
                     data="", sample_start="", sample_end="", execution_lag=1)
     after = facts()
     was, now = before["sharpe_gap_bootstrap"], after["sharpe_gap_bootstrap"]
-    assert (was["trials"], now["trials"]) == (3, 4)
+    assert (was["trials"], now["trials"]) == (4, 5)
     for name in run.CONSTANT_OF:
         assert list(was["rules"][name]["intervals"]) == ["21", "5", "63"]
         for block, old in was["rules"][name]["intervals"].items():

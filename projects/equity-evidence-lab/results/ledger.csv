@@ -6,3 +6,5 @@ trial,turn of the month,last trading day of a month and first 3 of the next; sta
 benchmark,constant exposure,average of turn of the month rule (hindsight); starts after 200 closes,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
 trial,short-term index reversal,long if 4-3-2-1 weighted sum of last 4 returns < 0; starts after 200 closes,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
 benchmark,constant exposure,average of short-term index reversal rule (hindsight); starts after 200 closes,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
+trial,monthly volatility target,"min(1, 10% / yearly std of last 21 returns) set on first trading day of month; starts after 200 closes",skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1
+benchmark,constant exposure,average of monthly volatility target rule (hindsight); starts after 200 closes,skfolio 1.18.8 sp500_index,1990-01-02,2018-12-31,1

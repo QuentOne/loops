@@ -47,6 +47,20 @@ def reversal_weight(close):
     return (score < 0).astype(float).where(score.notna())
 
 
+def monthly_volatility_weight(close, target, window):
+    """min(1, target / volatility), set on each month's first trading day and held.
+
+    Volatility is the sample standard deviation of the last `window` daily returns,
+    today's included, times sqrt(252). The first trading day is recognised at its own
+    close, from the month of the day before, so no coming date is needed. NaN until
+    the first such day with `window` returns behind it.
+    """
+    volatility = close.pct_change().rolling(window).std() * np.sqrt(DAYS_PER_YEAR)
+    month = pd.Series(close.index.year * 12 + close.index.month, close.index)
+    first_day = month.diff() > 0
+    return (target / volatility).clip(upper=1.0).where(first_day).ffill()
+
+
 def backtest(close, weight, cost_bps):
     """Daily results from the first day a decided weight can earn a return.
 
@@ -64,6 +78,22 @@ def backtest(close, weight, cost_bps):
     out["cost"] = out["turnover"] * cost_bps / 1e4
     out["net"] = held * close.pct_change()[held.index] - out["cost"]
     return out
+
+
+def omitted_drift_cost(close, result, cost_bps):
+    """Yearly cost, missing from `net`, of keeping the weights `backtest` assumes.
+
+    A weight w held over an index return r ends the day at w(1 + r) / (1 + wr). The
+    next trade starts there, not at w as `backtest` charges it. This is the cost of
+    the trades really needed minus the cost charged. An estimate: it ignores the
+    small effect of the costs themselves on the weights.
+    """
+    held = result["held"]
+    move = close.pct_change()[held.index]
+    drifted = held * (1 + move) / (1 + held * move)
+    needed = (held - drifted.shift()).abs().iloc[1:]
+    omitted = needed.sum() - result["turnover"].iloc[1:].sum()
+    return omitted * cost_bps / 1e4 / (len(held) / DAYS_PER_YEAR)
 
 
 def wealth(net):

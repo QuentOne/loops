@@ -5,8 +5,9 @@ import pandas as pd
 import pytest
 
 from lab.data import load_close
-from lab.engine import (backtest, break_even_bps, metrics, reversal_weight,
-                        sharpe_difference_t, sma_weight, turn_of_month_weight)
+from lab.engine import (backtest, break_even_bps, metrics, monthly_volatility_weight,
+                        omitted_drift_cost, reversal_weight, sharpe_difference_t, sma_weight,
+                        turn_of_month_weight)
 from run import rule_weights
 
 EXCERPT = Path(__file__).parent / "data" / "sp500_1990_1991.csv"
@@ -80,7 +81,7 @@ def rules_reading_ahead(rules, close):
 
 def test_no_rule_reads_a_later_price():
     close = load_close(EXCERPT)
-    assert list(rule_weights(close)) == ["sma200", "turn_of_month", "reversal"]
+    assert list(rule_weights(close)) == ["sma200", "turn_of_month", "reversal", "vol_target"]
     assert rules_reading_ahead(rule_weights, close) == set()
 
 
@@ -92,7 +93,8 @@ def test_the_check_above_catches_every_kind_of_one_day_peek():
                 "mean only": (close > ahead.rolling(200).mean()).astype(float),
                 "price only": (ahead > close.rolling(200).mean()).astype(float),
                 "all returns": reversal_weight(ahead),
-                "lightest return": (light < 0).astype(float)}
+                "lightest return": (light < 0).astype(float),
+                "volatility": monthly_volatility_weight(ahead, 0.10, 21)}
 
     close = load_close(EXCERPT)
     assert rules_reading_ahead(peeking, close) == set(peeking(close))
@@ -179,6 +181,88 @@ def test_reversal_weights_are_4_3_2_1():
             assert reversal_weight(close).iloc[-1] == expected
     # A return five days back no longer counts.
     assert reversal_weight(series([100, 99, 99, 99, 99, 99])).iloc[4:].tolist() == [1, 0]
+
+
+def test_volatility_weight_by_hand():
+    # Returns of +4% and -4% in turn. Any four of them have mean 0 and sample
+    # deviation sqrt(4 x 0.04^2 / 3) = 0.0461880, times sqrt(252) = 0.733212 a year.
+    # A 10% target gives 0.1 / 0.733212 = 0.136386.
+    days = pd.bdate_range("2001-01-26", "2001-02-28")  # 1 February is the fifth day
+    moves = np.resize([0.04, -0.04], len(days) - 1)
+    weight = monthly_volatility_weight(pd.Series(np.cumprod([1, *(1 + moves)]), days), 0.10, 4)
+    assert weight.first_valid_index() == pd.Timestamp("2001-02-01")
+    assert weight["2001-02-01"] == pytest.approx(0.136386, abs=1e-6)
+    # A fifth of the moves has a fifth of the volatility: 0.1 / 0.146642 = 0.681931.
+    calmer = monthly_volatility_weight(
+        pd.Series(np.cumprod([1, *(1 + moves / 5)]), days), 0.10, 4)
+    assert calmer["2001-02-01"] == pytest.approx(0.681931, abs=1e-6)
+
+
+def test_volatility_weight_is_capped_and_held_for_the_month():
+    # Moves of 0.1% in January, 4% in February and 1% in March, up and down in turn.
+    days = pd.bdate_range("2001-01-01", "2001-04-30")
+    size = pd.Series(days.month, days).map({1: 0.001, 2: 0.04, 3: 0.01, 4: 0.01})
+    moves = size * np.resize([1, -1], len(days))
+    weight = monthly_volatility_weight((1 + moves).cumprod(), 0.10, 21).dropna()
+    # 1 February: 21 January returns, one February return, so 4% once and 0.1% otherwise.
+    window = moves[:"2001-02-01"].tail(21)
+    assert weight["2001-02-01"] == pytest.approx(0.1 / (window.std() * 252 ** 0.5))
+    assert weight["2001-02-01"] < 1
+    # Nothing changes inside a month, though volatility does.
+    by_month = weight.groupby(weight.index.month)
+    assert (by_month.nunique() == 1).all() and list(by_month.groups) == [2, 3, 4]
+    # 2 April: 21 returns of +1% or -1%, 11 of one sign. Their squared deviations sum to
+    # 0.0021 - 0.01^2 / 21, so the deviation is 0.0102353 and the weight 0.1 / 0.162480.
+    assert weight["2001-04-02"] == pytest.approx(0.615459, abs=1e-5)
+    assert weight["2001-03-01"] < 0.2
+    # Calm markets would need more than 1, which the cap forbids.
+    calm = monthly_volatility_weight((1 + moves / 100).cumprod(), 0.10, 21).dropna()
+    assert (calm == 1).all()
+
+
+def test_volatility_decision_is_traded_one_close_later():
+    # The index swings by 4% a day in December and 2% from January to 1 February (a
+    # Thursday). It is unchanged on the 2nd and gains 50% on the 5th and on the 6th.
+    days = pd.bdate_range("2000-12-20", "2001-02-07")
+    moves = pd.Series(np.resize([0.04, -0.04], len(days)), days)
+    moves["2001-01-01":] /= 2
+    moves["2001-02-02":] = [0, 0.5, 0.5, 0]
+    weight = monthly_volatility_weight((1 + moves).cumprod(), 0.10, 5)
+    old, new = weight["2001-01-31"], weight["2001-02-01"]
+    assert old != new
+    result = backtest((1 + moves).cumprod(), weight, 5)
+    # Decided at the close of the 1st, traded at the close of the 2nd, so the
+    # return of the 2nd still has the old weight and that of the 5th the new one.
+    assert result["held"]["2001-02-01":].tolist() == [old, old, new, new, new]
+    assert result["turnover"]["2001-02-01":].tolist() == pytest.approx([0, 0, abs(new - old), 0, 0])
+    assert result["net"]["2001-02-05"] == pytest.approx(new * 0.5 - abs(new - old) * 5 / 1e4)
+
+
+@pytest.mark.parametrize("t", [230, 300, 420, 480])
+def test_later_prices_do_not_change_earlier_volatility_weights(t):
+    close = load_close(EXCERPT)
+    changed = close.copy()
+    changed.iloc[t + 1:] *= np.where(np.arange(len(close) - t - 1) % 2, 0.2, 5.0)
+    before, after = (rule_weights(prices)["vol_target"] for prices in (close, changed))
+    pd.testing.assert_series_equal(before.iloc[:t + 1], after.iloc[:t + 1], check_exact=True)
+    assert not before.iloc[t + 1:].equals(after.iloc[t + 1:])
+    assert before.dropna().nunique() > 5
+
+
+def test_omitted_drift_cost_by_hand():
+    # Half in the index, +20% then -10%, then a sale down to 0.2.
+    close = series([100, 100, 120, 108, 108])
+    weight = series([0.5, 0.5, 0.2, 0.2, 0.2])
+    # After +20%: 0.5 x 1.2 / 1.1 = 0.545455. Back to 0.5 needs 0.045455; charged 0.
+    # After -10%: 0.5 x 0.9 / 0.95 = 0.473684. Down to 0.2 needs 0.273684; charged 0.3.
+    # Omitted: 0.0454545 - 0.0263158 = 0.0191388 of wealth, over 3 of 252 days, at 10 bps.
+    result = backtest(close, weight, 10)
+    assert result["held"].tolist() == [0.5, 0.5, 0.2]
+    assert omitted_drift_cost(close, result, 10) == pytest.approx(
+        0.0191388 * 0.001 * 252 / 3, abs=1e-8)
+    # All or nothing never drifts.
+    full = backtest(close, series([1, 1, 0, 0, 0]), 10)
+    assert omitted_drift_cost(close, full, 10) == pytest.approx(0, abs=1e-15)
 
 
 def test_break_even_cost_by_hand():

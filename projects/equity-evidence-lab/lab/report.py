@@ -12,10 +12,11 @@ from lab.ledger import count_trials, read
 BASE_BPS = 5  # the cost level of the headline table
 # Each rule and the constant exposure at its own average.
 CONSTANT_OF = {"sma200": "constant", "turn_of_month": "constant_turn_of_month",
-               "reversal": "constant_reversal"}
+               "reversal": "constant_reversal", "vol_target": "constant_vol_target"}
 LABELS = {"sma200": "200-day rule", "turn_of_month": "Turn of the month",
-          "reversal": "Reversal"}
-MACRO_NAMES = {"sma200": "Trend", "turn_of_month": "Turn", "reversal": "Reversal"}
+          "reversal": "Reversal", "vol_target": "Volatility target"}
+MACRO_NAMES = {"sma200": "Trend", "turn_of_month": "Turn", "reversal": "Reversal",
+               "vol_target": "Vol"}
 # Chosen with hindsight: the two falls are the index's deepest month-end falls.
 # Each period runs from the end of the one before to the end of the month given.
 PERIODS = [("Oct 1990 -- Aug 2000", "2000-08"), ("Sep 2000 -- Sep 2002 (fall)", "2002-09"),
@@ -61,15 +62,6 @@ def period_growth(curves):
     return ends / ends.shift(fill_value=1.0)
 
 
-def months_ahead_outside_falls(curves):
-    """Months in which the rule beat constant exposure, and months counted."""
-    ratio = curves["sma200"] / curves["constant"]
-    ahead = ratio > ratio.shift(fill_value=1.0)
-    ends = [month for _, month in PERIODS]
-    in_fall = sum((ahead.index > ends[i - 1]) & (ahead.index <= ends[i]) for i in (1, 3)) > 0
-    return int(ahead[~in_fall].sum()), int((~in_fall).sum())
-
-
 def render(results):
     """The full text of numbers.tex, from the files in `results` only."""
     results = Path(results)
@@ -78,7 +70,6 @@ def render(results):
     book = read(results / "ledger.csv")
     match = facts["reconciliation"]
     curves = pd.read_csv(results / "wealth.csv", index_col="month")
-    ahead, outside = months_ahead_outside_falls(curves)
     levels = sorted(runs.index.unique("cost_bps"))
     base = runs.xs(BASE_BPS, level="cost_bps")
 
@@ -87,16 +78,8 @@ def render(results):
         return [percent(r["return"]), percent(r["volatility"]), plain(r["sharpe"]),
                 percent(r["max_drawdown"]), plain(r["turnover"]), percent(r["exposure"], 0)]
 
-    periods = [[label, percent(g["sma200"] - 1), percent(g["constant"] - 1),
-                plain(g["sma200"] / g["constant"])]
+    periods = [[label, *(plain(g[name] / g[constant]) for name, constant in CONSTANT_OF.items())]
                for label, g in period_growth(curves).iterrows()]
-
-    def against_constant(g, name):
-        rule, constant = g[name], g[CONSTANT_OF[name]]
-        return [percent(rule - 1, 0), percent(constant - 1, 0), plain(rule / constant)]
-
-    all_periods = [[label, *(cell for name in CONSTANT_OF for cell in against_constant(g, name))]
-                   for label, g in period_growth(curves).iterrows()]
 
     bootstrap, deflated = facts["sharpe_gap_bootstrap"], facts["deflated_sharpe"]
     luck = bootstrap["alpha"]
@@ -148,9 +131,6 @@ def render(results):
         "ReturnByCostRows": by_cost("return", percent),
         "SharpeByCostRows": by_cost("sharpe", plain),
         "PeriodRows": table(periods),
-        "AllPeriodRows": table(all_periods),
-        "MonthsAhead": str(ahead),
-        "MonthsOutsideFalls": str(outside),
         "CorrelationRows": table(correlations),
         "ComparisonRows": table(comparison),
         "CommonDays": f"{match['common_days']:,}",
@@ -159,7 +139,7 @@ def render(results):
         "MaxGapDate": day(match["max_gap_date"]),
         "MaxGapBps": plain(match["max_gap_bps"], 4),
         "IntervalLevel": f"{100 * (1 - luck):.0f}\\%",
-        "BonferroniLevel": f"{100 * (1 - luck / bootstrap['trials']):.1f}\\%",
+        "BonferroniLevel": f"{100 * (1 - luck / bootstrap['trials']):.4g}\\%",
         "LuckLevel": f"{100 * luck:.0f}\\%",
         "Draws": f"{bootstrap['draws']:,}",
         "BlockDays": str(BLOCK_DAYS),
@@ -174,6 +154,10 @@ def render(results):
         "LedgerTrials": str(count_trials(results / "ledger.csv")),
         "LedgerBenchmarks": str(sum(row["role"] == "benchmark" for row in book)),
     }
+    drift = facts["omitted_drift_cost_bps_a_year"]
+    macros["VolDrift"] = plain(drift["vol_target"], 1)
+    macros["VolConstantDrift"] = plain(drift["constant_vol_target"], 1)
+    macros["LargestDrift"] = plain(max(drift.values()), 1)
     for name, prefix in MACRO_NAMES.items():
         macros[f"{prefix}Sharpe"] = plain(base.loc[name, "sharpe"])
         macros[f"{prefix}ConstantSharpe"] = plain(base.loc[CONSTANT_OF[name], "sharpe"])

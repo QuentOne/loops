@@ -1,22 +1,44 @@
 # Equity evidence lab
 
-The data and backtest engine for a future multi-strategy equity study, with three
-fixed rules that hold the S&P 500 or cash. It makes **no claim of an edge**. The
-slides (`main.tex`) give the results, the sources and their limits.
+The data and backtest engine for a future multi-strategy equity study, with four
+fixed rules that split money between the S&P 500 and cash. It makes **no claim of an
+edge**. The slides (`main.tex`) give the results, the sources and their limits.
 
 | Rule | Hold the index |
 |---|---|
 | 200-day trend | while it closes above its 200-day average |
 | Turn of the month | for the returns of the last trading day of a month and the first three of the next |
 | Short-term reversal | if 4r(t) + 3r(t-1) + 2r(t-2) + r(t-3) < 0 at close *t* |
+| Volatility target | with weight min(1, 10% / volatility), decided at the close of each month's first trading day; volatility is the standard deviation of the last 21 daily returns times √252 |
 
-All three follow published ideas. Each has one variant, fixed before its first run.
+All four follow published ideas. Each has one variant, fixed before its first run.
 The slides name the papers, what we could not confirm in them, and the papers that
 used years inside this sample.
 
 Net of 5 bps, October 1990 to December 2018, every bootstrap interval for the Sharpe gap
 between a rule and its constant exposure includes zero, and no rule reaches 0.95 on the
 Deflated Sharpe Ratio. The intervals are wide, so this is not proof of no effect either.
+
+**Volatility target.** It came closest to a clear lead, but does not show one. Net of 5 bps
+it had a Sharpe ratio of 0.65 against 0.52 for its constant exposure, a return of 6.5% a year
+against 6.1%, and a worst drawdown of -32.2% against -45.5%. Its turnover of 1.64 a year costs
+8.2 bps a year. The Sharpe gap of 0.13 has a 95% interval of -0.02 to 0.28 (-0.06 to 0.32 with
+Bonferroni). Its Deflated Sharpe Ratio is 0.31, the lowest of the four: the gap comes almost
+entirely from lower volatility, with hardly any extra average return.
+
+It is a simplified long-only variant of volatility targeting, not a replication. The target,
+window and timing were fixed before its first run, and it uses no leverage. The papers, of
+which we saw only search extracts, not the full texts:
+
+- [Moreira and Muir (2017)](https://doi.org/10.1111/jofi.12513): US market from 1926, monthly
+  weights from the inverse of the previous month's realised variance.
+- [Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert (2018)](https://doi.org/10.3905/jpm.2018.45.1.014):
+  a 10% target, exponentially weighted volatility, data to 2017.
+- [Cederburg, O'Doherty, Wang and Yan (2020)](https://doi.org/10.1016/j.jfineco.2020.04.015):
+  of 103 strategies, 53 had a higher Sharpe ratio when managed for volatility, 8 significantly.
+  We did not confirm its sample years.
+
+The first two used years inside this sample, so this test is not independent of them.
 
 ## Rebuild
 
@@ -79,7 +101,10 @@ choose anything.
   *t+1* to *t+2*. Weights are 0 to 1, and cash earns zero.
 - Cost is basis points times the absolute weight change, including the first
   purchase. It is charged to the return that follows the trade. There is no closing
-  sale at the end, and daily rebalancing of the constant position is not charged.
+  sale at the end.
+- Weights between 0 and 1 drift as prices move, and the engine restores them daily for free.
+  At 5 bps this omits an estimated 1.4 bps a year for the volatility rule and 1.8 for its
+  constant (`results/facts.json`). No reported result includes it.
 - The turn-of-the-month rule has to know the coming trading days. The exchange
   calendar is public in advance; here the dates in the file stand in for it, and
   weekdays do after its last row. The file's dates also reflect unscheduled closings,
@@ -97,11 +122,12 @@ choose anything.
 
 ## Allowing for luck
 
-The settings were fixed before the first run. All series are net of 5 bps.
+The settings were fixed before the first run. All series in this section are net of 5 bps.
 
 - **Bootstrap.** The Sharpe gap is the rule's annual Sharpe minus its constant's. It is
-  measured again on 10,000 made-up histories of random 21-day blocks (circular; 5 and
-  63 days as sensitivities; fixed seed). Rule and constant take the same days, and the
+  measured again on 10,000 made-up histories of random 21-day blocks (circular: the end of the data
+  runs on into its start; 5 and 63 days as sensitivities; fixed seed). A resample in which a
+  series does not vary has no Sharpe ratio, so the code stops with an error. Rule and constant take the same days, and the
   constant's exposure stays at its hindsight value. This is a simple percentile version,
   not the studentized method of
   [Ledoit and Wolf (2008)](https://ideas.repec.org/a/eee/empfin/v15y2008i5p850-859.html).
@@ -112,15 +138,17 @@ The settings were fixed before the first run. All series are net of 5 bps.
   compares the daily Sharpe ratio with the one expected from the best of N trials without
   skill, given skewness and raw kurtosis. See
   [Bailey and Lopez de Prado (2014)](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf).
-  It treats days and trials as independent. Its variance comes from only three trials, so
+  It treats days and trials as independent. Its variance comes from only four trials, so
   it is very uncertain.
 - **Undercount.** The ledger counts only runs made here, not the search by others behind
-  these ideas, so both corrections are probably too small.
+  these ideas, so both corrections are probably too small. An earlier version of one test also
+  ran a 100-day trend window on the 1990-1991 excerpt. It checked only the ledger rows, and it
+  is not in the ledger.
 
 If the ledger ever holds a trial that `run.py` no longer runs, the Deflated Sharpe Ratio is
 left empty (`null`), because that trial's Sharpe ratio is missing.
 
-The two papers above and the source of the 200-day idea,
+The two papers in this section and the source of the 200-day idea,
 [Brock, Lakonishok and LeBaron (1992)](https://econpapers.repec.org/RePEc:bla:jfinan:v:47:y:1992:i:5:p:1731-64),
 were seen only as search results.
 

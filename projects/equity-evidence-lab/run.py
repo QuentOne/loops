@@ -1,6 +1,6 @@
 """Rebuild every committed result: python3 run.py
 
-Downloads the data if needed, runs the three fixed rules and their comparisons, and
+Downloads the data if needed, runs the four fixed rules and their comparisons, and
 rewrites everything in results/, including the numbers used by the slides.
 """
 import hashlib
@@ -13,7 +13,8 @@ import pandas as pd
 from fetch_data import fetch
 from lab import ledger
 from lab.data import DEV_END, SOURCES, load_raw, raw_path, reconcile
-from lab.engine import (EXECUTION_LAG, backtest, break_even_bps, metrics, reversal_weight,
+from lab.engine import (EXECUTION_LAG, backtest, break_even_bps, metrics,
+                        monthly_volatility_weight, omitted_drift_cost, reversal_weight,
                         sharpe_difference_t, sma_weight, turn_of_month_weight, wealth)
 from lab.inference import (ALPHA, BLOCK_DAYS, DRAWS, OTHER_BLOCK_DAYS, SEED, daily_shape,
                            deflated_sharpe, luck_hurdle, percentile_interval, sharpe_gap_draws)
@@ -21,17 +22,19 @@ from lab.report import BASE_BPS, CONSTANT_OF, render
 
 RESULTS = Path(__file__).resolve().parent / "results"
 WINDOW = 200  # fixed before the first run, not tuned
+VOL_TARGET, VOL_WINDOW = 0.10, 21  # likewise: yearly volatility, daily returns
 COSTS_BPS = [0, 5, 10, 20]
 
 
 def rule_weights(close):
-    """The three rules, one fixed variant each, from the end of the longest warm-up."""
+    """The four rules, one fixed variant each, from the end of the longest warm-up."""
     trend = sma_weight(close, WINDOW)
     started = trend.notna()
     return {
         "sma200": trend,
         "turn_of_month": turn_of_month_weight(close.index).where(started),
         "reversal": reversal_weight(close).where(started),
+        "vol_target": monthly_volatility_weight(close, VOL_TARGET, VOL_WINDOW).where(started),
     }
 
 
@@ -63,6 +66,14 @@ def break_even_costs(close):
             cost = break_even_bps(close, weights[name], weights[constant], measure)
             costs[name][measure] = None if cost is None else round(cost, 2)
     return costs
+
+
+def drift_costs(close):
+    """Omitted yearly cost, in bps, of holding each fractional weight against drift."""
+    weights = all_weights(close)
+    return {name: round(1e4 * omitted_drift_cost(
+                close, backtest(close, weights[name], BASE_BPS), BASE_BPS), 2)
+            for name in ["vol_target", *CONSTANT_OF.values()]}
 
 
 def summarise(runs):
@@ -135,6 +146,7 @@ def main():
     runs = evaluate(close)
     performance, facts, curves = summarise(runs)
     facts["break_even_bps"] = break_even_costs(close)
+    facts["omitted_drift_cost_bps_a_year"] = drift_costs(close)
     facts["reconciliation"] = reconcile(close, load_raw("arch"))
 
     source = SOURCES["skfolio"]
@@ -152,7 +164,10 @@ def main():
                     parameters=f"average of window={WINDOW} rule (hindsight); {warm_up}", **shared)
     for rule, parameters in [
             ("turn of the month", "last trading day of a month and first 3 of the next"),
-            ("short-term index reversal", "long if 4-3-2-1 weighted sum of last 4 returns < 0")]:
+            ("short-term index reversal", "long if 4-3-2-1 weighted sum of last 4 returns < 0"),
+            ("monthly volatility target",
+             f"min(1, {VOL_TARGET:.0%} / yearly std of last {VOL_WINDOW} returns) set on first"
+             " trading day of month")]:
         ledger.register(book, role="trial", rule=rule, parameters=f"{parameters}; {warm_up}",
                         **shared)
         ledger.register(book, role="benchmark", rule="constant exposure",
