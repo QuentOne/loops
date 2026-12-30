@@ -1,0 +1,120 @@
+% Written by run.py. Do not edit.
+\newcommand{\SkfolioVersion}{1.18.8}
+\newcommand{\ArchVersion}{9.0.0}
+\newcommand{\FirstReturnDay}{17~October 1990}
+\newcommand{\LastReturnDay}{31~December 2018}
+\newcommand{\ReturnDays}{7,106}
+\newcommand{\BaseCost}{5}
+\newcommand{\MidCost}{10}
+\newcommand{\HighCost}{20}
+\newcommand{\CostHeader}{0~bps & 5~bps & 10~bps & 20~bps}
+\newcommand{\HeadlineRows}{%
+Buy and hold & $7.8\%$ & $17.6\%$ & $0.52$ & $-56.8\%$ & $0.04$ & $100\%$ \\
+\addlinespace
+200-day rule & $6.7\%$ & $11.3\%$ & $0.63$ & $-24.0\%$ & $6.74$ & $75\%$ \\
+\quad its constant & $6.1\%$ & $13.2\%$ & $0.52$ & $-45.7\%$ & $0.03$ & $75\%$ \\
+\addlinespace
+Turn of the month & $1.6\%$ & $7.6\%$ & $0.25$ & $-21.7\%$ & $24.01$ & $19\%$ \\
+\quad its constant & $1.7\%$ & $3.4\%$ & $0.52$ & $-13.4\%$ & $0.01$ & $19\%$ \\
+\addlinespace
+Reversal & $5.1\%$ & $13.2\%$ & $0.44$ & $-38.9\%$ & $65.18$ & $43\%$ \\
+\quad its constant & $3.7\%$ & $7.5\%$ & $0.52$ & $-28.3\%$ & $0.02$ & $43\%$ \\
+\addlinespace
+Volatility target & $6.5\%$ & $10.6\%$ & $0.65$ & $-32.2\%$ & $1.64$ & $75\%$ \\
+\quad its constant & $6.1\%$ & $13.1\%$ & $0.52$ & $-45.5\%$ & $0.03$ & $75\%$ \\
+}
+\newcommand{\ReturnByCostRows}{%
+Buy and hold & $7.8\%$ & $7.8\%$ & $7.8\%$ & $7.8\%$ \\
+\addlinespace
+200-day rule & $7.1\%$ & $6.7\%$ & $6.4\%$ & $5.6\%$ \\
+\quad its constant & $6.1\%$ & $6.1\%$ & $6.1\%$ & $6.1\%$ \\
+\addlinespace
+Turn of the month & $2.8\%$ & $1.6\%$ & $0.4\%$ & $-2.0\%$ \\
+\quad its constant & $1.7\%$ & $1.7\%$ & $1.7\%$ & $1.7\%$ \\
+\addlinespace
+Reversal & $8.6\%$ & $5.1\%$ & $1.7\%$ & $-4.7\%$ \\
+\quad its constant & $3.7\%$ & $3.7\%$ & $3.7\%$ & $3.7\%$ \\
+\addlinespace
+Volatility target & $6.6\%$ & $6.5\%$ & $6.4\%$ & $6.2\%$ \\
+\quad its constant & $6.1\%$ & $6.1\%$ & $6.1\%$ & $6.1\%$ \\
+}
+\newcommand{\SharpeByCostRows}{%
+Buy and hold & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
+\addlinespace
+200-day rule & $0.66$ & $0.63$ & $0.60$ & $0.54$ \\
+\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
+\addlinespace
+Turn of the month & $0.40$ & $0.25$ & $0.09$ & $-0.22$ \\
+\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
+\addlinespace
+Reversal & $0.69$ & $0.44$ & $0.20$ & $-0.29$ \\
+\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
+\addlinespace
+Volatility target & $0.65$ & $0.65$ & $0.64$ & $0.62$ \\
+\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
+}
+\newcommand{\PeriodRows}{%
+Oct 1990 -- Aug 2000 & $0.81$ & $1.08$ & $1.32$ & $0.97$ \\
+Sep 2000 -- Sep 2002 (fall) & $1.45$ & $0.98$ & $1.24$ & $1.10$ \\
+Oct 2002 -- Oct 2007 & $0.89$ & $1.11$ & $1.00$ & $0.94$ \\
+Nov 2007 -- Feb 2009 (fall) & $1.54$ & $0.96$ & $0.96$ & $1.30$ \\
+Mar 2009 -- Dec 2018 & $0.73$ & $0.87$ & $0.95$ & $0.85$ \\
+}
+\newcommand{\CorrelationRows}{%
+200-day rule & $1.00$ &  &  &  \\
+Turn of the month & $0.29$ & $1.00$ &  &  \\
+Reversal & $0.42$ & $0.27$ & $1.00$ &  \\
+Volatility target & $0.78$ & $0.40$ & $0.66$ & $1.00$ \\
+}
+\newcommand{\ComparisonRows}{%
+200-day rule & 190 & $0.7$ & $13.1$~bps & $24.4$~bps \\
+Turn of the month & 677 & $-1.3$ & $4.6$~bps & none \\
+Reversal & 1,838 & $-0.6$ & $7.1$~bps & $3.5$~bps \\
+Volatility target & 275 & $1.5$ & $27.5$~bps & $89.4$~bps \\
+}
+\newcommand{\CommonDays}{5,031}
+\newcommand{\UnmatchedDays}{0}
+\newcommand{\MaxGapPoints}{$0.000117$}
+\newcommand{\MaxGapDate}{5~December 2014}
+\newcommand{\MaxGapBps}{$0.0006$}
+\newcommand{\IntervalLevel}{95\%}
+\newcommand{\BonferroniLevel}{98.75\%}
+\newcommand{\LuckLevel}{5\%}
+\newcommand{\Draws}{10,000}
+\newcommand{\BlockDays}{21}
+\newcommand{\ShortBlockDays}{5}
+\newcommand{\LongBlockDays}{63}
+\newcommand{\GapRows}{%
+200-day rule & $0.12$ & $-0.16$ to $0.39$ & $-0.24$ to $0.48$ \\
+Turn of the month & $-0.27$ & $-0.64$ to $0.09$ & $-0.74$ to $0.18$ \\
+Reversal & $-0.07$ & $-0.30$ to $0.16$ & $-0.36$ to $0.23$ \\
+Volatility target & $0.13$ & $-0.02$ to $0.28$ & $-0.06$ to $0.32$ \\
+}
+\newcommand{\OtherGapRows}{%
+200-day rule & $-0.17$ to $0.40$ & $-0.25$ to $0.47$ & $-0.18$ to $0.41$ & $-0.26$ to $0.51$ \\
+Turn of the month & $-0.64$ to $0.10$ & $-0.75$ to $0.21$ & $-0.63$ to $0.07$ & $-0.73$ to $0.16$ \\
+Reversal & $-0.32$ to $0.18$ & $-0.39$ to $0.24$ & $-0.31$ to $0.15$ & $-0.38$ to $0.21$ \\
+Volatility target & $-0.03$ to $0.29$ & $-0.07$ to $0.33$ & $-0.02$ to $0.28$ & $-0.06$ to $0.33$ \\
+}
+\newcommand{\DeflatedRows}{%
+200-day rule & $0.0019$ & $-0.2$ & $26.4$ & $0.35$ \\
+Turn of the month & $0.0013$ & $-0.8$ & $33.4$ & $0.33$ \\
+Reversal & $0.0137$ & $0.4$ & $14.2$ & $0.73$ \\
+Volatility target & $0.0007$ & $-0.4$ & $61.0$ & $0.31$ \\
+}
+\newcommand{\DeflatedMark}{0.95}
+\newcommand{\LuckHurdle}{$0.0066$}
+\newcommand{\TrialDeviation}{$0.0062$}
+\newcommand{\LedgerTrials}{4}
+\newcommand{\LedgerBenchmarks}{5}
+\newcommand{\VolDrift}{$1.4$}
+\newcommand{\VolConstantDrift}{$1.8$}
+\newcommand{\LargestDrift}{$2.3$}
+\newcommand{\TrendSharpe}{$0.63$}
+\newcommand{\TrendConstantSharpe}{$0.52$}
+\newcommand{\TurnSharpe}{$0.25$}
+\newcommand{\TurnConstantSharpe}{$0.52$}
+\newcommand{\ReversalSharpe}{$0.44$}
+\newcommand{\ReversalConstantSharpe}{$0.52$}
+\newcommand{\VolSharpe}{$0.65$}
+\newcommand{\VolConstantSharpe}{$0.52$}
