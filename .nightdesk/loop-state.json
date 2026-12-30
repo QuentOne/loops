@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
     "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
     "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 1
+    "accepted": 2
   },
   "paths": [
     {
@@ -63,19 +63,35 @@
         ],
         "at": "2026-12-30T17:18:45.205Z",
         "summary": "The essay now exists: an 8-page paper that introduces reaction-diffusion equations and the problem of recovering their starting state from noisy measurements. It proves that the equation has a unique solution and that good predictions of the solution pin down the starting state, with explicit constants. It says clearly which details of the cited papers were not confirmed, because only abstracts and search excerpts were seen."
+      },
+      {
+        "title": "Posterior contraction theorem for the initial state, with full proof",
+        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+        "criteria": 8,
+        "attempts": 1,
+        "unchecked": [
+          "The paper was not compiled: I had only file reading and search, and the code folder holds no build log. References, citations and syntax were checked by eye.",
+          "The Hellinger testing fact is used without proof. Its wording and constants were not compared with Le Cam, Birge or Ghosal-Ghosh-van der Vaart.",
+          "The stated forms of the Gaussian isoperimetric inequality and the Cameron-Martin theorem were not compared with Borell or Gine-Nickl.",
+          "Descriptions of cited papers were compared only with the supplied search summaries. No full text or link was opened, and Ghosal, Ghosh and Giordano still lack first names.",
+          "Whether the rates are optimal, or already covered by a published theorem for this model, was not checked. The text claims neither.",
+          "Wording of the Le Cam-Birge testing fact, GGV Theorem 2.1, Borell's inequality and Gine-Nickl Chapter 2 against the sources: no network. The stated forms agree with the standard results as I know them.",
+          "Bibliographic data and literature claims were compared only with the supplied search notes, not with the papers; whether the URLs resolve was not tested."
+        ],
+        "at": "2026-12-30T17:27:52.231Z"
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
-    "head": "1546cefebcbfa4867a9b80260a6680edcdfbfb94",
+    "head": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
     "overview": "This batch starts the essay with its foundations: the equation, the noisy measurement model, and a full proof that the solution determines the starting state in a stable way. Seven recent and classical sources are linked. Results on how fast the Bayesian method learns, and simulations, are not included yet.",
     "pr": 15
   },
   "drops": 0,
   "wake": 1,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for both reviewers",
+  "review": "Accepted · 7a5aa135748451e3ce3841e361b7903a30e2a09f",
   "blocker": "",
-  "rounds": 6,
+  "rounds": 7,
   "lastAssessment": 5,
   "ideas": 1,
   "serial": 6,
@@ -93,13 +109,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:25:40.329Z",
+  "updated": "2026-12-30T17:27:52.231Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798653640331
+    "until": 1798653772231
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
@@ -107,7 +123,7 @@
   },
   "target": "essay",
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
-  "pdf": "/tmp/nightdesk-pdf-2WeClg/main.pdf",
+  "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf",
   "idea": {
     "id": 6,
     "title": "Posterior contraction theorem for the initial state, with full proof",
@@ -127,6 +143,7 @@
     "base": "1546cefebcbfa4867a9b80260a6680edcdfbfb94",
     "tree": "ec86a1551a8565fb039e33232db3b4692417fb5e",
     "head": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
-    "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf"
+    "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf",
+    "verdict": "accept"
   }
 }
