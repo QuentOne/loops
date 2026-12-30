@@ -1,0 +1,1 @@
+- 2026-12-29T23:43:12.233Z: Printed decimals were wrong although the signs and the conclusion were right. Recompute every number that appears in the final text with a script, and compare the script output with the typeset value after the last edit.
