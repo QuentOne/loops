@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-We consider the recovery of the initial state of a scalar reaction--diffusion equation on the torus from noisy observations of the solution at random points of space and time. For a globally Lipschitz reaction term we prove well-posedness for square-integrable initial states, an invariant-interval property, and a two-sided estimate comparing the space--time $L^2$ distance of two solutions with the $H^{-1}$ distance of their initial states. We define the Bayesian model with a Gaussian process prior, and explain how a Sobolev bound turns control of the prediction error into control of the error in the initial state. For a Gaussian prior rescaled with the sample size we prove that the posterior contracts around the true initial state, and we give rates for the prediction error and for the initial state. We indicate how this relates to recent work on statistical inference for evolution equations. A Bernstein--von Mises theorem and lower bounds are not proved here.
+We consider the recovery of the initial state of a scalar reaction--diffusion equation on the torus from noisy observations of the solution at random points of space and time. For a globally Lipschitz reaction term we prove well-posedness for square-integrable initial states, an invariant-interval property, and a two-sided estimate comparing the space--time $L^2$ distance of two solutions with the $H^{-1}$ distance of their initial states. We define the Bayesian model with a Gaussian process prior, and explain how a Sobolev bound turns control of the prediction error into control of the error in the initial state. For a Gaussian prior rescaled with the sample size we prove that the posterior contracts around the true initial state, and we give rates for the prediction error and for the initial state. We indicate how this relates to recent work on statistical inference for evolution equations. We also prove minimax lower bounds, for every estimator, for both errors over Sobolev balls of initial states. When the smoothness index exceeds the dimension, they match the contraction rates, which are therefore minimax optimal. A Bernstein--von Mises theorem is not proved here.
 \end{abstract}
 
 \section{Introduction}
@@ -64,7 +64,7 @@ Several recent works address these questions. Our descriptions of them rest on a
 \end{itemize}
 The monograph of \citet{NicklBook2023} has chapters on consistency and stability, information operators, Bernstein--von Mises theorems and log-concave approximation.
 
-This essay sets out the foundations for the reaction--diffusion case. So far it treats only a scalar equation, not a system. We study the equation (\cref{sec:equation}), the statistical model (\cref{sec:model}), and the analytic estimate that links the two (\cref{sec:stability}). We then prove posterior contraction for the initial state when $f$ is globally Lipschitz (\cref{sec:contraction}). We close with the limits of what has been shown (\cref{sec:outlook}).
+This essay sets out the foundations for the reaction--diffusion case. So far it treats only a scalar equation, not a system. We study the equation (\cref{sec:equation}), the statistical model (\cref{sec:model}), and the analytic estimate that links the two (\cref{sec:stability}). We then prove posterior contraction for the initial state when $f$ is globally Lipschitz (\cref{sec:contraction}). Next we prove minimax lower bounds, which show what no estimator can improve upon, and deduce that the rates are optimal when the smoothness index exceeds the dimension (\cref{sec:lower}). We close with the limits of what has been shown (\cref{sec:outlook}).
 
 \section{The equation}\label{sec:equation}
 
@@ -384,7 +384,7 @@ Let $\Lambda\ge1$. \emph{High frequencies} $\tau_k>\Lambda J$: since $2\alpha>d$
 The high and low frequencies are independent, so both bounds hold together with probability at least $\frac12e^{-C'J^d}$. Then $\nu(\theta)\le1$.
 \end{proof}
 
-The next two facts about Gaussian measures are classical; see \citet[Chapter~2]{GineNickl2016}, against whose text we have not checked the exact wording. Let $\mu$ be a centred Gaussian Borel probability measure on a separable Banach space with RKHS $\mathbb H$. The \emph{Cameron--Martin theorem} says that for $h\in\mathbb H$ the law of $\theta-h$, $\theta\sim\mu$, has density $\exp\bigl(-W_h(\theta)-\norm{h}_{\mathbb H}^2/2\bigr)$ with respect to $\mu$, where $W_h$ is a measurable linear functional.
+The next lemma rests on a classical fact about Gaussian measures; see \citet[Chapter~2]{GineNickl2016}, against whose text we have not checked the exact wording. Let $\mu$ be a centred Gaussian Borel probability measure on a separable Banach space with RKHS $\mathbb H$. The \emph{Cameron--Martin theorem} says that for $h\in\mathbb H$ the law of $\theta-h$, $\theta\sim\mu$, has density $\exp\bigl(-W_h(\theta)-\norm{h}_{\mathbb H}^2/2\bigr)$ with respect to $\mu$, where $W_h$ is a measurable linear functional.
 
 \begin{lemma}[Shift]\label{lem:shift}
 For every Borel set $A\subseteq L^2$ with $A=-A$,
@@ -422,7 +422,7 @@ By induction the bound holds for all $n$, and it survives the passage to the lim
 
 \subsection{Proof of the theorem}\label{sec:proof}
 
-\paragraph{Order of the constants.} Each constant below depends only on the data of \cref{thm:contraction} ($\alpha,d,T,L,\abs{f(0)},\sigma,\norm{\theta_0}_\alpha$) and on constants chosen before it, never on $N$. The order is: $C_B,C_D,S_\beta$ (\cref{lem:smallball,lem:beta,lem:sup}); then $C_4$ (\cref{lem:shift}); then the radius $m_0$, then $c_0$ (Step~1); then the sieve radius $M_1$ (Step~3); then the entropy constant $C_2$ (Step~4); then the testing constant $M_2$ (\cref{thm:general}); finally $M$ (Steps~5 and~6). In particular $M_1$ does not depend on $C_2$ or $M_2$.
+\paragraph{Order of the constants.} Each constant below depends only on the data of \cref{thm:contraction} ($\alpha,d,T,L,\abs{f(0)},\sigma,\norm{\theta_0}_\alpha$) and on constants chosen before it, never on $N$. The order is: $C_B,C_D,S_\beta$ (\cref{lem:smallball,lem:beta,lem:sup}); then $C_4$ (\cref{lem:shift}); then the radius $m_0$ and the constants $C_1$, $C_{\mathrm{up}}$, $U_0$ and $c_0$ (Step~1); then the sieve radius $M_1$ (Step~3); then $\Lambda$, the entropy constant $C_2$, and $c_{\mathfrak h}$ and $C_3=4c_{\mathfrak h}$ (Step~4); then the testing radius $M_2$ (\cref{thm:general}); then $U$, $\kappa$ and $C_5$ (Step~5); finally $C_6$, $C_7$ and $M$ (Step~6). In particular $C_1$ and $M_1$ do not depend on $C_2$ or $M_2$.
 
 We verify the conditions of \cref{thm:general} for the densities $p_\theta$ of \cref{sec:model}, with $p_0=p_{\theta_0}$, and write $u_0=u_{\theta_0}$. Note that $J^d=N\delta^2\to\infty$.
 
@@ -483,18 +483,128 @@ Since $\norm{\theta_1}\le r$, we conclude $\norm{\theta-\theta_0}\le(C_7+1)r$. T
 \subsection{Remarks}
 
 \begin{remark}[Relation to the general theory]
-The argument follows a known route: prior mass and complexity give contraction for the forward problem (\citealp{GhosalGhoshVaart2000}; for Gaussian priors \citealp{VaartZanten2008}), and a stability estimate transfers it to the unknown. Rescaled Gaussian priors are studied by \citet{VaartZantenRescaled}, who show that the contraction rate depends on the scaling; for linear inverse problems, \citet{KnapikVaartZanten2011} show how rates depend on the prior's parameters; and \citet{GiordanoNickl2020} prove contraction for an elliptic inverse problem with a prior rescaled depending on $N$. We claim no novelty. We give the proof because we have not consulted the full texts and so cannot quote a theorem that covers this model.
+The argument follows a known route: prior mass and complexity give contraction for the forward problem (\citealp{GhosalGhoshVaart2000}; for Gaussian priors \citealp{VaartZanten2008}), and a stability estimate transfers it to the unknown. Rescaled Gaussian priors are studied by \citet{VaartZantenRescaled}, who show that the contraction rate depends on the scaling; for linear inverse problems, \citet{KnapikVaartZanten2011} show how rates depend on the prior's parameters; and \citet{GiordanoNickl2020} prove contraction for an elliptic inverse problem with a prior rescaled depending on $N$. The matching lower bounds of \cref{sec:lower} use an equally classical method. We claim no novelty. We give the proof because we have not consulted the full texts and so cannot quote a theorem that covers this model.
 \end{remark}
 
 \begin{remark}[Limits]
-The prior depends on $N$ and on $\alpha$, the smoothness assumed of $\theta_0$: the result is \emph{not adaptive}. It requires $\alpha>d$. We show no lower bound, so we do not claim that $\delta_N$ or $r_N$ is optimal. The theorem says nothing about the shape of the posterior or the coverage of credible sets. For the logistic and cubic terms it applies to the model with the cut-off reaction of \cref{sec:cutoff}; if $\theta_0$ takes values in $[a,b]$, the data then come from the original equation, but the posterior still depends on the cutoff (\cref{rem:cutoff}).
+The prior depends on $N$ and on $\alpha$, the smoothness assumed of $\theta_0$: the result is \emph{not adaptive}. It requires $\alpha>d$. In this range $\delta_N$ and $r_N$ are optimal in the minimax sense over Sobolev balls (\cref{sec:lower}). The theorem says nothing about the shape of the posterior or the coverage of credible sets. For the logistic and cubic terms it applies to the model with the cut-off reaction of \cref{sec:cutoff}; if $\theta_0$ takes values in $[a,b]$, the data then come from the original equation, but the posterior still depends on the cutoff (\cref{rem:cutoff}).
 \end{remark}
+
+\section{Minimax lower bounds}\label{sec:lower}
+
+Can any method, Bayesian or not, do better than the rates of \cref{thm:contraction}? We show that no estimator can, in the worst case over a Sobolev ball. Throughout this section $\tau_k$ and $\varphi_k$ are as in \cref{sec:contraction}, $P^N_\theta$ is the law of the data \eqref{eq:obs}, and for $\alpha>0$ and $N\ge1$ we again put
+\[
+  J=N^{1/(2\alpha+2+d)},\qquad\delta_N=J^{-(\alpha+1)},\qquad r_N=J^{-\alpha}.
+\]
+An \emph{estimator} is any measurable function of the data $D_N$; it takes values in $L^2$ if it estimates $\theta$, and in $L^2(Q)$ if it estimates $u_\theta$.
+
+\subsection{Theorem}
+
+\begin{theorem}[Lower bounds]\label{thm:lower}
+Let $f$ be globally Lipschitz with constant $L$, let $\alpha>0$ and $B>0$, and let the data be as in \cref{sec:model}. There is a constant $c>0$, depending only on $\alpha$, $d$, $T$, $L$, $\sigma$ and $B$, such that for every $N\ge1$
+\begin{align}
+  \inf_{\hat\theta}\ \sup_{\norm{\theta}_\alpha\le B}P^N_\theta\bigl(\norm{\hat\theta-\theta}\ge c\,r_N\bigr)&\ge\frac18,\label{eq:lowerstate}\\
+  \inf_{\hat u}\ \sup_{\norm{\theta}_\alpha\le B}P^N_\theta\bigl(\norm{\hat u-u_\theta}_{L^2(Q)}\ge c\,\delta_N\bigr)&\ge\frac18,\label{eq:lowerpred}
+\end{align}
+where the infima are over all estimators $\hat\theta$ with values in $L^2$ and $\hat u$ with values in $L^2(Q)$.
+\end{theorem}
+
+By Markov's inequality, \eqref{eq:lowerstate} also gives $\sup_{\norm{\theta}_\alpha\le B}\E_\theta\norm{\hat\theta-\theta}^2\ge c^2r_N^2/8$ for every estimator, and similarly for the prediction error.
+
+\subsection{The idea in words}
+
+We exhibit a finite family of initial states in the ball that are hard to tell apart. Take about $J^d$ Fourier modes with frequencies of order $J$, and switch each of them on or off with a small amplitude. This gives a hypercube of initial states. Diffusion damps these modes so strongly that switching a single one changes the law of the data very little: the upper bound in \cref{thm:stability} says that the data see only the weak $H^{-1}$ norm of the change. So no method can decide reliably whether a given mode is on, and it must get a fixed fraction of the roughly $J^d$ switches wrong. These errors add up in $L^2$. The frequency $J$ is chosen so that the information about one switch stays bounded as $N$ grows. The argument is of Assouad type; \citet[Chapter~2]{Tsybakov2009} gives a detailed treatment of minimax lower bounds.
+
+\subsection{Proof}
+
+\paragraph{Step 1: the hypercube.} Put $m=\lceil J\rceil$, so that $J\le m\le2J$ because $J\ge1$, and let $S=\{k\in\Z^d:m<k_j\le2m\text{ for }j=1,\dots,d\}$. The number of its elements is $n=m^d$, so $J^d\le n\le2^dJ^d$. For $k\in S$ we have $\tau_k^2=1+4\pi^2\abs{k}^2$ and $m^2\le\abs{k}^2\le4dm^2\le16dJ^2$, hence
+\[
+  J\le\tau_k\le\Lambda J,\qquad\Lambda=(1+64\pi^2d)^{1/2}.
+\]
+For $\omega\in\{0,1\}^S$ let
+\[
+  \theta_\omega=\gamma\sum_{k\in S}\omega_k\varphi_k,\qquad\gamma=\eta J^{-\alpha-d/2},
+\]
+where $\eta>0$ is chosen below, independently of $N$. Then
+\[
+  \norm{\theta_\omega}_\alpha^2\le\gamma^2(\Lambda J)^{2\alpha}n\le2^d\Lambda^{2\alpha}\eta^2,
+\]
+which is at most $B^2$ if $\eta$ is small. Write $P_\omega$ for $P^N_{\theta_\omega}$ and $u_\omega$ for $u_{\theta_\omega}$.
+
+\paragraph{Step 2: neighbours.} Let $\omega,\omega'$ differ in exactly one coordinate $k$. Then $\norm{\theta_\omega-\theta_{\omega'}}_{-1}^2=\gamma^2\tau_k^{-2}\le\gamma^2J^{-2}$. By \cref{prop:kl} and the upper bound in \eqref{eq:twosided}, the Kullback--Leibler divergence of $P_{\omega'}$ from $P_\omega$ satisfies
+\[
+  K(P_\omega,P_{\omega'})=\frac{N}{2\sigma^2T}\norm{u_\omega-u_{\omega'}}_{L^2(Q)}^2\le\frac{e^{(2+L^2)T}}{2\sigma^2T}\,N\gamma^2J^{-2}=\frac{e^{(2+L^2)T}}{2\sigma^2T}\,\eta^2,
+\]
+since $N=J^{2\alpha+2+d}$. Choose $\eta$ so small that, in addition, the right-hand side is at most $1/2$. \emph{Pinsker's inequality}, a textbook fact, bounds the total variation distance $\sup_A\abs{P_\omega(A)-P_{\omega'}(A)}$ by $\bigl(K(P_\omega,P_{\omega'})/2\bigr)^{1/2}$. So this distance is at most $1/2$.
+
+\paragraph{Step 3: many switches are wrong.} Let $\hat\omega$ be any estimator with values in $\{0,1\}^S$, and let $H(\omega)=\#\{k\in S:\hat\omega_k\ne\omega_k\}$. Fix $k\in S$, and let $\omega^0,\omega^1$ agree outside $k$ with $\omega^0_k=0$ and $\omega^1_k=1$. With $A=\{\hat\omega_k=1\}$,
+\[
+  P_{\omega^0}(A)+P_{\omega^1}(A^c)=1-\bigl(P_{\omega^1}(A)-P_{\omega^0}(A)\bigr)\ge\frac12 .
+\]
+So the probability that $\hat\omega_k$ is wrong, averaged over $\omega^0$ and $\omega^1$, is at least $1/4$. Averaging over all $\omega\in\{0,1\}^S$ (uniformly) and summing over $k$ gives
+\[
+  2^{-n}\sum_\omega\E_\omega H(\omega)\ge\frac n4 .
+\]
+Since $0\le H\le n$, we have $H\le n/8+n\,1_{\{H\ge n/8\}}$, so $\E_\omega H(\omega)\le n/8+n\,P_\omega\bigl(H(\omega)\ge n/8\bigr)$. Comparing the averages shows that the average of $P_\omega(H(\omega)\ge n/8)$ is at least $1/8$. Hence there is an $\omega$, which may depend on $\hat\omega$, with
+\begin{equation}\label{eq:manywrong}
+  P_\omega\bigl(H(\omega)\ge n/8\bigr)\ge\frac18 .
+\end{equation}
+
+\paragraph{Step 4: the initial state.} Given $\hat\theta$, let $\hat\omega$ minimise $\norm{\hat\theta-\theta_{\hat\omega}}$ over the finite set $\{0,1\}^S$, taking the first minimiser in a fixed ordering; this is measurable. For every $\omega$ the triangle inequality and the choice of $\hat\omega$ give $\norm{\theta_{\hat\omega}-\theta_\omega}\le2\norm{\hat\theta-\theta_\omega}$. By orthonormality $\norm{\theta_{\hat\omega}-\theta_\omega}^2=\gamma^2H(\omega)$. So on the event $\{H(\omega)\ge n/8\}$,
+\[
+  4\norm{\hat\theta-\theta_\omega}^2\ge\frac{\gamma^2n}{8}\ge\frac{\eta^2}{8}J^{-2\alpha}=\frac{\eta^2}{8}r_N^2 .
+\]
+With \eqref{eq:manywrong} this proves \eqref{eq:lowerstate}.
+
+\paragraph{Step 5: prediction.} Given $\hat u$, let $\hat\omega$ minimise $\norm{\hat u-u_{\hat\omega}}_{L^2(Q)}$ in the same way. Then $\norm{u_{\hat\omega}-u_\omega}_{L^2(Q)}\le2\norm{\hat u-u_\omega}_{L^2(Q)}$. The \emph{lower} bound in \eqref{eq:twosided} and $\tau_k\le\Lambda J$ on $S$ give, on $\{H(\omega)\ge n/8\}$,
+\[
+  4\norm{\hat u-u_\omega}_{L^2(Q)}^2\ge\frac{\norm{\theta_{\hat\omega}-\theta_\omega}_{-1}^2}{1/T+2+2L}\ge\frac{\gamma^2(\Lambda J)^{-2}n/8}{1/T+2+2L}\ge\frac{\eta^2\,\delta_N^2}{8\Lambda^2(1/T+2+2L)} .
+\]
+With \eqref{eq:manywrong}, for the $\omega$ belonging to this $\hat\omega$, this proves \eqref{eq:lowerpred}. Taking $c$ as the smaller of the two constants obtained in Steps~4 and~5 completes the proof.\qed
+
+\subsection{Consequence: the contraction rates are minimax for \texorpdfstring{$\alpha>d$}{alpha > d}}
+
+To compare \cref{thm:lower} with \cref{thm:contraction} we need the latter uniformly over a ball of true initial states.
+
+\begin{corollary}[Uniform contraction]\label{cor:uniform}
+Let $f$ be globally Lipschitz with constant $L$, let $\alpha>d$ and $B>0$, and let $\Pi_N$ be the prior \eqref{eq:prior}. There are a constant $M$, depending only on $\alpha$, $d$, $T$, $L$, $\abs{f(0)}$, $\sigma$ and $B$, and numbers $\epsilon_N\to0$ such that for all $N\ge1$
+\[
+  \sup_{\norm{\theta_0}_\alpha\le B}\E_{\theta_0}\Pi_N\bigl(\theta:\norm{u_\theta-u_{\theta_0}}_{L^2(Q)}>M\delta_N\text{ or }\norm{\theta-\theta_0}>Mr_N\bigm|D_N\bigr)\le\epsilon_N .
+\]
+\end{corollary}
+
+\begin{proof}
+We go through the proof in \cref{sec:proof} for $\norm{\theta_0}_\alpha\le B$, choosing every constant in terms of $B$ instead of $\norm{\theta_0}_\alpha$. The constants $C_B$, $C_D$, $S_\beta$ do not involve $\theta_0$. \Cref{lem:shift} remains true with $C_4=C_B+B^2/2$, because this only weakens its bound. In Step~1 take $m_0\ge B$, which implies $m_0\ge\norm{\theta_0}_\beta$; then $C_1$, $U_0$ and $c_0$ depend on $\theta_0$ only through $B$. In Step~3, since $J^d\ge1$, both bounds on $\Pi_N(\Theta_N^c)$ are small enough for all $N$ once $M_1\ge\max(m_0,\sqrt{2C_B})$ satisfies $(M_1-\sqrt{2C_B})^2/2\ge C_1+2c_0+1+\log2$ and $M_1^2/4\ge C_1+2c_0+1+\log(2C_D)$. The sieve $\Theta_N$ and the constants $C_2$, $C_3$ of Step~4 then depend on $B$, not on the particular $\theta_0$.
+
+Next, the error probabilities. In the proof of \cref{thm:general} choose $M_2\ge C_3/a$ with $bM_2^2\ge1+\max(C_2,C_1+2c_0)$, where $a,b$ are the universal constants of the testing fact. That proof, with $N\delta_N^2=J^d$, shows that $\E_{\theta_0}\Pi_N\bigl(\theta\notin\Theta_N\text{ or }\mathfrak h(\theta,\theta_0)>M_2\delta_N\bigm|D_N\bigr)$ is at most the sum of $P^N_{\theta_0}(A_N^c)\le1/(c_0J^d)$, of $e^{-J^d}$ for the part outside the sieve, and of $e^{(C_2-bM_2^2)J^d}+e^{(C_1+2c_0-bM_2^2)J^d}$ for the part inside. Here $c_0\ge c_*=e^{(2+L^2)T}/(2\sigma^2T)$. So the sum is at most $\epsilon_N=1/(c_*J^d)+3e^{-J^d}$, which tends to zero.
+
+Finally, Steps~5 and~6 are deterministic statements about $\theta\in\Theta_N$ with $\mathfrak h(\theta,\theta_0)\le M_2\delta_N$. Their constants $U=U(M_1)$, $\kappa$, $C_5$, $C_6$ do not depend on the particular $\theta_0$, and $\norm{h}_\alpha\le M_1+B$ in Step~6 gives a $C_7$ depending on $\theta_0$ only through $B$.
+\end{proof}
+
+\begin{corollary}[Minimax rates]\label{cor:minimax}
+Under the assumptions of \cref{cor:uniform}, there are estimators $\hat\theta_N$ and $\hat u_N$, computed from the posterior, such that
+\[
+  \sup_{\norm{\theta_0}_\alpha\le B}P^N_{\theta_0}\bigl(\norm{\hat\theta_N-\theta_0}>5Mr_N\bigr)\to0,\qquad\sup_{\norm{\theta_0}_\alpha\le B}P^N_{\theta_0}\bigl(\norm{\hat u_N-u_{\theta_0}}_{L^2(Q)}>5M\delta_N\bigr)\to0 .
+\]
+\end{corollary}
+
+\begin{proof}
+The idea is to take the centre of a nearly smallest ball carrying more than half of the posterior mass. Let $(z_j)_{j\ge1}$ be dense in $L^2$. Let $\hat m$ be the smallest integer $m$ for which some closed ball with centre $z_j$ and radius $2^m$ has posterior mass greater than $1/2$, and let $\hat\theta_N$ be the first such $z_j$ for $m=\hat m$. Such an $\hat m$ exists: large balls have mass close to one, and very small ones cannot have mass above $1/2$, since the posterior has a density with respect to the Gaussian prior and so has no atoms. The construction is measurable in the data and uses neither $\theta_0$ nor $B$.
+
+Suppose that the ball $\{\theta:\norm{\theta-\theta_0}\le Mr_N\}$ has posterior mass greater than $1/2$. Choose $z_j$ with $\norm{z_j-\theta_0}\le Mr_N$ and $m$ with $2Mr_N\le2^m<4Mr_N$. The ball around $z_j$ with radius $2^m$ contains the former ball, so $2^{\hat m}\le2^m<4Mr_N$. Two sets of posterior mass greater than $1/2$ intersect, so $\norm{\hat\theta_N-\theta_0}\le2^{\hat m}+Mr_N\le5Mr_N$. By Markov's inequality and \cref{cor:uniform}, the supposition fails with $P^N_{\theta_0}$-probability at most $2\epsilon_N$.
+
+For $\hat u_N$ apply the same construction, in $L^2(Q)$ with radius $M\delta_N$, to the law of $u_\theta$ under the posterior. This law has no atoms either, because $\theta\mapsto u_\theta$ is injective by \cref{thm:stability}.
+\end{proof}
+
+Both \cref{thm:lower} and \cref{cor:minimax} are statements in probability over the same class. Hence, for $\alpha>d$, the minimax rates over balls of $H^\alpha$ are $r_N=N^{-\alpha/(2\alpha+2+d)}$ for the initial state and $\delta_N=N^{-(\alpha+1)/(2\alpha+2+d)}$ for the prediction error, and the rescaled Gaussian prior, which uses knowledge of $\alpha$, attains them. For $0<\alpha\le d$ we have shown only the lower bound; we do not know from the arguments here whether it can be attained.
+
+The two halves of \cref{thm:stability} play complementary roles. The upper bound limits how well the data can separate high frequencies, which gives \eqref{eq:lowerstate}; the lower bound guarantees that they do separate initial states to that extent, which is what the upper rate uses. The lower bounds need no bound on the supremum of the solutions. For a different inverse problem, the recovery of the absorption term in the heat equation, the abstract of \citet{Kekkonen2022} also reports a minimax lower bound; we have not confirmed the rates there.
 
 \section{Outlook and limits}\label{sec:outlook}
 
-What has been proved above is analytic and structural: well-posedness, invariant intervals, the existence of the posterior \eqref{eq:posterior}, the divergence identity, the stability estimate with its interpolation consequence, and posterior contraction for the initial state (\cref{thm:contraction}) for the scalar equation with globally Lipschitz $f$ and a rescaled Gaussian prior. The following are \emph{not} proved here.
+The results above are partly analytic and partly statistical: well-posedness, invariant intervals, the existence of the posterior \eqref{eq:posterior}, the divergence identity, the stability estimate with its interpolation consequence, posterior contraction for the initial state (\cref{thm:contraction}, and uniformly over Sobolev balls in \cref{cor:uniform}) with a rescaled Gaussian prior, minimax lower bounds (\cref{thm:lower}), and hence minimax optimality of the rates for $\alpha>d$. All of this concerns the scalar equation with globally Lipschitz $f$. The following are \emph{not} proved here.
 \begin{itemize}
-  \item \emph{Lower bounds and adaptation.} We have not shown that the rates of \cref{thm:contraction} are optimal, and its prior requires the smoothness $\alpha$ to be known.
+  \item \emph{Low smoothness and adaptation.} For $0<\alpha\le d$ we have only the lower bound of \cref{thm:lower}, not a matching upper bound. The prior of \cref{thm:contraction} requires the smoothness $\alpha$ to be known.
   \item \emph{Systems.} Coupled equations for several unknown functions are not treated.
   \item \emph{Gaussian approximation.} We have not proved a Bernstein--von Mises theorem. Such a theorem would describe the fluctuations of the posterior and bear on the validity of credible sets, as in \citet{MonardNicklPaternain2021}. For reaction--diffusion equations such an approximation is the subject of \citet{NicklTime2024}. Formally, linearising \eqref{eq:rd} at $u_{\theta_0}$ gives $\partial_tU=\Delta U+f'(u_{\theta_0})U$, a heat equation with a time-dependent potential. \unconfirmed{that this is the exact form of the Schr\"odinger equation in that paper, and its hypotheses on the prior, the smoothness of $\theta_0$, the dimension and the time window.}
   \item \emph{Logistic and cubic models.} \Cref{rem:cutoff} leaves open how best to treat a prior that charges states outside the invariant interval.
