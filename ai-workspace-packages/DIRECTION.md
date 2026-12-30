@@ -1,1 +1,5 @@
-
+Foundations and a worked story: inferring the state of a reaction-diffusion equation
+Why: The goal asks for precise models, assumptions, theorems and proof ideas under the general theory. The regression model, well-posedness, contraction theorem and stability estimate are used by every later section, and Nickl (arXiv 2407.14781) treats this case.
+First step: main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.
+Measure: Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.
+Known risks: Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.

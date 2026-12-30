@@ -1,10 +1,49 @@
 {
   "version": 2,
-  "phase": "explore",
-  "direction": "Exploring",
+  "phase": "plan",
+  "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
-  "path": null,
-  "paths": [],
+  "path": {
+    "title": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+    "slug": "",
+    "why": "The goal asks for precise models, assumptions, theorems and proof ideas under the general theory. The regression model, well-posedness, contraction theorem and stability estimate are used by every later section, and Nickl (arXiv 2407.14781) treats this case.",
+    "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
+    "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
+    "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
+    "accepted": 0
+  },
+  "paths": [
+    {
+      "title": "From rates to Gaussian limits: Bernstein-von Mises theorems and where they fail",
+      "slug": "",
+      "why": "The core of recent developments: Gaussian limits for reaction-diffusion and 2D Navier-Stokes, and the Darcy counterexample. Includes the heat-equation observation-window calculation.",
+      "firstStep": "Linearisation and the heat-equation information formula, with a numpy quadrature check.",
+      "measure": "Check agrees to a stated tolerance; comparison table with every cell cited; Darcy failure stated with its scope.",
+      "critique": "Needs path 1 first and rests on the most technical papers. The state limit holds at times bounded away from 0; at time 0 only weak norms or smooth functionals. With a late window, four regimes of the target time must be distinguished; do not claim this explains the literature.",
+      "status": "saved",
+      "reason": "Needs path 1 first and rests on the most technical papers. The state limit holds at times bounded away from 0; at time 0 only weak norms or smooth functionals. With a late window, four regimes of the target time must be distinguished; do not claim this explains the literature."
+    },
+    {
+      "title": "Inferring the law, not the state: potential, diffusivity, interaction and reaction function",
+      "slug": "",
+      "why": "The goal names potential and diffusivity explicitly. Sources: Kekkonen, Koers-Szabo-van der Vaart, Nickl-Seizilles, Nickl-Pavliotis-Ray, Altmeyer-Gaudlitz.",
+      "firstStep": "Proposition: the reaction function is identified only on the range of the solution, with proof and figure.",
+      "measure": "Script shows two reaction functions with the same solution; a table separates PDE regression from stochastic PDE asymptotics.",
+      "critique": "Real value but broad, with the highest attribution risk. Lead with the parabolic potential problem, then diffusivity; keep stochastic equations to one contrasting section.",
+      "status": "saved",
+      "reason": "Real value but broad, with the highest attribution risk. Lead with the parabolic potential problem, then diffusivity; keep stochastic equations to one contrasting section."
+    },
+    {
+      "title": "Can the posterior be computed? Algorithms with reproducible experiments",
+      "slug": "",
+      "why": "The goal asks for simulations and for theory that analyses commonly used algorithms: Langevin guarantees, cold-start failure and preconditioned Crank-Nicolson.",
+      "firstStep": "Seeded numpy pseudo-spectral 1D solver with refinement tests and one pgfplots figure from CSV.",
+      "measure": "One command regenerates all figures; solver matches the exact heat solution and shows the expected order on the nonlinear problem.",
+      "critique": "High value, highest code cost. Polynomial-time theory is for a steady Schrodinger problem and must not be presented as covering the experiment. Test the sampler against the prior and with several chains.",
+      "status": "saved",
+      "reason": "High value, highest code cost. Polynomial-time theory is for a steady Schrodinger problem and must not be presented as covering the experiment. Test the sampler against the prior and with several chains."
+    }
+  ],
   "batch": null,
   "drops": 0,
   "wake": 0,
@@ -26,13 +65,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:08:37.035Z",
+  "updated": "2026-12-30T17:12:56.452Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798652617038
+    "until": 1798652876454
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
