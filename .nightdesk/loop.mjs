@@ -10,6 +10,7 @@ const stateBranch = 'claude/nightdesk-state'
 const statePath = '.nightdesk/loop-state.json'
 const controlPath = '.nightdesk/control.json'
 const chosenByLoop = 'Chosen by the loop after finishing its last goal.'
+const candidateDir = 'candidate'
 const documentPath = 'ai-workspace-packages/document.pdf'
 const roles = ['explorer', 'critic', 'builder', 'reviewer', 'checker']
 const ideasPerWake = 3, roundsPerAssessment = 3, dropAfter = 6
@@ -59,8 +60,9 @@ function contains(revision, ancestor) {
 
 // A normal fast-forward push is our compare-and-swap. Stop, overlapping wakes
 // and stale writers all invalidate the parent. No checkout of the state branch.
-// A tested candidate becomes a second parent, which keeps it on the remote
-// without a branch that the cloud's Git proxy would not let us delete.
+// The state branch must never share history with the default branch: merging it
+// would then delete the owner's files. So a tested candidate is kept as a folder
+// here, not as a parent, and its commit is made again when a later start needs it.
 function checkpoint(parent, files, { candidate, batch } = {}) {
   const temp = mkdtempSync(join(tmpdir(), 'nightdesk-index-'))
   const index = (...args) => run('git', args, { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } })
@@ -71,7 +73,9 @@ function checkpoint(parent, files, { candidate, batch } = {}) {
         : run('git', ['hash-object', '-w', '--stdin'], { input: content + '\n' })
       index('update-index', '--add', '--cacheinfo', '100644', blob, path)
     }
-    const next = commit(index('write-tree'), candidate ? [parent, candidate] : [parent], 'Nightdesk: checkpoint')
+    index('rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', candidateDir)
+    if (candidate) index('read-tree', `--prefix=${candidateDir}/`, candidate)
+    const next = commit(index('write-tree'), [parent], 'Nightdesk: checkpoint')
     const refs = [`${next}:${ref(stateBranch)}`]
     if (batch) refs.push(`${batch.head}:${ref(batch.branch)}`)
     git('push', '--atomic', 'origin', ...refs)
@@ -187,7 +191,7 @@ function main() {
     }
     if (release) delete s.pdf
     files[statePath] = json(s)
-    checkpoint(branchHead, files, refs)
+    checkpoint(branchHead, files, { ...refs, candidate: s.idea?.verdict === 'accept' ? undefined : s.idea?.tree })
     // A long batch would fill the lead's context at every step.
     output({ ...s, ...(s.batch ? { batch: { ...s.batch, ideas: s.batch.ideas.map(i => i.title) } } : {}), ...extra })
   }
@@ -289,6 +293,7 @@ function main() {
     if (!s.idea || s.idea.verdict === 'accept' || s.idea.base === tip()) return
     s.idea.base = tip()
     delete s.idea.head
+    delete s.idea.tree
     if (s.phase === 'review') s.phase = 'build'
   }
   function newBatch() { s.batch ??= { branch: `claude/nightdesk-batch-${randomUUID().slice(0, 8)}`, ideas: [], since: stamp() } }
@@ -375,6 +380,14 @@ function main() {
         refs = { batch: s.batch }
       }
     }
+    if (s.idea?.head && s.idea.verdict !== 'accept') {
+      if (s.idea.tree) s.idea.head = commit(s.idea.tree, [s.idea.base], s.idea.title)
+      else {
+        // Saved by an older loop, which kept the commit itself. Build it again.
+        delete s.idea.head
+        if (s.phase === 'review') s.phase = 'build'
+      }
+    }
     if (s.phase === 'build' || (s.phase === 'assess' && s.afterAssessment === 'build')) prepareWorktree()
     const context = Object.fromEntries(['PROJECT.md', 'DIRECTION.md', 'ASSESSMENT.md', 'PAST-DIRECTIONS.md'].map(name => [name, read(`${packages}/${name}`).slice(-5000)]))
     const skills = ['ideas', 'building', 'testing'].map(k => read(`ai-workspace-skills/${k}.md`).slice(-3000))
@@ -451,13 +464,14 @@ function main() {
       s.phase = 'context'
       return save(false, undefined, { diagnostic: result.diagnostic })
     }
-    s.idea.head = commit(result.tree, [parent], s.idea.title)
+    s.idea.tree = result.tree
+    s.idea.head = commit(result.tree, [s.idea.base], s.idea.title)
     s.idea.pdf = result.pdf
     delete s.idea.verdict
     delete s.work
     s.phase = 'review'
     s.review = 'Waiting for both reviewers'
-    return save(false, { candidate: s.idea.head }, reviewFiles())
+    return save(false, undefined, reviewFiles())
   }
   if (action === 'review') {
     check(s.phase === 'review', 'Nothing to review')
