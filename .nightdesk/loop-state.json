@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "plan",
+  "phase": "build",
   "direction": "Index timing book with a sealed holdout and trial ledger",
   "project": "equity-evidence-lab",
   "path": {
@@ -47,13 +47,13 @@
   "batch": null,
   "drops": 0,
   "wake": 0,
-  "tests": "Passed · attempt 1",
-  "review": "PR 15 merged by owner",
+  "tests": "Not run",
+  "review": "Not requested",
   "blocker": "",
   "rounds": 11,
   "lastAssessment": 11,
   "ideas": 0,
-  "serial": 10,
+  "serial": 11,
   "pulls": [
     {
       "number": 2,
@@ -69,7 +69,7 @@
     }
   ],
   "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
-  "updated": "2026-12-30T20:11:35.030Z",
+  "updated": "2026-12-30T20:11:58.694Z",
   "afterAssessment": "plan",
   "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
   "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
@@ -81,6 +81,26 @@
   "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "lease": {
     "id": "6d555e54-8516-4b2d-882b-f7bfad15a84f",
-    "until": 1798663595030
-  }
+    "until": 1798663618695
+  },
+  "idea": {
+    "id": 11,
+    "title": "Sealed real data, an honest cost-aware backtest engine and one fixed trend rule",
+    "plan": "Need: a sceptical judge must trust the data and engine before any result. Data: PyPI skfolio 1.18.8 (skfolio/datasets/data/sp500_index.csv.gz, S&P 500 closes 1990-01-02..2022-12-28) and arch 9.0.0 (arch/data/sp500/sp500.csv.gz, 1999-01-04..2018-12-31). Do not commit the full files: a fetch script gets pinned packages from PyPI without their dependencies, extracts only the CSVs and checks their SHA-256. Requirements stay light (numpy, pandas). Tests use a small committed excerpt of real pre-2019 rows and no network. Seal: development ends 2018-12-31; the loader drops later rows while parsing, before returning or printing anything. No code opens the holdout yet. Reconcile both S&P sources over 1999-2018. Engine: weight decided at close t is traded at close t+1 and earns from t+1 to t+2; cost = bps x absolute weight change, 5 bps base, also 0, 10, 20; long/flat; cash earns 0. Rule fixed now, not tuned: long when close > its 200-day mean, else flat. Compare with buy-and-hold and with constant exposure equal to the rule's average (label it hindsight-based). Ledger: committed CSV, one row per distinct configuration, rerun adds none; cost levels are sensitivities, not trials. A short main.tex deck reads numbers from a script-generated file. Limits to state: price-only index, no dividends, not tradable; one US market; zero cash return; 2019-2022 is known history, so sealed by procedure only; the last holdout row (2022-12-28 close) was displayed once when checking file dates, before this rule was fixed; the 200-day rule is famous, so the ledger undercounts trials. Risks: off-by-one lag, holdout leakage, stale slide numbers. No claim of an edge.",
+    "criteria": [
+      "The loader returns no row after 2018-12-31, drops later rows before any computation or output, and a test proves it using an input that contains later dates.",
+      "A test shows that changing prices after day t leaves all positions decided up to day t unchanged, and another fails if the execution lag is shortened.",
+      "Net returns, turnover and costs match a hand-worked example of a few days written out in a test.",
+      "Data files come from pinned PyPI packages, are checked by SHA-256, and a source table states dates, origin and limits; the two S&P 500 sources are compared over 1999-2018 with the largest difference reported.",
+      "The 200-day rule, buy-and-hold and constant-exposure comparison are run on real 1990-2018 closes with return, volatility, Sharpe, drawdown, turnover and results at 0, 5, 10 and 20 bps.",
+      "The ledger holds one row per distinct configuration, and a test shows that a repeated run adds no duplicate.",
+      "main.tex builds a short slide deck whose result numbers all come from a script-generated file, and a test fails if that file disagrees with the committed results.",
+      "The slides state plainly: price-only untradable index, zero cash return, one market, holdout known from history and its last close seen once, and no claim of a proven edge."
+    ],
+    "difficulty": "hard",
+    "attempt": 0,
+    "failures": 0,
+    "base": "d74c0d2755a4e9e31650a02fc4314deeae32655a"
+  },
+  "work": "/tmp/nightdesk-build-VjWA1b"
 }
