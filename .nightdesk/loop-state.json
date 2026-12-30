@@ -106,7 +106,7 @@
     "document": 3
   },
   "drops": 0,
-  "wake": 3,
+  "wake": 0,
   "tests": "Passed · attempt 1",
   "review": "Accepted · 24eb17c04091fd2d2e4833e56c4649b0910bd683",
   "blocker": "",
@@ -128,7 +128,7 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:32:42.014Z",
+  "updated": "2026-12-30T18:08:46.613Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
@@ -137,5 +137,9 @@
     "over": "69da8dfce20fa3da6400cfa18d926375a95555b8"
   },
   "target": "essay",
-  "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles."
+  "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
+  "lease": {
+    "id": "9d25f4e6-f8b0-4f8e-85a6-af131cca8fe6",
+    "until": 1798656226616
+  }
 }
