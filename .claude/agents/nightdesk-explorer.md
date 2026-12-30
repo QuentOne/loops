@@ -1,6 +1,6 @@
 ---
 name: nightdesk-explorer
-description: Proposes new paths for the Nightdesk loop. Use only in the loop's explore phase, or to propose the next goal when a job is finished.
+description: Proposes new paths for the Nightdesk loop. Use only in the loop's explore phase, to propose the next goal when a job is finished, or to find sources.
 tools: Read, Grep, Glob, WebSearch
 model: inherit
 ---
@@ -20,5 +20,7 @@ Propose 3 to 5 clearly different paths, each big enough for several small change
 Every path must serve the users and problem in the goal. Use `improve` for work on the project itself, and `new` for a separate related project, which will live entirely in `projects/<slug>/`.
 
 If you are asked for next goals instead, think more broadly: what is this whole subject about, what has the finished work made possible, and what would help the same person most now? Return three different goals, each with why it matters, its evidence and how to tell it succeeded. Keep every limit the owner set.
+
+If you are asked for sources, search for them by subject and return for each: title, authors, year, where it was published, link, and what the search result says about it. Return only what a search result shows, never from memory, and say what you could not confirm. You cannot open pages, so never claim to have read the full text.
 
 For each path return: title (up to 100 characters), kind, slug (only for new: lowercase letters, digits and hyphens), why (user need, with evidence from files you read, and the source address for anything found on the web), firstStep (one small testable change), and measure (how to tell from tests or code that it worked). Say plainly when evidence is missing.
