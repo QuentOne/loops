@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "build",
+  "phase": "review",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -72,8 +72,8 @@
   },
   "drops": 0,
   "wake": 1,
-  "tests": "Not run",
-  "review": "Not requested",
+  "tests": "Passed · attempt 1",
+  "review": "Waiting for both reviewers",
   "blocker": "",
   "rounds": 6,
   "lastAssessment": 5,
@@ -93,13 +93,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:21:55.189Z",
+  "updated": "2026-12-30T17:25:40.329Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798653415191
+    "until": 1798653640331
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
@@ -122,9 +122,11 @@
       "New references have clickable links, claims about them match what the search showed, and author names are completed where confirmed",
       "The paper compiles without undefined references or citations"
     ],
-    "attempt": 0,
+    "attempt": 1,
     "failures": 0,
-    "base": "1546cefebcbfa4867a9b80260a6680edcdfbfb94"
-  },
-  "work": "/tmp/nightdesk-build-1XZP8u"
+    "base": "1546cefebcbfa4867a9b80260a6680edcdfbfb94",
+    "tree": "ec86a1551a8565fb039e33232db3b4692417fb5e",
+    "head": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
+    "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf"
+  }
 }
