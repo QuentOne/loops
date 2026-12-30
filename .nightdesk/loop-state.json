@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
     "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
     "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 2
+    "accepted": 3
   },
   "paths": [
     {
@@ -80,19 +80,35 @@
         ],
         "at": "2026-12-30T17:27:52.231Z",
         "summary": "The essay now has its first full statistical theorem. It shows how fast the Bayesian method recovers the starting state of a reaction-diffusion equation as the number of noisy measurements grows, and proves it step by step. The idea is first explained in words. Three classical facts used in the proof are named, linked and marked where their exact wording was not checked. The introduction now says that only a single equation, not a system, is covered."
+      },
+      {
+        "title": "Matching minimax lower bound, so the contraction rates are optimal",
+        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+        "criteria": 8,
+        "attempts": 1,
+        "unchecked": [
+          "The paper was not compiled in this review; references, citations and syntax were checked only by reading main.tex and refs.bib.",
+          "The upper-rate half of the optimality claim rests on the Le Cam/Birge testing fact and the Gaussian isoperimetric inequality, which the essay uses without proof and says were not checked against a text.",
+          "Tsybakov's book was not opened: the Chapter 2 description comes from the plan's search results, the author's first name is missing, and the series name 'Springer Series in Statistics' is not in the plan.",
+          "Kekkonen's minimax lower bound is known only from the abstract; its rates and assumptions were not checked, as the essay itself says.",
+          "Tsybakov Chapter 2 and the Kekkonen abstract were compared only with the plan's source list, not with the texts, because there was no network access.",
+          "The external facts the upper bound relies on (Le Cam-Birge testing fact, Borell's inequality, Cameron-Martin) were taken as stated; the essay itself says their wording was not checked.",
+          "The numerical stability check covered only d=1 and f=L sin(u); other dimensions and reaction terms rest on reading the proof."
+        ],
+        "at": "2026-12-30T17:32:36.607Z"
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
-    "head": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
+    "head": "24eb17c04091fd2d2e4833e56c4649b0910bd683",
     "overview": "This batch starts the essay. It proves that the solution of a reaction-diffusion equation determines its starting state in a stable way, and then proves how fast the Bayesian method recovers that state from noisy data. The equation, the measurement model and thirteen linked sources are set out first. Simulations, and a proof that no method can do better, are not included yet.",
     "pr": 15
   },
   "drops": 0,
   "wake": 2,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for both reviewers",
+  "review": "Accepted · 24eb17c04091fd2d2e4833e56c4649b0910bd683",
   "blocker": "",
-  "rounds": 7,
+  "rounds": 8,
   "lastAssessment": 5,
   "ideas": 2,
   "serial": 7,
@@ -110,13 +126,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:30:52.611Z",
+  "updated": "2026-12-30T17:32:36.607Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798653952611
+    "until": 1798654056607
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
@@ -124,7 +140,7 @@
   },
   "target": "essay",
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
-  "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf",
+  "pdf": "/tmp/nightdesk-pdf-cbak74/main.pdf",
   "idea": {
     "id": 7,
     "title": "Matching minimax lower bound, so the contraction rates are optimal",
@@ -144,6 +160,7 @@
     "base": "7a5aa135748451e3ce3841e361b7903a30e2a09f",
     "tree": "4f8ca03531b7084e4a790550603344315bd2f11d",
     "head": "24eb17c04091fd2d2e4833e56c4649b0910bd683",
-    "pdf": "/tmp/nightdesk-pdf-cbak74/main.pdf"
+    "pdf": "/tmp/nightdesk-pdf-cbak74/main.pdf",
+    "verdict": "accept"
   }
 }
