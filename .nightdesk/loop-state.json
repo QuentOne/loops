@@ -1,84 +1,19 @@
 {
   "version": 2,
-  "phase": "plan",
-  "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+  "phase": "explore",
+  "direction": "Exploring",
   "project": "",
-  "path": {
-    "title": "Corrections companion: fix wrong and imprecise statements, with full proofs",
-    "slug": "",
-    "why": "A student revising from source.pdf may memorise false statements. Confirmed by explorer and critic: p.9 Ex 2.10 claims mean 0 though X_1=-1 a.s.; pp.19-20 Donsker omits the variance normalisation; p.26 says infinite mass of K near 0 forces the absolute jump sum to diverge (false for the Gamma process of p.27); p.12 says betting above Kelly eventually ruins the gambler (only when the growth rate is negative); pp.19, 21 the printed argument does not prove nowhere differentiability.",
-    "firstStep": "Create root main.tex with a short reading note and graded entries for the plainly false statements, each with source page, exact quote, what fails, corrected statement, full proof and what survives.",
-    "measure": "Test passes. Every confirmed error has an entry with page, exact quote, grade (false / proof gap / missing hypothesis / presentation), corrected statement and proof or counterexample; a chapter-by-chapter table states what was checked. A reviewer can re-derive each entry.",
-    "critique": "The guide is mostly sound, so this could become quibbles: grade entries and put mathematics first. A wrong correction is worse than the original. The test only proves that LaTeX compiles, so correctness rests on independent re-derivation. The student reads two documents. Lead with the false statements; the nowhere-differentiability proof is the most valuable single entry.",
-    "accepted": 4
-  },
-  "paths": [
-    {
-      "title": "Write the missing In depth proofs for chapters 4, 5, 6, 8 and 9",
-      "slug": "",
-      "why": "p.1 promises an In depth section in every chapter, but only chapters 1, 2, 3 and 7 have one. Kolmogorov's criterion, Prohorov, Levy continuity, the Cramer lower bound, Poisson random measures and Levy-Khinchin are only stated or sketched.",
-      "firstStep": "Add a full proof of Kolmogorov's criterion as stated on p.14, with hypotheses and where each is used.",
-      "measure": "Test passes. Each of the five chapters has a full proof of at least one theorem the guide only states or sketches, with a table mapping theorem, source page and proof.",
-      "critique": "Standard proofs that the course notes probably contain; several are already sketched, so the real gap is completing them. Cost is uneven: Kolmogorov or Cramer fits one change, Levy-Khinchin is long and easy to get subtly wrong. Best second path.",
-      "status": "saved",
-      "reason": "Standard proofs that the course notes probably contain; several are already sketched, so the real gap is completing them. Cost is uneven: Kolmogorov or Cramer fits one change, Levy-Khinchin is long and easy to get subtly wrong. Best second path."
-    },
-    {
-      "title": "Hypothesis stress-test: what breaks when a condition of a key theorem is dropped",
-      "slug": "",
-      "why": "Summary boxes are terse and sometimes drop conditions (p.6 asset pricing, p.7 closing variable, p.26 Campbell). Failure examples exist but are scattered (pp.6, 8, 9, 15, 17).",
-      "firstStep": "Add an optional-stopping page: exact statement, then one proved counterexample per dropped condition.",
-      "measure": "Test passes. Key theorems across chapters 1-9 each list their hypotheses with a proved counterexample, or an explicit note that none is given.",
-      "critique": "A quota of theorems rewards filler, and the most examinable examples already exist in the guide. It builds on summaries that should be corrected first. Better folded into the corrections path where a missing hypothesis matters.",
-      "status": "saved",
-      "reason": "A quota of theorems rewards filler, and the most examinable examples already exist in the guide. It builds on summaries that should be corrected first. Better folded into the corrections path where a missing hypothesis matters."
-    },
-    {
-      "title": "Exam practice set: original problems with staged hints and full solutions",
-      "slug": "",
-      "why": "All 53 exercises are followed at once by solutions, and only 14 of 53 open with the key idea promised on p.1. The p.29 table of tools has no practice problems.",
-      "firstStep": "One problem deriving E exp(-lambda T_a)=exp(-a sqrt(2 lambda)), which p.29 lists but the guide never derives, with hints and a full solution.",
-      "measure": "Test passes. Problems, hints and solutions are separate and cross-referenced; every solution names its theorems and source pages; none duplicates the 53 exercises.",
-      "critique": "No past papers or syllabus are in the repository, so style and difficulty are guesses. The missing key ideas argue for adding key ideas, not new problems. Worth doing once the statements are trusted.",
-      "status": "saved",
-      "reason": "No past papers or syllabus are in the repository, so style and difficulty are guesses. The missing key ideas argue for adding key ideas, not new problems. Worth doing once the statements are trusted."
-    },
-    {
-      "title": "Rebuild the guide as editable LaTeX, chapter by chapter, corrected as it goes",
-      "slug": "",
-      "why": "There is no LaTeX source, so no line of the guide can be edited. A rebuilt document would be the single corrected copy.",
-      "firstStep": "Transcribe chapter 1 (pp.2-5) with matching boxes, marking every departure from the source.",
-      "measure": "Test passes. Every exercise and summary item of each finished chapter appears, and each difference in meaning is marked and listed.",
-      "critique": "Many sessions of transcription before the student gains anything, with new typos and lost figures. The owner may still have the source, which would make the work a waste. Corrections entries can be pasted in later, so little is lost by waiting.",
-      "status": "saved",
-      "reason": "Many sessions of transcription before the student gains anything, with new typos and lost figures. The owner may still have the source, which would make the work a waste. Corrections entries can be pasted in later, so little is lost by waiting."
-    }
-  ],
-  "batch": {
-    "branch": "claude/nightdesk-batch-1e1f488d",
-    "ideas": [
-      {
-        "title": "Correct and prove Donsker's theorem with the variance normalisation",
-        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
-        "plan": "Need: pp.19-20 say that a mean-0 finite-variance random walk can be realised as S_n=B_{T_n} with T_n a random walk of mean sigma^2, and consequently N^{-1/2} S_{Nt} -> BM weakly in C([0,infinity)). With step variance sigma^2 the limit is sigma times BM, so this is false unless sigma=1. S_{Nt} is also undefined for non-integer Nt, and the step version is not in C. The guide gives no proof of the consequence.\nDesign: add one entry to main.tex after the existing ones, same parts. Corrected statement: 0<sigma^2<infinity, S linearly interpolated, X^N_t=S_{Nt}/(sigma sqrt N) converges weakly in C([0,infinity)) (locally uniform convergence) to standard BM from 0. Take the Skorokhod embedding quoted by the guide as the input and say so: a walk with the same law as (S_n), a BM B and times T_n that are sums of i.i.d. non-negative variables of mean sigma^2. Proof: W^N_t=B_{N sigma^2 t}/(sigma sqrt N) is BM for each N; X^N at k/N equals W^N at T_k/(N sigma^2); the strong law gives uniform convergence of these times on [0,A]; interpolated values lie between neighbouring grid values; compare with the modulus of continuity of W^N on [0,A+1], whose law does not depend on N; so the distance to W^N tends to 0 in probability; conclude weak convergence through bounded uniformly continuous functionals, with that step proved or a precise standard theorem named.\nRisks: a.s. convergence to one fixed BM must not be claimed, since W^N changes with N. Do not reuse sigma for two things. Quotes must match the page."
-      },
-      {
-        "title": "Repair Exercise 7.12 so that it covers the unit disc",
-        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
-        "plan": "Need: on p.25 Exercise 7.12 assumes g maps the closed half-plane homeomorphically onto the closure of D, then applies the result to the unit disc by the Cayley map. The closed half-plane is not compact and the closure of a bounded D is, so no such g exists for any bounded D. The guide notes that the point 1 corresponds to infinity but does not repair the argument. The general statement is not empty: it can hold for unbounded D. So the likely grade is Missing hypothesis, not False; the final formula for the disc is correct.\nDesign: one new entry in main.tex, same parts. Corrected statement for bounded open D: g is a homeomorphism from the closed half-plane onto closure(D) minus one boundary point zeta, holomorphic in H, g(H)=D. Then the representation (iv) and exit law (v) hold. Proof: g(s) tends to zeta as |s| tends to infinity, by compactness; a Poisson-kernel estimate shows that Cauchy mass on [-R,R] is at most 8R/(pi|z|) for |z|>=2R, so the extension of a continuous boundary function is continuous at zeta too; harmonicity by composing with the inverse; identify it with E_w f(B_T) by the bounded-martingale argument, T finite as D is bounded. Disc: compute the Cayley change of variables in full and get the Poisson kernel.\nRisks: do not overstate the error; be exact about what holds for unbounded D; check every constant."
-      }
-    ],
-    "head": "60bf6cb3b079d046f8f45b4bb28e8b3c3adeecdc",
-    "pr": 8
-  },
+  "path": null,
+  "paths": [],
+  "batch": null,
   "drops": 0,
-  "wake": 2,
+  "wake": 0,
   "tests": "Passed · attempt 1",
-  "review": "Accepted · 60bf6cb3b079d046f8f45b4bb28e8b3c3adeecdc",
-  "blocker": "Reached your limit of 2 completed ideas. Stop and start again to continue.",
+  "review": "PR 8 merged by owner",
+  "blocker": "",
   "rounds": 5,
-  "lastAssessment": 3,
-  "ideas": 2,
+  "lastAssessment": 5,
+  "ideas": 0,
   "serial": 4,
   "pulls": [
     {
@@ -86,12 +21,23 @@
       "closed": "merged"
     },
     {
-      "number": 8
+      "number": 8,
+      "closed": "merged"
     }
   ],
-  "runId": "e9514e33-f39d-47ca-aa4a-c78131099d7f",
-  "updated": "2026-12-30T01:15:55.494Z",
+  "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
+  "updated": "2026-12-30T17:08:37.035Z",
   "afterAssessment": "plan",
-  "goalId": "40c4d0a8865170d08cf0ab0b9e2abd09af158424ec1a48018930b2907c199059",
-  "goal": "Work on the probability guide in source.pdf."
+  "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
+  "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
+  "lease": {
+    "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
+    "until": 1798652617038
+  },
+  "steer": {
+    "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
+    "over": "69da8dfce20fa3da6400cfa18d926375a95555b8"
+  },
+  "target": "essay",
+  "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles."
 }
