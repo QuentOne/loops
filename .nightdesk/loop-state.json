@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "plan",
+  "phase": "build",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -57,13 +57,13 @@
   "batch": null,
   "drops": 0,
   "wake": 0,
-  "tests": "Passed · attempt 1",
-  "review": "PR 2 merged by owner",
+  "tests": "Not run",
+  "review": "Not requested",
   "blocker": "",
   "rounds": 3,
   "lastAssessment": 3,
   "ideas": 0,
-  "serial": 2,
+  "serial": 3,
   "pulls": [
     {
       "number": 2,
@@ -71,12 +71,30 @@
     }
   ],
   "runId": "e9514e33-f39d-47ca-aa4a-c78131099d7f",
-  "updated": "2026-12-30T01:08:38.695Z",
+  "updated": "2026-12-30T01:09:02.191Z",
   "afterAssessment": "plan",
   "lease": {
     "id": "f0445f17-0a8e-41c6-ba3b-f4f12431f5f5",
-    "until": 1798595018698
+    "until": 1798595042191
   },
   "goalId": "40c4d0a8865170d08cf0ab0b9e2abd09af158424ec1a48018930b2907c199059",
-  "goal": "Work on the probability guide in source.pdf."
+  "goal": "Work on the probability guide in source.pdf.",
+  "idea": {
+    "id": 3,
+    "title": "Correct and prove Donsker's theorem with the variance normalisation",
+    "plan": "Need: pp.19-20 say that a mean-0 finite-variance random walk can be realised as S_n=B_{T_n} with T_n a random walk of mean sigma^2, and consequently N^{-1/2} S_{Nt} -> BM weakly in C([0,infinity)). With step variance sigma^2 the limit is sigma times BM, so this is false unless sigma=1. S_{Nt} is also undefined for non-integer Nt, and the step version is not in C. The guide gives no proof of the consequence.\nDesign: add one entry to main.tex after the existing ones, same parts. Corrected statement: 0<sigma^2<infinity, S linearly interpolated, X^N_t=S_{Nt}/(sigma sqrt N) converges weakly in C([0,infinity)) (locally uniform convergence) to standard BM from 0. Take the Skorokhod embedding quoted by the guide as the input and say so: a walk with the same law as (S_n), a BM B and times T_n that are sums of i.i.d. non-negative variables of mean sigma^2. Proof: W^N_t=B_{N sigma^2 t}/(sigma sqrt N) is BM for each N; X^N at k/N equals W^N at T_k/(N sigma^2); the strong law gives uniform convergence of these times on [0,A]; interpolated values lie between neighbouring grid values; compare with the modulus of continuity of W^N on [0,A+1], whose law does not depend on N; so the distance to W^N tends to 0 in probability; conclude weak convergence through bounded uniformly continuous functionals, with that step proved or a precise standard theorem named.\nRisks: a.s. convergence to one fixed BM must not be claimed, since W^N changes with N. Do not reuse sigma for two things. Quotes must match the page.",
+    "criteria": [
+      "main.tex has a new entry with the same parts as the others, citing pages 19-20, with an exact quote of the Skorokhod/Donsker sentence and a justified grade.",
+      "The entry proves by a concrete argument or example that the quoted limit is wrong when the step variance is not 1, and explains why interpolation is needed for a limit in C([0,infinity)).",
+      "The corrected statement gives all hypotheses (i.i.d. steps, mean 0, variance in (0,infinity)), defines the interpolated process and its normalisation, and names the space and its topology.",
+      "The proof is complete given the Skorokhod embedding, which is stated precisely and flagged as an input not proved here; each other step is justified, including uniform convergence of the embedded times and control between grid points.",
+      "The proof does not claim a.s. convergence to a fixed Brownian motion, and it justifies passing from convergence in probability of the distance to weak convergence in C([0,infinity)).",
+      "The entry says what survives of the guide's sentence, including the case of variance 1 and the unnormalised limit.",
+      "Existing entries keep their mathematical content, source.pdf is unchanged, and main.tex uses only common packages."
+    ],
+    "attempt": 0,
+    "failures": 0,
+    "base": "7fe6f9c8f7f90d755378962b6776780a96f3b41c"
+  },
+  "work": "/tmp/nightdesk-build-d98dEj"
 }
