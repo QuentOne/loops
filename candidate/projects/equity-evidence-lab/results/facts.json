@@ -1,0 +1,45 @@
+{
+  "first_return_day": "1990-10-17",
+  "last_return_day": "2018-12-31",
+  "return_days": 7106,
+  "trades": {
+    "sma200": 190,
+    "turn_of_month": 677,
+    "reversal": 1838
+  },
+  "sharpe_gap_t": {
+    "sma200": 0.7254,
+    "turn_of_month": -1.3495,
+    "reversal": -0.5575
+  },
+  "daily_correlation": {
+    "sma200, turn_of_month": 0.2938,
+    "sma200, reversal": 0.4199,
+    "turn_of_month, reversal": 0.2697
+  },
+  "break_even_bps": {
+    "sma200": {
+      "return": 13.14,
+      "sharpe": 24.42
+    },
+    "turn_of_month": {
+      "return": 4.61,
+      "sharpe": null
+    },
+    "reversal": {
+      "return": 7.12,
+      "sharpe": 3.5
+    }
+  },
+  "reconciliation": {
+    "start": "1999-01-04",
+    "end": "2018-12-31",
+    "common_days": 5031,
+    "days_in_one_source_only": 0,
+    "max_gap_points": 0.000117,
+    "max_gap_date": "2014-12-05",
+    "max_gap_bps": 0.0006,
+    "max_daily_return_gap_bps": 0.0011
+  },
+  "wealth_sha256": "a43dbfdda47fbef80412c85c695b1da17535c63939c6284d17be10cdc058e5f1"
+}
