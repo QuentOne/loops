@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
     "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
     "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 0
+    "accepted": 1
   },
   "paths": [
     {
@@ -44,13 +44,35 @@
       "reason": "High value, highest code cost. Polynomial-time theory is for a steady Schrodinger problem and must not be presented as covering the experiment. Test the sampler against the prior and with several chains."
     }
   ],
-  "batch": null,
+  "batch": {
+    "branch": "claude/nightdesk-batch-72fca0f6",
+    "ideas": [
+      {
+        "title": "Essay foundations: model, well-posedness and a two-sided stability theorem",
+        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+        "criteria": 7,
+        "attempts": 1,
+        "unchecked": [
+          "I had no way to run latexmk, and no log or PDF was in the folder. Criterion 1 rests on reading the source; confirm it with the actual build log.",
+          "No link was opened and no paper or abstract was read. Claims about the literature were compared only with the search excerpts in the plan's source list.",
+          "The heuristic rates N^{-(beta+1)/(2beta+2+d)} and N^{-beta/(2beta+2+d)} are consistent with each other, but neither is proved in the text or checked against a published theorem; the essay says so.",
+          "The statement that the van der Vaart and van Zanten tools cover prior mass and complexity in this setting goes slightly beyond the excerpt; which theorems apply is marked unconfirmed in the text.",
+          "Claims about the cited works were compared only with the supplied source list, not with the abstracts or papers themselves, because network use is not allowed.",
+          "The book series name 'Zurich Lectures in Advanced Mathematics' is not in the source list; only the 'zlam' in the URL supports it.",
+          "That the seven link targets resolve to the named works was not tested, because network use is not allowed."
+        ],
+        "at": "2026-12-30T17:18:45.205Z"
+      }
+    ],
+    "since": "2026-12-30T17:18:45.205Z",
+    "head": "1546cefebcbfa4867a9b80260a6680edcdfbfb94"
+  },
   "drops": 0,
   "wake": 0,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for both reviewers",
+  "review": "Accepted · 1546cefebcbfa4867a9b80260a6680edcdfbfb94",
   "blocker": "",
-  "rounds": 5,
+  "rounds": 6,
   "lastAssessment": 5,
   "ideas": 0,
   "serial": 5,
@@ -65,13 +87,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:16:45.278Z",
+  "updated": "2026-12-30T17:18:45.205Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798653105280
+    "until": 1798653225205
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
@@ -97,6 +119,8 @@
     "base": "70ee212262f121bbaa445e25ad671c8dbd236c21",
     "tree": "643796d590742b92d8e4ab15a03449f09bf0359a",
     "head": "1546cefebcbfa4867a9b80260a6680edcdfbfb94",
-    "pdf": "/tmp/nightdesk-pdf-2WeClg/main.pdf"
-  }
+    "pdf": "/tmp/nightdesk-pdf-2WeClg/main.pdf",
+    "verdict": "accept"
+  },
+  "pdf": "/tmp/nightdesk-pdf-2WeClg/main.pdf"
 }
