@@ -69,8 +69,20 @@ each step well within that. The owner's goal outranks lessons, paths and agents.
   is 2 or 5 a further failure is the third or sixth: include a real redesign.
 - **assess** → compare the path with its measure and the goal, then `assess`:
   `{"decision":"continue","evidence":"criteria met, test and review evidence, what is missing"}`.
-  Use `finished` when the measure is met by accepted work and `stalled` when
-  more work is unlikely to pay off. Both lead to a new exploration.
+  Use `finished` when accepted work meets the measure and does what the goal
+  asks. Do not stretch a finished job. Use `stalled` when more work is unlikely
+  to pay off; that leads to a new exploration of the same goal.
+  Before sending `finished`, look for the next goal. Step back from the details
+  and ask `nightdesk-explorer` for three next goals in the same broad topic: what
+  would help the same person most now? Give it the finished goal, results, past
+  directions and saved paths. Have `nightdesk-critic` challenge them, choose one
+  and add it: `"next":{"goal":"","why":""}`. The goal is one to five plain
+  sentences: what to make, for whom and how to tell it succeeded. It must be new,
+  keep every limit the owner set, and be provable with `testCommand`. It may not
+  need money, accounts, private data or contact with people. If nothing is worth
+  doing, send `"next":null`; the loop then ends and waits for the owner.
+- **finish** → `finish`, without JSON. It publishes the finished work with the
+  next goal. If the result still has a lease, continue with the new `goal`.
 
 Accepted ideas collect in one batch pull request. Accepted is not merged: only
 the owner merges. End with a short report: path, ideas accepted or dropped,

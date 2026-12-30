@@ -1,7 +1,7 @@
 // Standalone Node 20+ controller. Claude supplies decisions as JSON, not shell commands.
 // Only the operator's test command on the protected default branch runs in a shell.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, basename } from 'node:path'
@@ -75,6 +75,18 @@ function checkpoint(parent, files, { candidate, batch } = {}) {
   } finally { rmSync(temp, { recursive: true, force: true }) }
 }
 
+// The finished work and its next goal, or no goal, reach the owner in one pull request.
+function withGoal(parent, goal, blob = goal && run('git', ['hash-object', '-w', '--stdin'], { input: goal + '\n' })) {
+  const temp = mkdtempSync(join(tmpdir(), 'nightdesk-index-'))
+  const index = (...args) => run('git', args, { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } })
+  try {
+    index('read-tree', parent)
+    if (goal) index('update-index', '--add', '--cacheinfo', '100644', blob, 'GOAL.md')
+    else index('update-index', '--force-remove', 'GOAL.md')
+    return commit(index('write-tree'), [parent], goal ? 'Set the next goal' : 'Remove the finished goal')
+  } finally { rmSync(temp, { recursive: true, force: true }) }
+}
+
 // A copy without .git, so neither tests nor the reviewer can reach the controller's repository.
 function extract(tree, dir) {
   const archive = `${dir}.tar`
@@ -127,9 +139,10 @@ function main() {
   const branchHead = fetchHead(stateBranch)
   const control = load(branchHead, controlPath)
   if (control.enabled !== true) return output({ phase: 'stopped' })
-  check(typeof control.runId === 'string' && control.runId && [0, 2].includes(control.maxIdeas), 'Invalid run control')
+  check(typeof control.runId === 'string' && control.runId && Number.isInteger(control.maxIdeas) && control.maxIdeas >= 0, 'Invalid run control')
   const baseHead = fetchHead(base)
   check(protectedBranch.commit?.sha === baseHead, 'Selected repository and checkout do not match')
+  if (!exists(baseHead, 'GOAL.md')) return output({ phase: 'stopped', blocker: 'No goal. The last job is finished.' })
   const goal = show(baseHead, 'GOAL.md').trim()
   const config = load(baseHead, '.nightdesk/config.json')
   check(goal && config.test?.trim() && config.owner, 'Missing owner goal, test command or owner')
@@ -169,7 +182,7 @@ function main() {
       s.afterAssessment = s.phase
       s.phase = 'assess'
     }
-    if (finishedPilot()) return pause('Pilot complete. Stop and start a new run to continue.')
+    if (finishedPilot()) return pause(`Reached your limit of ${control.maxIdeas} completed idea${control.maxIdeas === 1 ? '' : 's'}. Stop and start again to continue.`)
     // Release after a few ideas so the next start gets a fresh context.
     save(s.wake >= ideasPerWake)
   }
@@ -202,8 +215,10 @@ function main() {
     const matches = pages(`/pulls?state=all&head=${encodeURIComponent(head)}`)
     check(matches.length <= 1, 'Ambiguous PR')
     const content = {
-      title: `Nightdesk: ${s.batch.ideas.length} tested idea${s.batch.ideas.length === 1 ? '' : 's'}`,
-      body: `${s.batch.ideas.map(i => `- **${i.title}** (${i.path}): ${i.plan.slice(0, 500)}`).join('\n')}\n\n` +
+      title: s.done ? 'Nightdesk: job finished' : `Nightdesk: ${s.batch.ideas.length} tested idea${s.batch.ideas.length === 1 ? '' : 's'}`,
+      body: (s.done ? 'The job is finished. Merging this also deletes GOAL.md, so the loop stays idle until you set a new goal.\n\n' : '') +
+        (s.nextGoal ? `The earlier goal is finished. Merging this also sets the next goal in GOAL.md:\n\n${s.nextGoal.replace(/^/gm, '> ')}\n\n` : '') +
+        `${s.batch.ideas.map(i => `- **${i.title}** (${i.path}): ${i.plan.slice(0, 500)}`).join('\n')}\n\n` +
         'Each idea passed your test command and a review by a separate Claude agent. Merge to accept them all, or comment and close to reject them all.',
     }
     const pr = matches[0] ?? api('/pulls', { ...content, head: s.batch.branch, base })
@@ -219,6 +234,7 @@ function main() {
     delete s.idea.head
     if (s.phase === 'review') s.phase = 'build'
   }
+  let goalRejected = false
   function feedback() {
     for (const pull of s.pulls.filter(p => !p.closed)) {
       const pr = api(`/pulls/${pull.number}`)
@@ -231,15 +247,27 @@ function main() {
       if (s.batch?.pr === pull.number) {
         if (pr.merged_at && pr.head.sha !== s.batch.head) lesson('ideas', `PR ${pull.number} was merged before its last ideas; those remain on ${s.batch.branch}`)
         s.batch = null
+        delete s.done
+        if (s.nextGoal && !pr.merged_at) {
+          // Closing the pull request also turns down the goal it carried.
+          delete s.nextGoal
+          delete s.idea
+          delete s.work
+          Object.assign(s, { phase: 'explore', direction: 'Exploring', project: '', path: null })
+          goalRejected = true
+        }
         s.review = `PR ${pull.number} ${pull.closed} by owner`
       }
     }
     rebase()
   }
 
+  const turnedDown = 'You closed the pull request with the next goal. Set a new goal, or start again to continue the old one.'
+
   if (action === 'begin') {
     if (s.runId === control.runId && s.lease?.until > Date.now()) return output({ phase: 'busy' })
-    if (s.runId !== control.runId) {
+    const restarted = s.runId !== control.runId
+    if (restarted) {
       s.runId = control.runId
       s.ideas = 0
       if (s.phase === 'paused') s.phase = 'explore'
@@ -254,9 +282,27 @@ function main() {
     // Cloud worktrees disappear between sessions. Never reuse a persisted path.
     delete s.work
     feedback()
+    if (s.done && s.phase !== 'finish') return pause('The job is finished. Merge or close its pull request first.')
+    const hash = text => createHash('sha256').update(text).digest('hex')
+    if (goalRejected && !restarted && s.goalId === hash(goal)) { s.phase = 'paused'; return pause(turnedDown) }
+    if (s.batch && fetchHead(s.batch.branch) !== s.batch.head) return pause('The batch branch changed outside the loop. Merge or close its PR.')
     let refs
+    if (s.nextGoal && hash(s.nextGoal) === hash(goal)) delete s.nextGoal // The owner merged it.
+    else if (s.goalId && s.goalId !== hash(goal)) {
+      // The owner's own goal always wins. Plans for an earlier one would mislead
+      // the agents, but lessons still apply.
+      if (s.nextGoal && s.batch) {
+        s.batch.head = withGoal(s.batch.head, goal, git('rev-parse', `${baseHead}:GOAL.md`))
+        refs = { batch: s.batch }
+      }
+      delete s.nextGoal
+      Object.assign(s, { phase: 'explore', direction: 'Exploring', project: '', path: null, paths: [], drops: 0, lastAssessment: s.rounds })
+      delete s.idea
+      for (const name of ['PROJECT', 'DIRECTION', 'ASSESSMENT', 'PAST-DIRECTIONS']) files[`${packages}/${name}.md`] = ''
+    }
+    s.goalId = hash(goal)
+    s.goal = s.nextGoal ?? goal
     if (s.batch) {
-      if (fetchHead(s.batch.branch) !== s.batch.head) return pause('The batch branch changed outside the loop. Merge or close its PR.')
       if (!contains(s.batch.head, baseHead)) {
         const merge = spawnSync('git', ['merge-tree', '--write-tree', s.batch.head, baseHead], { encoding: 'utf8', timeout: 60000 })
         check(merge.status === 0 || merge.status === 1, 'Could not merge the default branch')
@@ -272,7 +318,7 @@ function main() {
     const context = Object.fromEntries(['PROJECT.md', 'DIRECTION.md', 'ASSESSMENT.md', 'PAST-DIRECTIONS.md'].map(name => [name, read(`${packages}/${name}`).slice(-5000)]))
     const skills = ['ideas', 'building', 'testing'].map(k => read(`ai-workspace-skills/${k}.md`).slice(-3000))
     const current = s.idea ? git('ls-tree', '-r', '--name-only', branchHead, '--', pkg()).split('\n').filter(Boolean).slice(-12) : []
-    save(false, refs, { goal, testCommand: config.test, context, skills, package: Object.fromEntries(current.map(p => [p, read(p)])),
+    save(false, refs, { testCommand: config.test, context, skills, package: Object.fromEntries(current.map(p => [p, read(p)])),
       ...(s.phase === 'review' ? reviewFiles() : {}) })
     return
   }
@@ -283,7 +329,7 @@ function main() {
     s.retryAt = new Date(Date.now() + 1800000).toISOString()
     return pause('Subscription limit. Resume on the next eligible wake.')
   }
-  const data = action === 'test' ? {} : JSON.parse(readFileSync(0, 'utf8'))
+  const data = ['test', 'finish'].includes(action) ? {} : JSON.parse(readFileSync(0, 'utf8'))
   if (action === 'explore') {
     check(s.phase === 'explore' && !finishedPilot(), 'Not exploring')
     check(Array.isArray(data.paths) && data.paths.length >= 3 && data.paths.length <= 5, 'Provide 3–5 paths')
@@ -362,6 +408,7 @@ function main() {
     check((data.verdict === 'revise') === problem, 'Verdict contradicts its criteria or findings')
     // The owner may have closed the batch during this wake.
     feedback()
+    if (goalRejected) { s.phase = 'paused'; return pause(turnedDown) }
     if (s.phase !== 'review') { prepareWorktree(); return save() }
     s.rounds++
     s.idea.verdict = data.verdict
@@ -395,7 +442,6 @@ function main() {
     s.idea.failures++
     if (s.idea.failures >= dropAfter) {
       lesson('ideas', `Dropped after ${dropAfter} failures: ${s.idea.title}`)
-      s.ideas++
       s.wake++
       s.drops++
       delete s.idea
@@ -417,6 +463,8 @@ function main() {
     check(['continue', 'finished', 'stalled'].includes(data.decision), 'Decide continue, finished or stalled')
     const evidence = field(data.evidence, 4000)
     files[`${packages}/ASSESSMENT.md`] = `${s.direction} · round ${s.rounds} · ${data.decision}\n${evidence}`
+    // Checked before anything changes. Null means that nothing worthwhile is left.
+    const next = data.decision === 'finished' && data.next !== null ? { goal: field(data.next?.goal, 1500), why: field(data.next?.why, 1500) } : null
     s.lastAssessment = s.rounds
     s.phase = s.afterAssessment
     if (data.decision !== 'continue') {
@@ -425,7 +473,31 @@ function main() {
       delete s.work
       endPath(data.decision, evidence.slice(0, 500))
     }
+    if (data.decision === 'finished') {
+      append(`${packages}/PAST-DIRECTIONS.md`, `finished goal · ${s.goal}`)
+      if (next) {
+        s.goal = s.nextGoal = `${next.goal}\n\nChosen by the loop after finishing its last goal. Why: ${next.why}`
+      } else {
+        s.done = true
+        delete s.nextGoal
+      }
+      const head = withGoal(tip(), s.nextGoal)
+      s.batch ??= { branch: `claude/nightdesk-batch-${randomUUID().slice(0, 8)}`, ideas: [] }
+      s.batch.head = head
+      s.phase = 'finish'
+      return save(false, { batch: s.batch })
+    }
     return advance()
+  }
+  if (action === 'finish') {
+    check(s.phase === 'finish', 'The job is not finished')
+    publishBatch()
+    if (!s.done) {
+      s.phase = 'explore'
+      return advance()
+    }
+    s.phase = 'paused'
+    return pause('The job is finished. Merge its pull request to accept the work and delete the goal.')
   }
   throw new Error('Unknown loop action')
 }
