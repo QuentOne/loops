@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "context",
+  "phase": "plan",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -131,23 +131,24 @@
           "Whether the (abstract) and (excerpt) tags and the rates attributed to the five cited papers match the sources; the papers are not in the copy and the network is not allowed.",
           "Bit-level reproducibility and run time on other machines or numpy versions; only this machine with numpy 2.5.3 was tested."
         ],
-        "at": "2026-12-30T18:37:39.022Z"
+        "at": "2026-12-30T18:37:39.022Z",
+        "summary": "The essay now has its first simulations, with two figures anyone can regenerate with one command in about two minutes. One figure shows how a reaction-diffusion equation evolves. The other shows, for the heat equation, that the starting state is recovered much better when measurements begin at time zero than when they begin slightly later. The numerical method is checked automatically. The text says plainly that these are illustrations for one example, not proof."
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
     "head": "75516cb3b64c7082a261aeda9134353d351a1acf",
-    "overview": "This batch builds the theoretical core of the essay: it proves how fast the Bayesian method recovers the starting state of a reaction-diffusion equation from noisy data, and that no method can be faster when that state is smooth enough. It then compares this with five recent papers and shows, for the heat equation, why measuring from the very beginning matters so much. The papers were seen only through abstracts and search excerpts, and simulations, unknown coefficients and algorithms are still to come.",
+    "overview": "This batch builds the theoretical core of the essay: it proves how fast the Bayesian method recovers the starting state of a reaction-diffusion equation from noisy data, and that no method can be faster when that state is smooth enough. It compares this with five recent papers, seen only through abstracts and search excerpts, and shows for the heat equation, by proof and by a reproducible simulation, why measuring from the very beginning matters. Unknown coefficients, sampling algorithms and systems of equations are still to come.",
     "pr": 15,
     "document": 3
   },
   "drops": 0,
-  "wake": 1,
+  "wake": 2,
   "tests": "Passed · attempt 1",
   "review": "Accepted · 75516cb3b64c7082a261aeda9134353d351a1acf",
   "blocker": "",
   "rounds": 10,
   "lastAssessment": 8,
-  "ideas": 4,
+  "ideas": 5,
   "serial": 9,
   "pulls": [
     {
@@ -163,7 +164,7 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T18:37:39.022Z",
+  "updated": "2026-12-30T18:37:44.469Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
@@ -175,28 +176,7 @@
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "9d25f4e6-f8b0-4f8e-85a6-af131cca8fe6",
-    "until": 1798657959022
+    "until": 1798657964469
   },
-  "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf",
-  "idea": {
-    "id": 9,
-    "title": "First reproducible simulations: a checked solver and the effect of the observation window",
-    "plan": "Need: the goal asks for graphs and simulations reproducible from code, and the essay has none; the comparison section makes a claim about the observation window that a picture explains well. Design: one numpy-only script in simulations/ with fixed seeds, writing CSV files that are committed and plotted by pgfplots, so the paper compiles without Python. (1) Solver for u_t=u_xx+f(u) on the 1D torus, pseudo-spectral in space, second-order exponential time stepping. Checks: exact heat solution, observed order about 2 on the cubic equation by step halving. Figure: solution profiles of the cubic equation f(u)=u-u^3 at several times, starting inside [-1,1]. (2) Heat equation, d=1, alpha=2: the model is linear in the initial state, so with the essay's rescaled Gaussian prior, truncated to finitely many modes, the posterior is Gaussian and its mean is computed exactly by linear algebra, without sampling. Figure: root mean squared L2 error of the posterior mean for the initial state against N, for windows [0,T] and [t0,T], averaged over repeated data sets, with a reference line of slope -2/7. Show Monte Carlo standard errors in the CSV. Text says what is computed, all parameters, that this is an illustration and not a proof, and that the theorems do not cover the windowed prior or the truncation. Also small fixes from review: the abstract must say no faster than a logarithmic rate; missing source tags in the comparison table. Risks: truncation and discretisation error, a pre-asymptotic slope read as confirmation, unreadable plots. No new literature is needed.",
-    "criteria": [
-      "One documented command, using only Python and numpy with fixed seeds, regenerates every committed CSV file; a rerun gives the same numbers up to rounding, and it finishes within five minutes.",
-      "The script checks the solver and fails with a nonzero exit code if a check fails: agreement with the exact heat solution to a stated tolerance, and observed order close to 2 under step halving for the cubic equation.",
-      "The paper has a figure of cubic-equation profiles at several times, plotted from a committed CSV, with axes labelled, equation, initial state, grid and time step stated, and values staying in [-1,1].",
-      "The paper has a figure of the root mean squared L2 error of the exact Gaussian posterior mean for the initial state against N, for a window from 0 and one from t0>0, plotted from a committed CSV with standard errors, with the slope -2/7 as reference.",
-      "The text derives or states the posterior mean formula used, and gives the prior, truncation, true state, noise level, windows, sample sizes and number of repetitions, all agreeing with the script.",
-      "The text says the simulations illustrate and do not prove the results, that the slope is pre-asymptotic evidence only, and names what the theorems do not cover, including the truncation and the prior used with the late window.",
-      "The abstract says no faster than a logarithmic rate for the late window, every paper entry in the comparison table has a source tag or an unconfirmed mark, and the paper compiles from committed files without Python and without undefined references."
-    ],
-    "attempt": 1,
-    "failures": 0,
-    "base": "52d9096288a40fa659451dd1fa39bb59ef95baed",
-    "tree": "b2e0b936fe2172d405b4ac8efbed894dfe861bc3",
-    "head": "75516cb3b64c7082a261aeda9134353d351a1acf",
-    "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf",
-    "verdict": "accept"
-  }
+  "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf"
 }
