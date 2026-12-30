@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "plan",
+  "phase": "build",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -89,13 +89,13 @@
   },
   "drops": 0,
   "wake": 2,
-  "tests": "Passed · attempt 1",
-  "review": "Accepted · 7a5aa135748451e3ce3841e361b7903a30e2a09f",
+  "tests": "Not run",
+  "review": "Not requested",
   "blocker": "",
   "rounds": 7,
   "lastAssessment": 5,
   "ideas": 2,
-  "serial": 6,
+  "serial": 7,
   "pulls": [
     {
       "number": 2,
@@ -110,13 +110,13 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T17:27:57.222Z",
+  "updated": "2026-12-30T17:28:33.266Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "682f4713-d85b-47b3-8c7e-cfcc02df8a5e",
-    "until": 1798653777223
+    "until": 1798653813266
   },
   "steer": {
     "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
@@ -124,5 +124,24 @@
   },
   "target": "essay",
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
-  "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf"
+  "pdf": "/tmp/nightdesk-pdf-beWpm0/main.pdf",
+  "idea": {
+    "id": 7,
+    "title": "Matching minimax lower bound, so the contraction rates are optimal",
+    "plan": "Need: the essay proves how fast the posterior contracts but not whether anything can do better; the general theory judges rates by minimax lower bounds. Add a section after the contraction theorem: over any ball of H^alpha, alpha>0, no estimator recovers theta in L2 faster than N^{-alpha/(2alpha+2+d)}, nor the solution in L2(Q) faster than N^{-(alpha+1)/(2alpha+2+d)}, in probability. Proof is elementary: a hypercube of about J^d Fourier modes with frequency near J=N^{1/(2alpha+2+d)}; the upper stability bound keeps the Kullback-Leibler divergence of neighbours bounded; a coordinatewise two-point bound (Assouad's argument, proved in the text); projection onto the hypercube makes the loss bounded, which turns the bound in mean into one in probability; the lower stability bound handles prediction loss. Then state what follows with the contraction theorem for alpha>d: the rates are minimax over Sobolev balls, after checking uniformity of the upper bound over the ball. Say in words why both halves of the stability theorem are needed. Contrast with Kekkonen, whose abstract reports a minimax lower bound for the absorption term.\nAlso fix small leftovers: outlook wording, missing constants in the constants list, the sentence before the shift lemma, van der Vaart's name form.\nNew source: Tsybakov, Introduction to Nonparametric Estimation, 2009, link.springer.com/book/10.1007/b13794 (Chapter 2 treats minimax lower bounds).\nRisks: comparing a bound in mean with one in probability; claiming optimality for alpha between 0 and d, where no upper bound is proved.",
+    "criteria": [
+      "The lower-bound theorem states the parameter class, range of alpha, both losses, the infimum over all estimators, and what the constants depend on",
+      "The hypercube construction is proved to lie in the ball, with a correct count of modes for every N at least 1",
+      "The divergence bound, two-point bound, reduction to the hypercube and passage from mean to probability are each proved correctly",
+      "The prediction lower bound follows correctly from the lower half of the stability theorem",
+      "The optimality conclusion is limited to alpha>d, compares like with like, and justifies uniformity of the contraction theorem over Sobolev balls",
+      "Abstract, introduction, remarks and outlook agree with the new theorem and no longer say that no lower bound is shown",
+      "The four small leftovers named in the plan are fixed",
+      "New references are linked and claims about them match the plan; the paper compiles without undefined references or citations"
+    ],
+    "attempt": 0,
+    "failures": 0,
+    "base": "7a5aa135748451e3ce3841e361b7903a30e2a09f"
+  },
+  "work": "/tmp/nightdesk-build-6xAvXk"
 }
