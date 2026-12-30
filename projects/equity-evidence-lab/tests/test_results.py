@@ -4,6 +4,7 @@ import re
 import shutil
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -52,14 +53,21 @@ def test_repeated_full_run_leaves_the_same_files(tmp_path, monkeypatch):
 
 def test_a_window_change_is_recorded_for_every_series(tmp_path, monkeypatch):
     # The window sets the start day of every series, so each needs a new row.
+    # Made-up prices: no other window has ever been run on market data.
+    steps = np.random.default_rng(0).normal(0, 0.01, 500) + 0.01 * np.sin(np.arange(500) / 8)
+    made_up = pd.Series(100 * np.cumprod(1 + steps), pd.bdate_range("1990-01-02", periods=500))
     monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(run, "raw_path", lambda name: EXCERPT)
-    monkeypatch.setattr(run, "load_raw", lambda name: load_close(EXCERPT))
+    monkeypatch.setattr(run, "load_raw", lambda name: made_up)
     run.main()
     monkeypatch.setattr(run, "WINDOW", 100)
     run.main()
     rules = [row["rule"] for row in ledger.read(run.RESULTS / "ledger.csv")]
     assert len(rules) == 14 and rules[:7] == rules[7:]
+    # The old window's trial still counts, and its missing Sharpe ratio is not ignored.
+    facts = json.loads((run.RESULTS / "facts.json").read_text())
+    assert facts["sharpe_gap_bootstrap"]["trials"] == 6
+    assert facts["deflated_sharpe"]["daily_hurdle"] is None
 
 
 def test_committed_ledger_has_one_current_row_per_configuration():
@@ -100,23 +108,29 @@ def test_a_changed_result_changes_the_slide_numbers(tmp_path):
     assert render(tmp_path / "results") != (RESULTS / "numbers.tex").read_text()
 
 
-# Whole numbers that define something. Everything else must be a macro.
+# Numbers that define something. Everything else, costs included, must be a macro.
 DEFINITIONS = [r"S\&P 500", "200-day", "200 closes", "$t+1$", "$t+2$", r"\sqrt{252}", "252 days",
-               "4r_t+3r_{t-1}+2r_{t-2}+r_{t-3}<0", "1(4)", "64(2)", "132(1)",
-               *(f"{bps}~bps" for bps in run.COSTS_BPS)]
+               "4r_t+3r_{t-1}+2r_{t-2}+r_{t-3}<0",
+               "1(4)", "15(5)", "40(5)", "47(5)", "64(2)", "132(1)",
+               # the two formulas of the Deflated Sharpe Ratio
+               r"\mathrm{SR}_0=\sqrt{V}\,[(1-\gamma)\,\Phi^{-1}(1-1/N)"
+               r"+\gamma\,\Phi^{-1}(1-1/(Ne))],\quad \gamma\approx0.5772",
+               r"(\mathrm{SR}-\mathrm{SR}_0)\sqrt{T-1}\,"
+               r"/\sqrt{1-s\,\mathrm{SR}+(k-1)\,\mathrm{SR}^2/4}", r"$\mathrm{SR}_0$"]
 
 
 def typed_numbers(slides):
     """Numbers typed into the text, apart from definitions, dates and years."""
-    text = slides[slides.index(r"\title{"):]
+    text = " ".join(slides[slides.index(r"\title{"):].split())
     text = re.sub(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", "", text, flags=re.S)
-    text = re.sub(r"\d*\.?\d+(em|pt|\\\w+)|\\(multicolumn|arraystretch\})\{[\d.]+\}", "",
+    text = re.sub(r"\d*\.?\d+(em|pt|\\\w+)|\\(multicolumn|arraystretch\})\{[\d.]+\}"
+                  r"|\\cmidrule\(l?r?\)\{\d+-\d+\}", "",
                   text)  # lengths, layout
     for phrase in DEFINITIONS:
         text = re.sub(r"(?<![\d.])" + re.escape(phrase), "", text)
     months = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
-    text = re.sub(rf"\b\d\d? (?:{months})[a-z]* (?=\d{{4}}\b)", "", text)
-    text = re.sub(r"\b(19[89]\d|1926|20[012]\d)(?!\d|\.\d|,\d|\s*\\%)", "", text)
+    text = re.sub(rf"\b(?:\d\d?--)?\d\d? (?:{months})[a-z]* (?=\d{{4}}\b)", "", text)
+    text = re.sub(r"\b(19[89]\d|1897|1926|20[012]\d)(?!\d|\.\d|,\d|\s*\\%)", "", text)
     return re.findall(r"\d[\d.,]*", text)
 
 
@@ -126,7 +140,7 @@ def test_slides_contain_no_typed_result():
 
 @pytest.mark.parametrize("typed", [
     "traded 190 times", "traded 1,838 times", "exposure of 75\\%", "a return of $7$", "0.63",
-    "breaks even at 7~bps", "breaks even at 24.10~bps", "3 trials", "ahead in 175 of the months"])
+    "breaks even at 7~bps", "breaks even at 10~bps", "a gap of $0.12$", "a 95\\% interval", "breaks even at 24.10~bps", "3 trials", "ahead in 175 of the months"])
 def test_a_result_typed_into_the_slides_is_noticed(typed):
     assert typed_numbers(SLIDES.replace(r"\end{document}", typed + "\n\\end{document}"))
 
@@ -164,13 +178,12 @@ def test_slide_wording_agrees_with_the_results(table):
     assert r"200-day trend: \TrendSharpe{} against \TrendConstantSharpe{} (ahead)" in SLIDES
     assert r"Turn of the month: \TurnSharpe{} against \TurnConstantSharpe{} (behind)" in SLIDES
     assert r"Reversal: \ReversalSharpe{} against \ReversalConstantSharpe{} (behind)" in SLIDES
-    assert r"{At \BaseCost~bps neither new rule beat its constant on Sharpe; no edge is" in SLIDES
     sharpe = "At \\BaseCost~bps only the 200-day rule beat its constant exposure on Sharpe"
     assert BASE_BPS == 5
     assert lead(trend, "sharpe") == [0, 5, 10, 20]
     assert lead(reversal, "sharpe") == [0]
     assert lead(turn, "sharpe") == []
-    costs = frame(r"At 10~bps only the 200-day rule beat its constant on return;"
+    costs = frame(r"At \MidCost~bps only the 200-day rule beat its constant on return;"
                   r" at \HighCost~bps none did")
     assert ("the 200-day rule led at every cost shown, the reversal only at zero cost and the"
             " turn of the month at none") in costs
@@ -178,7 +191,7 @@ def test_slide_wording_agrees_with_the_results(table):
     assert lead(trend, "return") == [0, 5, 10]
     assert lead(reversal, "return") == [0, 5]
     assert lead(turn, "return") == [0]
-    assert r"At \HighCost~bps both new rules lost money" in costs
+    assert r"At \HighCost~bps the turn of the month and the reversal lost money" in costs
     assert turn[0]["return"][20] < 0 and reversal[0]["return"][20] < 0
 
     text = frame(sharpe)
@@ -195,13 +208,60 @@ def test_slide_wording_agrees_with_the_results(table):
     assert (trend[0]["return"] < hold["return"]).all()
     assert (trend[0]["max_drawdown"] / hold["max_drawdown"] < 0.5).all()
 
-    text = frame("Both new rules lose their return lead over constant exposure below 10~bps")
+    text = frame(r"Turn of the month and reversal lose their return lead below \MidCost~bps")
     assert "``None'': behind even at zero cost" in text
     assert all(0 < facts["break_even_bps"][name]["return"] < 10
                for name in ("turn_of_month", "reversal"))
-    # Chance could easily produce every gap: far from the usual two-sided 5% level.
-    assert "small enough for chance alone to produce" in " ".join(SLIDES.split())
-    assert all(abs(t) < 1.5 for t in facts["sharpe_gap_t"].values())
+    numbers = (RESULTS / "numbers.tex").read_text()
+    assert r"\newcommand{\MidCost}{10}" in numbers and r"\newcommand{\HighCost}{20}" in numbers
+
+
+def test_interval_and_deflated_sharpe_wording_agrees_with_the_results(table):
+    facts = json.loads((RESULTS / "facts.json").read_text())
+    bootstrap, deflated = facts["sharpe_gap_bootstrap"], facts["deflated_sharpe"]
+    trials = ledger.count_trials(RESULTS / "ledger.csv")
+    assert bootstrap["trials"] == deflated["trials"] == trials == 3
+    base = table.xs(BASE_BPS, level="cost_bps")
+
+    frame("No edge is shown: every interval for the Sharpe gap includes zero")
+    shown = frame("For all three rules the Sharpe gap could be zero, above it or below it")
+    assert "Every interval includes zero}, at each block length, with or without" in shown
+    assert "each is more than twice as wide as the gap itself is large" in shown
+    assert list(bootstrap["rules"]) == list(CONSTANT_OF)
+    for name, constant in CONSTANT_OF.items():
+        rule = bootstrap["rules"][name]
+        gap = base["sharpe"][name] - base["sharpe"][constant]
+        assert rule["observed"] == pytest.approx(gap, abs=1e-4)
+        assert list(rule["intervals"]) == ["21", "5", "63"]
+        for found in rule["intervals"].values():
+            for low, high in found.values():
+                assert low < 0 < high and low < gap < high
+                assert high - low > 2 * abs(gap)
+
+    text = frame(r"No rule reaches the usual \DeflatedMark{} mark on the Deflated Sharpe Ratio")
+    rules, hurdle = deflated["rules"], deflated["daily_hurdle"]
+    assert all(rule["deflated"] < 0.95 for rule in rules.values())
+    assert r"\textbf{200-day rule and turn of the month:} below the hurdle" in text
+    assert r"\textbf{Reversal:} above the hurdle" in text
+    assert [name for name in rules if rules[name]["daily_active_sharpe"] > hurdle] == ["reversal"]
+    assert "Its average daily return was higher than its constant's, but so was its volatil" in text
+    assert rules["reversal"]["daily_active_sharpe"] > 0
+    assert base["volatility"]["reversal"] > base["volatility"]["constant_reversal"]
+
+
+def test_slides_explain_the_interval_and_the_deflated_sharpe_ratio():
+    text = " ".join(SLIDES.split())
+    for needed in [
+            "always take the \\textbf{same days}", "\\textbf{not proof of no effect}",
+            "plain percentile bootstrap, not the studentized method of Ledoit and Wolf",
+            "constant's exposure stays at its hindsight value in every draw",
+            "a rule with no timing skill gains nothing over its constant on average, so zero"
+            " is the right baseline. On raw returns, the index's own rise would look like skill",
+            r"A variance from \LedgerTrials{} trials is a poor estimate",
+            "It is not the probability that a rule works", "allow for the \\LedgerTrials{} trials",
+            "Nor do the wide intervals show that none has"]:
+        assert needed in text
+    assert "not yet corrected" not in text.lower() and "new rule" not in text
 
 
 def test_break_even_costs_fit_the_cost_table(table):
@@ -219,6 +279,10 @@ def test_slides_disclose_sources_trials_and_hindsight():
             "\\textbf{Our adaptation}, long or flat, not the paper's long/short rule",
             "McConnell and Xu (data to 2005) and Baltussen, van Bekkum and Da (published in 2019)"
             " used years inside our sample",
+            "Brock, Lakonishok, LeBaron", "Moving-average rules on the Dow Jones index, 1897--1986",
+            "did not confirm that the paper tests this exact 200-day rule",
+            r"\textbf{unscheduled closings}, such as 29--30 October 2012, which nobody knew",
+            "They may match its own measure, but we did not confirm that in its text",
             "Calendar assumed known", "We saw only abstracts and search summaries",
             r"\LedgerTrials{} trials, one per rule",
             r"index points, first reached on \MaxGapDate."]:
@@ -268,6 +332,25 @@ def test_period_slide_says_only_what_the_monthly_series_shows():
     assert 0 < count < len(other)
 
 
+def test_the_slide_with_all_periods_says_only_what_the_series_show():
+    text = frame("All three trailed their constants on return, March 2009 to December 2018")
+    growth = period_growth(pd.read_csv(RESULTS / "wealth.csv", index_col="month"))
+    ratio = {name: growth[name] / growth[constant] for name, constant in CONSTANT_OF.items()}
+    ahead = {name: (values > 1).tolist() for name, values in ratio.items()}
+    assert PERIODS[-1] == ("Mar 2009 -- Dec 2018", "2018-12")
+    assert not any(periods[-1] for periods in ahead.values())
+    assert r"\textbf{200-day rule:} ahead of its constant in the two falls only" in text
+    assert ahead["sma200"] == [False, True, False, True, False]
+    assert (r"\textbf{Turn of the month:} ahead in the first and third periods, behind in the"
+            " others") in text
+    assert ahead["turn_of_month"] == [True, False, True, False, False]
+    assert ("ahead in the first two periods, about level in the third and behind in the last"
+            " two") in text
+    assert (ratio["reversal"].iloc[:2] > 1.1).all() and (ratio["reversal"].iloc[3:] < 0.98).all()
+    assert ratio["reversal"].iloc[2] == pytest.approx(1, abs=0.005)
+    assert r"chosen with \textbf{hindsight}" in text
+
+
 def test_committed_results_stay_inside_the_development_sample(table):
     facts = json.loads((RESULTS / "facts.json").read_text())
     curves = pd.read_csv(RESULTS / "wealth.csv", index_col="month")
@@ -285,7 +368,9 @@ def test_committed_results_can_be_recomputed(table):
     close = load_raw("skfolio")
     # First, so that a broken seal stops here instead of showing later results.
     assert close.index[-1] == pd.Timestamp("2018-12-31")
-    performance, facts, curves = run.summarise(run.evaluate(close))
+    runs = run.evaluate(close)
+    performance, facts, curves = run.summarise(runs)
+    facts.update(run.inference(runs, ledger.count_trials(RESULTS / "ledger.csv")))
     facts["break_even_bps"] = run.break_even_costs(close)
     facts["reconciliation"] = reconcile(close, load_raw("arch"))
     pd.testing.assert_frame_equal(performance.set_index(["strategy", "cost_bps"]), table, atol=2e-6)

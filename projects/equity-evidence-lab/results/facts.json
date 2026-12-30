@@ -41,5 +41,144 @@
     "max_gap_bps": 0.0006,
     "max_daily_return_gap_bps": 0.0011
   },
+  "sharpe_gap_bootstrap": {
+    "alpha": 0.05,
+    "trials": 3,
+    "draws": 10000,
+    "seed": 20181231,
+    "rules": {
+      "sma200": {
+        "observed": 0.1158,
+        "intervals": {
+          "21": {
+            "single": [
+              -0.1609,
+              0.3942
+            ],
+            "bonferroni": [
+              -0.223,
+              0.4636
+            ]
+          },
+          "5": {
+            "single": [
+              -0.1715,
+              0.3969
+            ],
+            "bonferroni": [
+              -0.2377,
+              0.4584
+            ]
+          },
+          "63": {
+            "single": [
+              -0.185,
+              0.414
+            ],
+            "bonferroni": [
+              -0.2482,
+              0.4955
+            ]
+          }
+        }
+      },
+      "turn_of_month": {
+        "observed": -0.2708,
+        "intervals": {
+          "21": {
+            "single": [
+              -0.6412,
+              0.0856
+            ],
+            "bonferroni": [
+              -0.7206,
+              0.1625
+            ]
+          },
+          "5": {
+            "single": [
+              -0.6412,
+              0.1045
+            ],
+            "bonferroni": [
+              -0.7348,
+              0.1936
+            ]
+          },
+          "63": {
+            "single": [
+              -0.6324,
+              0.0732
+            ],
+            "bonferroni": [
+              -0.712,
+              0.1466
+            ]
+          }
+        }
+      },
+      "reversal": {
+        "observed": -0.0741,
+        "intervals": {
+          "21": {
+            "single": [
+              -0.3006,
+              0.1613
+            ],
+            "bonferroni": [
+              -0.3501,
+              0.2123
+            ]
+          },
+          "5": {
+            "single": [
+              -0.321,
+              0.1772
+            ],
+            "bonferroni": [
+              -0.3735,
+              0.229
+            ]
+          },
+          "63": {
+            "single": [
+              -0.3056,
+              0.1463
+            ],
+            "bonferroni": [
+              -0.3672,
+              0.1955
+            ]
+          }
+        }
+      }
+    }
+  },
+  "deflated_sharpe": {
+    "trials": 3,
+    "days": 7106,
+    "daily_sharpe_deviation": 0.007012,
+    "daily_hurdle": 0.00598,
+    "rules": {
+      "sma200": {
+        "daily_active_sharpe": 0.001856,
+        "skew": -0.2394,
+        "kurtosis": 26.4327,
+        "deflated": 0.3641
+      },
+      "turn_of_month": {
+        "daily_active_sharpe": 0.001316,
+        "skew": -0.8329,
+        "kurtosis": 33.4378,
+        "deflated": 0.3472
+      },
+      "reversal": {
+        "daily_active_sharpe": 0.013723,
+        "skew": 0.4172,
+        "kurtosis": 14.1685,
+        "deflated": 0.7435
+      }
+    }
+  },
   "wealth_sha256": "a43dbfdda47fbef80412c85c695b1da17535c63939c6284d17be10cdc058e5f1"
 }

@@ -6,7 +6,8 @@ from pathlib import Path
 import pandas as pd
 
 from lab.data import SOURCES
-from lab.ledger import read
+from lab.inference import BLOCK_DAYS, OTHER_BLOCK_DAYS
+from lab.ledger import count_trials, read
 
 BASE_BPS = 5  # the cost level of the headline table
 # Each rule and the constant exposure at its own average.
@@ -28,6 +29,11 @@ def percent(value, digits=1):
 
 def plain(value, digits=2):
     return f"${value:.{digits}f}$"
+
+
+def interval(ends):
+    low, high = ends
+    return f"${low:.2f}$ to ${high:.2f}$"
 
 
 def day(text):
@@ -85,6 +91,32 @@ def render(results):
                 plain(g["sma200"] / g["constant"])]
                for label, g in period_growth(curves).iterrows()]
 
+    def against_constant(g, name):
+        rule, constant = g[name], g[CONSTANT_OF[name]]
+        return [percent(rule - 1, 0), percent(constant - 1, 0), plain(rule / constant)]
+
+    all_periods = [[label, *(cell for name in CONSTANT_OF for cell in against_constant(g, name))]
+                   for label, g in period_growth(curves).iterrows()]
+
+    bootstrap, deflated = facts["sharpe_gap_bootstrap"], facts["deflated_sharpe"]
+    luck = bootstrap["alpha"]
+
+    def intervals(name, block):
+        found = bootstrap["rules"][name]["intervals"][str(block)]
+        return [interval(found["single"]), interval(found["bonferroni"])]
+
+    def if_known(value, digits):  # None: a ledger trial was not run this time
+        return "not computed" if value is None else plain(value, digits)
+
+    gap_rows = [[LABELS[name], plain(bootstrap["rules"][name]["observed"]),
+                 *intervals(name, BLOCK_DAYS)] for name in CONSTANT_OF]
+    other_gap_rows = [[LABELS[name], *(cell for block in OTHER_BLOCK_DAYS
+                                       for cell in intervals(name, block))]
+                      for name in CONSTANT_OF]
+    deflated_rows = [[LABELS[name], plain(row["daily_active_sharpe"], 4), plain(row["skew"], 1),
+                      plain(row["kurtosis"], 1), if_known(row["deflated"], 2)]
+                     for name, row in deflated["rules"].items()]
+
     def by_cost(field, show):
         return by_strategy(
             lambda name: [show(runs.loc[(name, bps), field]) for bps in levels])
@@ -109,23 +141,37 @@ def render(results):
         "LastReturnDay": day(facts["last_return_day"]),
         "ReturnDays": f"{facts['return_days']:,}",
         "BaseCost": str(BASE_BPS),
+        "MidCost": str(levels[-2]),
         "HighCost": str(levels[-1]),
         "CostHeader": " & ".join(f"{bps}~bps" for bps in levels),
         "HeadlineRows": by_strategy(headline),
         "ReturnByCostRows": by_cost("return", percent),
         "SharpeByCostRows": by_cost("sharpe", plain),
         "PeriodRows": table(periods),
+        "AllPeriodRows": table(all_periods),
         "MonthsAhead": str(ahead),
         "MonthsOutsideFalls": str(outside),
         "CorrelationRows": table(correlations),
-        "LargestGapT": plain(max(abs(t) for t in facts["sharpe_gap_t"].values()), 1),
         "ComparisonRows": table(comparison),
         "CommonDays": f"{match['common_days']:,}",
         "UnmatchedDays": str(match["days_in_one_source_only"]),
         "MaxGapPoints": plain(match["max_gap_points"], 6),
         "MaxGapDate": day(match["max_gap_date"]),
         "MaxGapBps": plain(match["max_gap_bps"], 4),
-        "LedgerTrials": str(sum(row["role"] == "trial" for row in book)),
+        "IntervalLevel": f"{100 * (1 - luck):.0f}\\%",
+        "BonferroniLevel": f"{100 * (1 - luck / bootstrap['trials']):.1f}\\%",
+        "LuckLevel": f"{100 * luck:.0f}\\%",
+        "Draws": f"{bootstrap['draws']:,}",
+        "BlockDays": str(BLOCK_DAYS),
+        "ShortBlockDays": str(OTHER_BLOCK_DAYS[0]),
+        "LongBlockDays": str(OTHER_BLOCK_DAYS[1]),
+        "GapRows": table(gap_rows),
+        "OtherGapRows": table(other_gap_rows),
+        "DeflatedRows": table(deflated_rows),
+        "DeflatedMark": f"{1 - luck:.2f}",
+        "LuckHurdle": if_known(deflated["daily_hurdle"], 4),
+        "TrialDeviation": plain(deflated["daily_sharpe_deviation"], 4),
+        "LedgerTrials": str(count_trials(results / "ledger.csv")),
         "LedgerBenchmarks": str(sum(row["role"] == "benchmark" for row in book)),
     }
     for name, prefix in MACRO_NAMES.items():

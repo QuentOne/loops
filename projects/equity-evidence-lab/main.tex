@@ -27,8 +27,8 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{At \BaseCost~bps neither new rule beat its constant on Sharpe; no edge is shown}
-  \begin{itemize}\setlength{\itemsep}{0.7em}
+\begin{frame}{No edge is shown: every interval for the Sharpe gap includes zero}
+  \begin{itemize}\setlength{\itemsep}{0.55em}
     \item \textbf{Question.} Does a rule that moves in and out of the index beat
       holding a constant amount of it, set at that rule's own average exposure?
     \item \textbf{Result.} Net of \BaseCost~bps, \FirstReturnDay{} to \LastReturnDay,
@@ -38,10 +38,11 @@
         \item Turn of the month: \TurnSharpe{} against \TurnConstantSharpe{} (behind)
         \item Reversal: \ReversalSharpe{} against \ReversalConstantSharpe{} (behind)
       \end{itemize}
-    \item \textbf{Strength.} All three gaps are small enough for chance alone to
-      produce: the largest t-statistic is \LargestGapT{} in absolute value.
-    \item \textbf{Purpose.} The two new rules add variety to a future portfolio study.
-      They were fixed before their first run and are kept whatever the result.
+    \item \textbf{Could it be luck?} Yes. Bootstrap intervals for all three gaps include zero,
+      before and after allowing for \LedgerTrials{} trials. They are wide, so they do
+      not prove that the rules have no effect either.
+    \item \textbf{Purpose.} The turn of the month and the reversal add variety to a future
+      portfolio study. They were fixed before their first run and are kept whatever the result.
   \end{itemize}
 \end{frame}
 
@@ -70,8 +71,17 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Two published ideas, each turned into one long/flat rule before testing}
+\begin{frame}{The trend and turn-of-the-month rules follow published ideas}
   \small
+  \textbf{200-day trend.} Hold the index while its close is above the mean of the last 200 closes,
+  otherwise cash.
+  \begin{itemize}
+    \item Brock, Lakonishok, LeBaron, ``Simple Technical Trading Rules and the Stochastic
+      Properties of Stock Returns'', \textit{Journal of Finance} 47(5), 1992. Moving-average rules
+      on the Dow Jones index, 1897--1986.
+    \item We did not confirm that the paper tests this exact 200-day rule.
+  \end{itemize}
+  \vspace{0.7em}
   \textbf{Turn of the month.} Hold the index for the returns of the last trading day of a
   month and the first three of the next, otherwise cash.
   \begin{itemize}
@@ -81,19 +91,25 @@
     \item McConnell, Xu, ``Equity Returns at the Turn of the Month'', \textit{Financial
       Analysts Journal} 64(2), 2008. US data, 1926--2005; the same four-day window.
   \end{itemize}
-  \vspace{0.5em}
+  \vspace{0.7em}
+  \smallprint{We saw only abstracts and search summaries, not the full papers; the 1992 paper and the
+    four-day window of the 1988 paper only in search results.}
+\end{frame}
+
+\begin{frame}{The reversal rule is our long/flat adaptation of a 2019 paper}
   \textbf{Reversal.} Hold the index if $4r_t+3r_{t-1}+2r_{t-2}+r_{t-3}<0$, where $r_t$ is the
   return of the day just closed, otherwise cash.
-  \begin{itemize}
-    \item Baltussen, van Bekkum, Da, ``Indexing and Stock Market Serial Dependence Around
-      the World'', \textit{Journal of Financial Economics} 132(1), 2019. Twenty major
-      indexes; serial dependence positive until the 1990s, negative since the 2000s.
-    \item \textbf{Our adaptation}, long or flat, not the paper's long/short rule. The
-      weights are our choice, inspired by its weighted average of lags one to four.
-  \end{itemize}
   \vspace{0.5em}
-  \smallprint{We saw only abstracts and search summaries, not the full papers. The four-day window
-    of the 1988 paper was seen only in a search summary.}
+  \begin{itemize}\setlength{\itemsep}{0.7em}
+    \item \textbf{Source.} Baltussen, van Bekkum, Da, ``Indexing and Stock Market Serial
+      Dependence Around the World'', \textit{Journal of Financial Economics} 132(1), 2019. Twenty
+      major indexes; serial dependence positive until the 1990s, negative since the 2000s.
+    \item \textbf{Our adaptation}, long or flat, not the paper's long/short rule.
+    \item \textbf{Weights.} They follow the paper's idea of a weighted average of lags one to
+      four. They may match its own measure, but we did not confirm that in its text.
+  \end{itemize}
+  \vspace{0.7em}
+  \smallprint{We saw only the abstract and search summaries, not the full paper.}
 \end{frame}
 
 \begin{frame}{Each decision is traded one close later}
@@ -109,11 +125,10 @@
   \vspace{0.4em}
   \small
   \begin{itemize}\setlength{\itemsep}{0.35em}
-    \item \textbf{200-day trend.} Hold the index when its close is above the mean of the
-      last 200 closes, otherwise cash.
     \item \textbf{Calendar assumed known.} The turn-of-the-month rule must trade before the month
       ends. It reads the coming trading days from the dates in the file, as a stand-in for the
-      exchange calendar, which is public in advance.
+      exchange calendar, which is public in advance. But the file's dates also reflect
+      \textbf{unscheduled closings}, such as 29--30 October 2012, which nobody knew in advance.
     \item \textbf{Cost.} Basis points times the absolute change in weight, including
       the first purchase.
     \item \textbf{Same days for all.} Every series runs from \FirstReturnDay{} to
@@ -147,7 +162,7 @@
     \textbf{hindsight}; its daily rebalancing is neither charged nor counted, which slightly favours it.\par}
 \end{frame}
 
-\begin{frame}{At 10~bps only the 200-day rule beat its constant on return; at \HighCost~bps none did}
+\begin{frame}{At \MidCost~bps only the 200-day rule beat its constant on return; at \HighCost~bps none did}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.49\textwidth}
       \textbf{Annual return}\\[0.3em]
@@ -173,7 +188,7 @@
   \small\vspace{0.5em}
   \begin{itemize}\setlength{\itemsep}{0.3em}
     \item \textbf{Return.} At zero cost all three rules returned more than their constant
-      exposures. At \HighCost~bps both new rules lost money.
+      exposures. At \HighCost~bps the turn of the month and the reversal lost money.
     \item \textbf{Sharpe.} Against its constant exposure, the 200-day rule led at every cost
       shown, the reversal only at zero cost and the turn of the month at none.
   \end{itemize}
@@ -181,7 +196,7 @@
   \smallprint{Whole sample, \FirstReturnDay{} to \LastReturnDay.}
 \end{frame}
 
-\begin{frame}{Both new rules lose their return lead over constant exposure below 10~bps}
+\begin{frame}{Turn of the month and reversal lose their return lead below \MidCost~bps}
   \small
   \begin{tabular}{@{}lrrrr@{}}
     \toprule
@@ -192,11 +207,11 @@
     \bottomrule
   \end{tabular}
 
-  \vspace{0.5em}
+  \vspace{0.25em}
   \textbf{Break-even cost} is the cost per unit traded, paid by both, at which the rule's annual
   return (or Sharpe) falls to that of its constant exposure. ``None'': behind even at zero cost.
 
-  \vspace{0.6em}
+  \vspace{0.4em}
   \begin{tabular}{@{}lrrr@{}}
     \toprule
     Correlation of daily net returns & 200-day & Turn & Reversal \\
@@ -205,13 +220,130 @@
     \bottomrule
   \end{tabular}
 
-  \vspace{0.5em}
+  \vspace{0.25em}
   All three hold the same index or cash, so correlations fall below one only because they are in
   cash on different days and pay different costs. No combination was tried.
 
-  \vspace{0.3em}
   \smallprint{\FirstReturnDay{} to \LastReturnDay. Correlations and t-statistics are net of \BaseCost~bps;
-    the t-statistics treat days as independent and normal, which is only a rough guide.}
+    the t-statistics treat days as independent and normal, and do not allow for several trials.}
+\end{frame}
+
+\begin{frame}{The interval asks how far the Sharpe gap moves when history is reshuffled}
+  \small
+  \begin{itemize}\setlength{\itemsep}{0.35em}
+    \item \textbf{What is measured.} The gap: the rule's annual Sharpe ratio minus that of its
+      constant exposure, both net of \BaseCost~bps.
+    \item \textbf{How.} Join random blocks of \BlockDays{} consecutive days into a made-up history
+      as long as the real one, and measure the gap again; repeat \Draws{} times. Rule and constant
+      always take the \textbf{same days}. Blocks keep the links between nearby days.
+    \item \textbf{\IntervalLevel{} interval.} The middle \IntervalLevel{} of those gaps: roughly,
+      the true gaps that fit the data. If it includes zero, the data do not settle which of the
+      two is better. That is \textbf{not proof of no effect}.
+    \item \textbf{Bonferroni interval.} With \LedgerTrials{} trials, one can look good by luck.
+      Widening each interval to \BonferroniLevel{} keeps the chance that any of them misses its
+      true gap to about \LuckLevel{} at most.
+    \item \textbf{Simple version.} This is a plain percentile bootstrap, not the studentized method
+      of Ledoit and Wolf, so its coverage is only approximate.
+    \item \textbf{Held fixed.} The constant's exposure stays at its hindsight value in every draw.
+  \end{itemize}
+  \vspace{0.3em}
+  \smallprint{Ledoit, Wolf, ``Robust performance hypothesis testing with the Sharpe ratio'',
+    \textit{Journal of Empirical Finance} 15(5), 2008; seen only as a search result.}
+\end{frame}
+
+\begin{frame}{For all three rules the Sharpe gap could be zero, above it or below it}
+  \small\vspace{0.4em}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Blocks of \BlockDays{} days & Sharpe gap & \IntervalLevel{} interval & Bonferroni (\BonferroniLevel) \\
+    \midrule
+    \GapRows
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.7em}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Blocks of \ShortBlockDays{} days} & \multicolumn{2}{c}{Blocks of \LongBlockDays{} days} \\
+    Sensitivity to block length & \IntervalLevel{} & Bonferroni & \IntervalLevel{} & Bonferroni \\
+    \midrule
+    \OtherGapRows
+    \bottomrule
+  \end{tabular}
+
+  \small\vspace{0.7em}
+  \begin{itemize}\setlength{\itemsep}{0.35em}
+    \item \textbf{Every interval includes zero}, at each block length, with or without the correction.
+    \item \textbf{They are wide:} each is more than twice as wide as the gap itself is large. So this
+      sample neither shows an edge nor rules one out.
+  \end{itemize}
+  \vspace{0.3em}
+  \smallprint{Annual Sharpe ratio of the rule minus that of its constant, net of \BaseCost~bps,
+    \FirstReturnDay{} to \LastReturnDay. Resampled data, \Draws{} draws, fixed seed.}
+\end{frame}
+
+\begin{frame}{The Deflated Sharpe Ratio asks whether the best of several lucky tries would do as well}
+  \begin{itemize}\setlength{\itemsep}{0.7em}
+    \item \textbf{It uses active returns:} the rule's daily net return minus its constant's.
+      Before costs, a rule with no timing skill gains nothing over its constant on average, so zero
+      is the right baseline. On raw returns, the index's own rise would look like skill.
+    \item \textbf{Luck hurdle.} Try several rules without skill, and the best will probably still
+      show a Sharpe ratio above zero. The hurdle is how high that best one is expected to be.
+    \item \textbf{The ratio} says how clearly a rule beats the hurdle, on a scale from zero to one,
+      given the number of days and how extreme the daily returns are.
+    \item \textbf{Reading it.} One half means exactly as good as the best lucky try is expected
+      to be. The usual mark for evidence of skill is \DeflatedMark. It is not the probability that a
+      rule works, and a low value does not prove that it fails.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The luck hurdle rests on only \LedgerTrials{} trials, so it is very uncertain}
+  \small
+  For a rule with daily Sharpe ratio $\mathrm{SR}$ (not annual), skewness $s$ and kurtosis $k$
+  (three for a normal distribution) of its active returns over $T$ days:
+  \[\mathrm{SR}_0=\sqrt{V}\,[(1-\gamma)\,\Phi^{-1}(1-1/N)+\gamma\,\Phi^{-1}(1-1/(Ne))],\quad
+    \gamma\approx0.5772\]
+  \[\mathrm{DSR}=\Phi\big((\mathrm{SR}-\mathrm{SR}_0)\sqrt{T-1}\,/\sqrt{1-s\,\mathrm{SR}+(k-1)\,\mathrm{SR}^2/4}\,\big)\]
+  \begin{itemize}\setlength{\itemsep}{0.25em}
+    \item $\mathrm{SR}_0$ is the hurdle, $\Phi$ the normal distribution, $N$ the number of trials in
+      the ledger, and $V$ the variance of all their daily active Sharpe ratios.
+    \item \textbf{Very uncertain.} A variance from \LedgerTrials{} trials is a poor estimate, and
+      the hurdle is proportional to its square root.
+    \item \textbf{Undercount.} The ledger leaves out what others tried before us, so the true hurdle
+      may be higher.
+    \item \textbf{Independence assumed,} of days (unlike the bootstrap) and of trials.
+  \end{itemize}
+  \smallprint{Bailey, L\'opez de Prado, ``The Deflated Sharpe Ratio: Correcting for Selection Bias,
+    Backtest Overfitting, and Non-Normality'', \textit{Journal of Portfolio Management} 40(5), 2014;
+    seen only as a search result.}
+\end{frame}
+
+\begin{frame}{No rule reaches the usual \DeflatedMark{} mark on the Deflated Sharpe Ratio}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Active returns, daily & Sharpe & Skewness & Kurtosis & Deflated Sharpe Ratio \\
+    \midrule
+    \DeflatedRows
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \textbf{Luck hurdle:} a daily Sharpe ratio of \LuckHurdle, from \LedgerTrials{} trials whose daily active
+  Sharpe ratios have a standard deviation of \TrialDeviation.
+
+  \vspace{0.8em}
+  \begin{itemize}\setlength{\itemsep}{0.6em}
+    \item \textbf{200-day rule and turn of the month:} below the hurdle.
+    \item \textbf{Reversal:} above the hurdle, but not by enough to rule out luck.
+    \item \textbf{Why the reversal ranks first here but trails on Sharpe.} Its average daily return
+      was higher than its constant's, but so was its volatility. The Sharpe gap charges it for
+      being more volatile than its constant; the active return does not.
+  \end{itemize}
+  \vspace{0.4em}
+  \smallprint{Active return is the rule minus its constant, net of \BaseCost~bps, \FirstReturnDay{} to
+    \LastReturnDay, \ReturnDays{} days.}
 \end{frame}
 
 \begin{frame}{Net over each period, the 200-day rule beat its constant exposure in two falls and trailed in the other three}
@@ -251,7 +383,7 @@
 
       \vspace{0.5em}
       Trailing over a whole period does not mean trailing throughout it. Outside the
-      falls the rule was ahead of it in \MonthsAhead{} of \MonthsOutsideFalls{} months.
+      falls the rule was ahead of the constant position in \MonthsAhead{} of \MonthsOutsideFalls{} months.
     \end{column}
   \end{columns}
 
@@ -259,6 +391,32 @@
   \smallprint{200-day rule only, month-end values, net of \BaseCost~bps. Ratio is the rule's growth over the
     constant position's growth. The periods were chosen with \textbf{hindsight}: the falls are
     the index's two deepest between month-ends.}
+\end{frame}
+
+\begin{frame}{All three trailed their constants on return, March 2009 to December 2018}
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{200-day rule} & \multicolumn{3}{c}{Turn of the month} & \multicolumn{3}{c}{Reversal} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    Total return & Rule & Const. & Ratio & Rule & Const. & Ratio & Rule & Const. & Ratio \\
+    \midrule
+    \AllPeriodRows
+    \bottomrule
+  \end{tabular}
+
+  \raggedright\small\vspace{0.3em}
+  \begin{itemize}\setlength{\itemsep}{0.25em}
+    \item \textbf{200-day rule:} ahead of its constant in the two falls only.
+    \item \textbf{Turn of the month:} ahead in the first and third periods, behind in the others.
+    \item \textbf{Reversal:} ahead in the first two periods, about level in the third and behind in
+      the last two. This is no test of the 2019 paper's finding on serial dependence: it shows
+      returns after costs of a long/flat rule, in periods picked for other reasons.
+  \end{itemize}
+  \vspace{0.1em}
+  \smallprint{Net of \BaseCost~bps, month-end values. Ratio is the rule's growth over its constant's growth;
+    it does not adjust for volatility. The periods, as on the last slide, were chosen with
+    \textbf{hindsight} from the index's falls. No interval was computed for single periods.}
 \end{frame}
 
 \begin{frame}{\LedgerTrials{} trials are recorded, and choosing these rules was not blind}
@@ -269,12 +427,12 @@
     \item \textbf{Papers that saw our years.} McConnell and Xu (data to 2005) and Baltussen,
       van Bekkum and Da (published in 2019) used years inside our sample. Picking their ideas
       is hindsight, so our test is not an independent confirmation.
-    \item \textbf{Paper that did not.} Lakonishok and Smidt's data end in 1986, before our sample
-      starts.
+    \item \textbf{Papers that did not.} The data of Lakonishok and Smidt and of Brock, Lakonishok and
+      LeBaron end in 1986, before our sample starts.
     \item \textbf{Undercount.} All three ideas were already known and tested by others. The ledger
       counts only runs made here, so it \textbf{undercounts} the search behind them.
-    \item \textbf{Not yet corrected.} No Sharpe ratio or t-statistic here is adjusted for the
-      number of trials.
+    \item \textbf{Corrected in part.} The Bonferroni intervals and the Deflated Sharpe Ratio allow for
+      the \LedgerTrials{} trials in the ledger, but not for that wider search.
   \end{itemize}
 \end{frame}
 
@@ -292,7 +450,8 @@
       After the 200-day rule was fixed, the loader's date filter was briefly disabled to check the
       tests, and a test loaded, and probably computed on, the later rows in memory. In
       that check no later value was shown, saved or used to choose anything.
-    \item \textbf{No claim.} Nothing here shows that any of the three rules has an edge.
+    \item \textbf{No claim.} Nothing here shows that any of the three rules has an edge. Nor do the
+      wide intervals show that none has.
   \end{itemize}
 \end{frame}
 

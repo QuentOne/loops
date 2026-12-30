@@ -28,3 +28,8 @@ def register(path, **config):
         writer.writeheader()
         writer.writerows(rows + [row])
     return True
+
+
+def count_trials(path):
+    """Number of trials ever run: the count every correction uses."""
+    return sum(row["role"] == "trial" for row in read(path))

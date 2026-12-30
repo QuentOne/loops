@@ -15,6 +15,8 @@ from lab import ledger
 from lab.data import DEV_END, SOURCES, load_raw, raw_path, reconcile
 from lab.engine import (EXECUTION_LAG, backtest, break_even_bps, metrics, reversal_weight,
                         sharpe_difference_t, sma_weight, turn_of_month_weight, wealth)
+from lab.inference import (ALPHA, BLOCK_DAYS, DRAWS, OTHER_BLOCK_DAYS, SEED, daily_shape,
+                           deflated_sharpe, luck_hurdle, percentile_interval, sharpe_gap_draws)
 from lab.report import BASE_BPS, CONSTANT_OF, render
 
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -87,12 +89,51 @@ def summarise(runs):
     return performance, facts, curves.rename_axis("month")
 
 
+def inference(runs, trials):
+    """Sharpe gap intervals and Deflated Sharpe Ratios, corrected for `trials`.
+
+    `trials` is the ledger's count. The deflated ratios are None if the ledger
+    holds a trial that is not run here, since its Sharpe ratio is then missing.
+    """
+    net = {name: result["net"] for (name, bps), result in runs.items() if bps == BASE_BPS}
+    gaps, shapes = {}, {}
+    for name, constant in CONSTANT_OF.items():
+        observed = metrics(runs[name, BASE_BPS])["sharpe"] - metrics(
+            runs[constant, BASE_BPS])["sharpe"]
+        gaps[name] = {"observed": round(float(observed), 4), "intervals": {}}
+        for block in [BLOCK_DAYS, *OTHER_BLOCK_DAYS]:
+            draws = sharpe_gap_draws(net[name], net[constant], block)
+            gaps[name]["intervals"][str(block)] = {
+                label: [round(end, 4) for end in percentile_interval(draws, alpha)]
+                for label, alpha in [("single", ALPHA), ("bonferroni", ALPHA / trials)]}
+        shapes[name] = daily_shape(net[name] - net[constant])
+
+    sharpes = [shape[0] for shape in shapes.values()]
+    complete = trials == len(sharpes)
+    hurdle = luck_hurdle(sharpes, trials) if complete else None
+    days = len(net["sma200"])
+    return {
+        "sharpe_gap_bootstrap": {"alpha": ALPHA, "trials": trials, "draws": DRAWS, "seed": SEED,
+                                 "rules": gaps},
+        "deflated_sharpe": {
+            "trials": trials, "days": days,
+            "daily_sharpe_deviation": round(float(pd.Series(sharpes).std()), 6),
+            "daily_hurdle": round(hurdle, 6) if complete else None,
+            "rules": {name: {
+                "daily_active_sharpe": round(sharpe, 6), "skew": round(skew, 4),
+                "kurtosis": round(kurtosis, 4),
+                "deflated": round(deflated_sharpe(sharpe, hurdle, days, skew, kurtosis), 4)
+                if complete else None} for name, (sharpe, skew, kurtosis) in shapes.items()}},
+    }
+
+
 def main():
     for name in SOURCES:
         if not raw_path(name).exists():
             fetch(name)
     close = load_raw("skfolio")
-    performance, facts, curves = summarise(evaluate(close))
+    runs = evaluate(close)
+    performance, facts, curves = summarise(runs)
     facts["break_even_bps"] = break_even_costs(close)
     facts["reconciliation"] = reconcile(close, load_raw("arch"))
 
@@ -117,6 +158,7 @@ def main():
         ledger.register(book, role="benchmark", rule="constant exposure",
                         parameters=f"average of {rule} rule (hindsight); {warm_up}", **shared)
 
+    facts.update(inference(runs, ledger.count_trials(book)))  # counted after this run's rows
     performance.to_csv(RESULTS / "performance.csv", index=False, lineterminator="\n")
     curves.to_csv(RESULTS / "wealth.csv", lineterminator="\n")
     # Lets the tests notice an edited curve without the full data.

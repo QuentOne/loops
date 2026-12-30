@@ -24,7 +24,8 @@ def turn_of_month_weight(days):
 
     The window is the last trading day of a month and the first three of the
     next. Prices are not used. The dates ahead stand in for the exchange
-    calendar, which is public in advance. Past the end of the file weekdays
+    calendar, which is public in advance; they also reflect unscheduled closings
+    (29-30 October 2012), which nobody knew in advance. Past the end of the file weekdays
     stand in for it, so a file that ends mid-month does not end on a month end.
     """
     lag = EXECUTION_LAG + 1

@@ -10,9 +10,13 @@ slides (`main.tex`) give the results, the sources and their limits.
 | Turn of the month | for the returns of the last trading day of a month and the first three of the next |
 | Short-term reversal | if 4r(t) + 3r(t-1) + 2r(t-2) + r(t-3) < 0 at close *t* |
 
-The last two are adapted from published papers. Each has one variant, fixed before
-its first run. The slides name the papers, the parts that were our choice, and the
-papers that used years inside this sample.
+All three follow published ideas. Each has one variant, fixed before its first run.
+The slides name the papers, what we could not confirm in them, and the papers that
+used years inside this sample.
+
+Net of 5 bps, October 1990 to December 2018, every bootstrap interval for the Sharpe gap
+between a rule and its constant exposure includes zero, and no rule reaches 0.95 on the
+Deflated Sharpe Ratio. The intervals are wide, so this is not proof of no effect either.
 
 ## Rebuild
 
@@ -78,7 +82,8 @@ choose anything.
   sale at the end, and daily rebalancing of the constant position is not charged.
 - The turn-of-the-month rule has to know the coming trading days. The exchange
   calendar is public in advance; here the dates in the file stand in for it, and
-  weekdays do after its last row. No later price is used.
+  weekdays do after its last row. The file's dates also reflect unscheduled closings,
+  such as 29-30 October 2012, which nobody knew in advance. No later price is used.
 - All series start on the same day, once 200 closes exist and the first decision
   has been traded.
 - Annual figures use 252 days. Return is compound. Sharpe is the mean daily net
@@ -90,10 +95,40 @@ choose anything.
   Sharpe) falls to that of its constant position. It is empty (`null`) if the rule is
   behind even at zero cost.
 
+## Allowing for luck
+
+The settings were fixed before the first run. All series are net of 5 bps.
+
+- **Bootstrap.** The Sharpe gap is the rule's annual Sharpe minus its constant's. It is
+  measured again on 10,000 made-up histories of random 21-day blocks (circular; 5 and
+  63 days as sensitivities; fixed seed). Rule and constant take the same days, and the
+  constant's exposure stays at its hindsight value. This is a simple percentile version,
+  not the studentized method of
+  [Ledoit and Wolf (2008)](https://ideas.repec.org/a/eee/empfin/v15y2008i5p850-859.html).
+- **Bonferroni.** Next to each 95% interval is one at 1 - 0.05/N, where N is the number of
+  trial rows in the ledger.
+- **Deflated Sharpe Ratio.** This uses active returns (rule minus constant), where zero is
+  the right baseline; on raw returns the index's own rise would look like skill. It
+  compares the daily Sharpe ratio with the one expected from the best of N trials without
+  skill, given skewness and raw kurtosis. See
+  [Bailey and Lopez de Prado (2014)](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf).
+  It treats days and trials as independent. Its variance comes from only three trials, so
+  it is very uncertain.
+- **Undercount.** The ledger counts only runs made here, not the search by others behind
+  these ideas, so both corrections are probably too small.
+
+If the ledger ever holds a trial that `run.py` no longer runs, the Deflated Sharpe Ratio is
+left empty (`null`), because that trial's Sharpe ratio is missing.
+
+The two papers above and the source of the 200-day idea,
+[Brock, Lakonishok and LeBaron (1992)](https://econpapers.repec.org/RePEc:bla:jfinan:v:47:y:1992:i:5:p:1731-64),
+were seen only as search results.
+
 ## Files
 
 - `lab/data.py`: pinned sources, sealed loader, comparison of the two files
 - `lab/engine.py`: signals, delay, costs and measures
+- `lab/inference.py`: block bootstrap and Deflated Sharpe Ratio
 - `lab/ledger.py`, `results/ledger.csv`: one row per configuration run (cost levels are not
   separate configurations)
 - `lab/report.py`, `results/numbers.tex`: every result number in the slides' text and

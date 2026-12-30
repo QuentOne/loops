@@ -182,8 +182,9 @@ def test_reversal_weights_are_4_3_2_1():
 
 
 def test_break_even_cost_by_hand():
-    # The rule earns 10% on the last day only and pays the cost twice; holding
-    # half throughout earns 5% then and pays half the cost once.
+    # The rule makes three trades (buy, sell, buy), each at full cost, and earns
+    # 10% on the last day only. Holding half throughout earns 5% then and pays
+    # half the cost once.
     close = series([100, 100, 100, 100, 110])
     rule, half = series([1, 0, 1, 1, 1]), series([0.5] * 5)
     cost = break_even_bps(close, rule, half, "return")
