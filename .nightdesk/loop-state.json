@@ -54,38 +54,29 @@
       "reason": "Many sessions of transcription before the student gains anything, with new typos and lost figures. The owner may still have the source, which would make the work a waste. Corrections entries can be pasted in later, so little is lost by waiting."
     }
   ],
-  "batch": {
-    "branch": "claude/nightdesk-batch-a290c4ba",
-    "ideas": [
-      {
-        "title": "Start the corrections companion with three false statements",
-        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
-        "plan": "Need: a student revising from source.pdf can memorise false claims. Evidence, read on the pages: p.9 Ex 2.10 says ES_n=0 for all n though X_1=-1 a.s.; p.12 Kelly box says betting more than Kelly eventually ruins the gambler; p.26 Intuition says that when K has infinite mass near 0 only the compensated sum converges and the absolute sum diverges.\nDesign: new root main.tex, plain article class with common AMS packages, readable alone. A short note says what it is, that source.pdf is unchanged, how entries are graded (false, proof gap, missing hypothesis, presentation) and that the course notes were not available. Each entry has the same parts: source page and exact quote, what fails, corrected statement, proof, what survives.\nEntry 1: ES_n=-1 for n>=1; still a martingale for n>=1, not from S_0=0; a.s. limits survive; ES_n^- = ES_n^+ + 1, both tend to infinity.\nEntry 2: for 1/2<p<1 and constant fraction f in [0,1), growth rate g(f)=p log(1+f)+q log(1-f) has a unique zero f_c in (p-q,1); wealth tends to infinity below f_c and to 0 above it; treat f=f_c honestly.\nEntry 3: for a Levy measure K the jumps of size at most 1 up to time t>0 are absolutely summable a.s. iff the integral of |y| over 0<|y|<=1 is finite, and otherwise the sum is infinite a.s.; Gamma counterexample K(dy)=e^{-y}/y dy on y>0.\nRisks: a wrong correction is worse than the original, so every step is justified and named theorems have their hypotheses checked. Compiling proves nothing about the mathematics; review must re-derive it. Must build with both latexmk and tectonic."
-      },
-      {
-        "title": "Prove that Brownian paths are nowhere differentiable",
-        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
-        "plan": "Need: p.19 states that paths are nowhere alpha-Holder for alpha>1/2, in particular nowhere differentiable. The only argument, p.21, assumes |X_t-X_s|<=K|t-s|^alpha on an interval and contradicts the limit of quadratic sums. That excludes a uniform bound on an interval, not regularity at a single, possibly random, time. The statement is true; the student has no proof of it.\nDesign: append one entry, grade proof gap, in the existing format. Explain the gap with a deterministic function that is differentiable at one point but not alpha-Holder on any interval containing it, or an equally clear example. State and prove: for alpha in (1/2,1], a.s. there is no t>=0 with limsup_{h->0+} |X_{t+h}-X_t|/h^alpha finite. Take one coordinate, choose an integer m with m(alpha-1/2)>1, and work on t in [0,1). A bound with constant M near t forces m consecutive increments over grid intervals of length 1/n just after t to be at most 2M((m+2)/n)^alpha. By independence and the bounded normal density, the probability that this happens for some starting index is at most a constant times n^{1+m(1/2-alpha)}, which tends to 0. Take countable unions over M and unit time intervals. Deduce nowhere differentiability with alpha=1.\nAlso repair the interval argument: the quadratic sums converge in L2, so a.s. along a subsequence, and countably many rational intervals suffice.\nRisks: off-by-one errors in the grid, increments reaching past time 1, measurability of the exceptional set (contain it in a null event), and treating a random t as fixed."
-      }
-    ],
-    "head": "07d5132d6953f758b6a641449df2b2090f48b004",
-    "pr": 2
-  },
+  "batch": null,
   "drops": 0,
-  "wake": 2,
+  "wake": 0,
   "tests": "Passed · attempt 1",
-  "review": "Accepted · 07d5132d6953f758b6a641449df2b2090f48b004",
-  "blocker": "Pilot complete. Stop and start a new run to continue.",
+  "review": "PR 2 merged by owner",
+  "blocker": "",
   "rounds": 3,
   "lastAssessment": 3,
-  "ideas": 2,
+  "ideas": 0,
   "serial": 2,
   "pulls": [
     {
-      "number": 2
+      "number": 2,
+      "closed": "merged"
     }
   ],
-  "runId": "cec4cc7b-ed58-4850-a2a9-5fda79158c31",
-  "updated": "2026-12-29T23:51:41.082Z",
-  "afterAssessment": "plan"
+  "runId": "e9514e33-f39d-47ca-aa4a-c78131099d7f",
+  "updated": "2026-12-30T01:08:38.695Z",
+  "afterAssessment": "plan",
+  "lease": {
+    "id": "f0445f17-0a8e-41c6-ba3b-f4f12431f5f5",
+    "until": 1798595018698
+  },
+  "goalId": "40c4d0a8865170d08cf0ab0b9e2abd09af158424ec1a48018930b2907c199059",
+  "goal": "Work on the probability guide in source.pdf."
 }
