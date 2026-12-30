@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "plan",
+  "phase": "build",
   "direction": "Index timing book with a sealed holdout and trial ledger",
   "project": "equity-evidence-lab",
   "path": {
@@ -153,13 +153,13 @@
   },
   "drops": 0,
   "wake": 2,
-  "tests": "Passed · attempt 1",
-  "review": "Accepted · e72f1f6aea052c638ca5df1a7691ce5b950d1cfa",
+  "tests": "Not run",
+  "review": "Not requested",
   "blocker": "",
   "rounds": 18,
   "lastAssessment": 17,
   "ideas": 5,
-  "serial": 15,
+  "serial": 16,
   "pulls": [
     {
       "number": 2,
@@ -178,7 +178,7 @@
     }
   ],
   "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
-  "updated": "2026-12-30T22:47:42.000Z",
+  "updated": "2026-12-30T22:48:19.285Z",
   "afterAssessment": "plan",
   "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
   "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
@@ -190,6 +190,26 @@
   "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "lease": {
     "id": "32ce458e-16a5-42b6-a0e4-c7d97aaf1a6a",
-    "until": 1798672962000
-  }
+    "until": 1798672999286
+  },
+  "idea": {
+    "id": 16,
+    "title": "Test every result against a real cash rate instead of zero",
+    "plan": "Need: the deck admits that zero cash flatters rules less volatile than their constants (trend, volatility target, combination: the three shown as ahead) but says the effect is not measured. A judge will ask for the number.\nEvidence: the already pinned package arch 9.0.0 holds arch/data/frenchdata/frenchdata.csv.gz (SHA-256 f23436727b01d879e1372e3ee277514b0962a23d2b158f1aee6a402a90994f52), monthly percent columns Mkt-RF, SMB, HML, RF, 1926-07 to 2018-11, from Ken French's library as its docstring states. Only RF is needed. It ends before the holdout.\nDesign: spread each month's RF evenly by compounding over that month's trading days in the price file. Excess daily return = weight x (index return - cash rate) - cost, which equals earning cash on the uninvested part and then subtracting cash. Recompute Sharpe, gap, 95% and Bonferroni intervals and Deflated Sharpe for all four rules and the combination against their constants, next to zero-cash figures on the same days to 2018-11-30. This is a sensitivity of configurations already in the ledger: same weights, no new trial, N stays 5, headline results stay as they are.\nDividends stay missing, so also give the steady dividend yield that would bring each gap back to its zero-cash value; this is arithmetic, not data.\nAlso fix open wording: README 'trail on Sharpe', both break-even costs of the combination; slide 11 'Net means'.\nRisks: percent units, month matching, partial months, look-ahead (weights do not use RF), crowded slides, stale 'not measured' prose. Holdout stays closed. Report whichever way it moves.",
+    "criteria": [
+      "The RF column is read from the pinned arch file after a SHA-256 check, never past 2018-12-31; source, column, dates and limits are stated in README and the data slide",
+      "Tests on a small sample check by hand the percent-to-daily conversion within a month and the excess return formula with cost, and show it equals cash on the uninvested part minus the cash rate",
+      "run.py computes for all four rules and the combination, against their constants, zero-cash and cash-rate Sharpe gaps on identical days to 2018-11-30, with 95% and Bonferroni intervals and Deflated Sharpe",
+      "Weights, headline results and all ledger rows are unchanged, N stays 5, and the text says why this is a sensitivity and not a new trial",
+      "The steady dividend yield that would return each gap to its zero-cash value is computed by script, tested by substituting it back, and labelled as arithmetic, not measured dividends",
+      "A slide shows the comparison for all rules and says plainly which leads shrink or grow and whether any conclusion changes; the old 'not measured' statement is updated everywhere it is no longer true",
+      "README says the two weak rules trail on Sharpe and gives both break-even costs of the combination; the slide note 'Net means after 5 bps' is made unambiguous",
+      "Every number and verbal claim in slides and README matches the regenerated results; the deck has at most 18 slides with no overflowing or crowded-out content"
+    ],
+    "difficulty": "hard",
+    "attempt": 0,
+    "failures": 0,
+    "base": "e72f1f6aea052c638ca5df1a7691ce5b950d1cfa"
+  },
+  "work": "/tmp/nightdesk-build-flYxW4"
 }
