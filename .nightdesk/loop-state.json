@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "plan",
+  "phase": "build",
   "direction": "Index timing book with a sealed holdout and trial ledger",
   "project": "equity-evidence-lab",
   "path": {
@@ -75,13 +75,13 @@
   },
   "drops": 0,
   "wake": 1,
-  "tests": "Passed · attempt 3",
-  "review": "Accepted · 21235e81eed8f051d1a11739603847844eec074d",
+  "tests": "Not run",
+  "review": "Not requested",
   "blocker": "",
   "rounds": 13,
   "lastAssessment": 11,
   "ideas": 1,
-  "serial": 11,
+  "serial": 12,
   "pulls": [
     {
       "number": 2,
@@ -100,7 +100,7 @@
     }
   ],
   "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
-  "updated": "2026-12-30T20:35:28.704Z",
+  "updated": "2026-12-30T20:36:48.619Z",
   "afterAssessment": "plan",
   "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
   "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
@@ -112,6 +112,26 @@
   "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "lease": {
     "id": "6d555e54-8516-4b2d-882b-f7bfad15a84f",
-    "until": 1798665028705
-  }
+    "until": 1798665108620
+  },
+  "idea": {
+    "id": 12,
+    "title": "Two published rules: turn of the month and short-term index reversal",
+    "plan": "Need: one trend rule is no portfolio; the judge wants varied ideas, fixed before testing. Add two long/flat rules to the same engine, days and costs, one variant each, run once and kept whatever the result.\nA. Turn of the month: be invested for the returns of the last trading day of a month and the first three of the next. Trade early enough for the existing lag, using the exchange calendar (public in advance; here read from the file's dates; say so).\nB. Reversal: at close t, long if 4r(t)+3r(t-1)+2r(t-2)+r(t-3)<0, else flat, through the usual lag. Our long/flat adaptation, not the paper's long/short rule.\nSources, seen only as abstracts or search results: Lakonishok, Smidt, Are Seasonal Anomalies Real? A Ninety-Year Perspective, Review of Financial Studies 1(4), 1988, https://econbiz.de/Record/are-seasonal-anomalies-real-a-ninety-year-perspective-lakonishok-josef/10005564131; McConnell, Xu, Equity Returns at the Turn of the Month, Financial Analysts Journal 64(2), 2008 (US data 1926-2005), https://www.tandfonline.com/doi/abs/10.2469/faj.v64.n2.11; Baltussen, van Bekkum, Da, Indexing and Stock Market Serial Dependence Around the World, Journal of Financial Economics 132(1), 2019, https://personal.eur.nl/vanbekkum/2018%20JFE%20BaltussenVanBekkumDa.pdf.\nEach rule is compared with constant exposure at its own average. Show daily correlations and break-even cost. Hindsight: papers 2 and 3 used years in our sample, so choosing these rules is not blind. No tuning, no combination, no deflated Sharpe yet. Also fix four small review notes. Risks: calendar off by one, high reversal costs, too many slide numbers.",
+    "criteria": [
+      "Both rules follow the plan's definitions, and hand-written tests with explicit dates and prices show which days earn returns, including a month end, a short month and the execution lag.",
+      "All three rules start on the same day and show return, volatility, Sharpe, drawdown, exposure and turnover at 5 bps, plus Sharpe or return at 0, 10 and 20 bps, each beside constant exposure at its own average.",
+      "The no-look-ahead test covers all three rules with later prices multiplied by 1e6 and 1e-6, and fails if any moving average or return signal reads one day ahead.",
+      "The ledger adds exactly one trial row per new rule and one row per new benchmark; no other variant was run, and the slides state the number of trials.",
+      "The slides show pairwise daily correlations of the three rules' net returns and each rule's break-even cost against its constant exposure, defined in words, all written by script.",
+      "The slides cite the three papers, say the reversal rule is an adaptation, say which papers used years inside the sample, and say the exchange calendar is assumed known in advance.",
+      "The slides say the largest source difference was first reached on 5 December 2014, and tests without the full data catch a changed month in wealth.csv and a whole-number result typed into main.tex.",
+      "Each slide statement about a rule beating or trailing says against what, over which period and at which cost, agrees with the committed results, and no edge is claimed."
+    ],
+    "difficulty": "hard",
+    "attempt": 0,
+    "failures": 0,
+    "base": "21235e81eed8f051d1a11739603847844eec074d"
+  },
+  "work": "/tmp/nightdesk-build-zNoWyH"
 }

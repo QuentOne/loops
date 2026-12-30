@@ -1,0 +1,16 @@
+Index timing book with a sealed holdout and trial ledger
+Two published rules: turn of the month and short-term index reversal
+Need: one trend rule is no portfolio; the judge wants varied ideas, fixed before testing. Add two long/flat rules to the same engine, days and costs, one variant each, run once and kept whatever the result.
+A. Turn of the month: be invested for the returns of the last trading day of a month and the first three of the next. Trade early enough for the existing lag, using the exchange calendar (public in advance; here read from the file's dates; say so).
+B. Reversal: at close t, long if 4r(t)+3r(t-1)+2r(t-2)+r(t-3)<0, else flat, through the usual lag. Our long/flat adaptation, not the paper's long/short rule.
+Sources, seen only as abstracts or search results: Lakonishok, Smidt, Are Seasonal Anomalies Real? A Ninety-Year Perspective, Review of Financial Studies 1(4), 1988, https://econbiz.de/Record/are-seasonal-anomalies-real-a-ninety-year-perspective-lakonishok-josef/10005564131; McConnell, Xu, Equity Returns at the Turn of the Month, Financial Analysts Journal 64(2), 2008 (US data 1926-2005), https://www.tandfonline.com/doi/abs/10.2469/faj.v64.n2.11; Baltussen, van Bekkum, Da, Indexing and Stock Market Serial Dependence Around the World, Journal of Financial Economics 132(1), 2019, https://personal.eur.nl/vanbekkum/2018%20JFE%20BaltussenVanBekkumDa.pdf.
+Each rule is compared with constant exposure at its own average. Show daily correlations and break-even cost. Hindsight: papers 2 and 3 used years in our sample, so choosing these rules is not blind. No tuning, no combination, no deflated Sharpe yet. Also fix four small review notes. Risks: calendar off by one, high reversal costs, too many slide numbers.
+- Both rules follow the plan's definitions, and hand-written tests with explicit dates and prices show which days earn returns, including a month end, a short month and the execution lag.
+- All three rules start on the same day and show return, volatility, Sharpe, drawdown, exposure and turnover at 5 bps, plus Sharpe or return at 0, 10 and 20 bps, each beside constant exposure at its own average.
+- The no-look-ahead test covers all three rules with later prices multiplied by 1e6 and 1e-6, and fails if any moving average or return signal reads one day ahead.
+- The ledger adds exactly one trial row per new rule and one row per new benchmark; no other variant was run, and the slides state the number of trials.
+- The slides show pairwise daily correlations of the three rules' net returns and each rule's break-even cost against its constant exposure, defined in words, all written by script.
+- The slides cite the three papers, say the reversal rule is an adaptation, say which papers used years inside the sample, and say the exchange calendar is assumed known in advance.
+- The slides say the largest source difference was first reached on 5 December 2014, and tests without the full data catch a changed month in wealth.csv and a whole-number result typed into main.tex.
+- Each slide statement about a rule beating or trailing says against what, over which period and at which cost, agrees with the committed results, and no edge is claimed.
+Base: 21235e81eed8f051d1a11739603847844eec074d
