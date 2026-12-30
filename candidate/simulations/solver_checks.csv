@@ -1,8 +1,0 @@
-check,h,value
-heat_max_error,0.001,2.22e-16
-cubic_order_t0.1,0.00125,1.943
-cubic_order_t0.1,0.000625,1.986
-cubic_order_t0.1,0.0003125,1.997
-cubic_order_t1,0.00125,1.945
-cubic_order_t1,0.000625,1.986
-cubic_order_t1,0.0003125,1.997

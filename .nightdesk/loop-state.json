@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
     "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
     "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 5
+    "accepted": 6
   },
   "paths": [
     {
@@ -133,10 +133,25 @@
         ],
         "at": "2026-12-30T18:37:39.022Z",
         "summary": "The essay now has its first simulations, with two figures anyone can regenerate with one command in about two minutes. One figure shows how a reaction-diffusion equation evolves. The other shows, for the heat equation, that the starting state is recovered much better when measurements begin at time zero than when they begin slightly later. The numerical method is checked automatically. The text says plainly that these are illustrations for one example, not proof."
+      },
+      {
+        "title": "The same stability method for a second unknown: the absorption potential",
+        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+        "criteria": 7,
+        "attempts": 1,
+        "unchecked": [
+          "The paper was not compiled in this review (read-only tools). That there are no undefined references was judged by reading labels and citation keys, not from a LaTeX log.",
+          "The simulation script was not run. That it reproduces the committed CSV files, and the claim that the observed order is lower at larger steps, were not tested.",
+          "Kekkonen (2022) was not opened. Its rates and assumptions, and how they relate to the new lower bound, remain unconfirmed, as the paper itself says.",
+          "The other literature descriptions, and the external facts quoted from the literature in the earlier sections, were not checked against sources.",
+          "Whether the lower bounds for the potential can be attained is open; the paper says so and proves no upper bound.",
+          "The description of Kekkonen (2022), including what its abstract reports, and its bibliographic data were not compared with the source, because network use is not allowed. The text itself marks the rates and assumptions as unconfirmed."
+        ],
+        "at": "2026-12-30T18:47:00.276Z"
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
-    "head": "75516cb3b64c7082a261aeda9134353d351a1acf",
+    "head": "fb23d927884c3ef209a436fed0ff62c011bcb9b9",
     "overview": "This batch builds the theoretical core of the essay: it proves how fast the Bayesian method recovers the starting state of a reaction-diffusion equation from noisy data, and that no method can be faster when that state is smooth enough. It compares this with five recent papers, seen only through abstracts and search excerpts, and shows for the heat equation, by proof and by a reproducible simulation, why measuring from the very beginning matters. Unknown coefficients, sampling algorithms and systems of equations are still to come.",
     "pr": 15,
     "document": 3
@@ -144,9 +159,9 @@
   "drops": 0,
   "wake": 2,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for both reviewers",
+  "review": "Accepted · fb23d927884c3ef209a436fed0ff62c011bcb9b9",
   "blocker": "",
-  "rounds": 10,
+  "rounds": 11,
   "lastAssessment": 8,
   "ideas": 5,
   "serial": 10,
@@ -164,7 +179,7 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T18:42:41.300Z",
+  "updated": "2026-12-30T18:47:00.276Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
@@ -176,9 +191,9 @@
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "9d25f4e6-f8b0-4f8e-85a6-af131cca8fe6",
-    "until": 1798658261300
+    "until": 1798658520276
   },
-  "pdf": "/tmp/nightdesk-pdf-xVNdUz/main.pdf",
+  "pdf": "/tmp/nightdesk-pdf-BcWvTw/main.pdf",
   "idea": {
     "id": 10,
     "title": "The same stability method for a second unknown: the absorption potential",
@@ -197,6 +212,7 @@
     "base": "75516cb3b64c7082a261aeda9134353d351a1acf",
     "tree": "5a4a928f50d1a55d31d824dbd4b208b74e0f066e",
     "head": "fb23d927884c3ef209a436fed0ff62c011bcb9b9",
-    "pdf": "/tmp/nightdesk-pdf-BcWvTw/main.pdf"
+    "pdf": "/tmp/nightdesk-pdf-BcWvTw/main.pdf",
+    "verdict": "accept"
   }
 }
