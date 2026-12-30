@@ -39,6 +39,13 @@ Give `begin` and `test` a 10-minute command timeout. Pass JSON via stdin with a
 single-quoted heredoc delimiter, never shell-interpolated. Text fields hold up
 to 2,000 characters unless noted.
 
+**Effort.** A result can hold `agents`: the `effort`, and sometimes the `model`,
+for each agent in that phase. The owner asks you to pass exactly these values
+when you start that agent, so that simple work costs less and hard work gets more
+thought. Where no `model` is given, pass none. If a setting is not available,
+start the agent without it. Never choose other values yourself. Keep your own
+steps short too: do not redo an agent's work or repeat its report.
+
 **When to stop.** Finish this session if the result is stopped, busy, cooldown
 or paused, or has no lease. A result without a lease after a command means this
 start is done. Never bypass a check. If the controller rejects your JSON,
@@ -68,7 +75,13 @@ agents. Fewer good ideas beat many weak ones. Never add filler to stay busy.
   set, that many searches in a row found nothing: ask the explorer to look more
   widely, at neighbouring needs and other uses of what exists.
 - **plan** → `idea` with
-  `{"title":"short change","plan":"user need, evidence, design, risks","criteria":["observable, testable result"]}`.
+  `{"title":"short change","plan":"user need, evidence, design, risks","criteria":["observable, testable result"],"difficulty":"normal"}`.
+  Rate how hard the change is to get right, not how long it is. `easy`: wording,
+  layout or a small change that follows an existing pattern and would fail
+  visibly. `normal`: ordinary work with a clear design. `hard`: proofs,
+  calculations, algorithms, security, data that could be lost, or changes across
+  several connected parts. When in doubt choose the higher one. Each failed
+  attempt raises the effort by itself.
   One small change that moves the current path forward, building on what is
   already accepted. If it needs sources that are not in `files`, first have
   `nightdesk-explorer` find them, and put the title, authors, year and link of each

@@ -16,6 +16,14 @@ const chosenByLoop = 'Chosen by the loop after finishing its last goal.'
 const candidateDir = 'candidate'
 const documentPath = 'ai-workspace-packages/document.pdf'
 const roles = ['explorer', 'critic', 'builder', 'reviewer', 'checker']
+// Effort follows the difficulty of the idea. Judging never drops below medium, because
+// nobody checks the judges. Without a model, an agent uses the one in its own file.
+const levels = ['easy', 'normal', 'hard']
+const effortFor = {
+  easy: { builder: { model: 'sonnet', effort: 'low' }, reviewer: { effort: 'medium' }, checker: { effort: 'medium' } },
+  normal: { builder: { model: 'sonnet', effort: 'medium' }, reviewer: { effort: 'medium' }, checker: { effort: 'high' } },
+  hard: { builder: { model: 'opus', effort: 'high' }, reviewer: { effort: 'high' }, checker: { effort: 'xhigh' } },
+}
 const ideasPerWake = 3, roundsPerAssessment = 3, dropAfter = 6
 const [action, repo, lease] = process.argv.slice(2)
 const check = (ok, why) => { if (!ok) throw new Error(why) }
@@ -202,6 +210,16 @@ function main() {
   const packages = 'ai-workspace-packages'
   const lesson = (kind, text) => append(`ai-workspace-skills/${kind}.md`, `- ${stamp()}: ${field(text, 700)}`)
   const tip = () => s.batch?.head ?? workHead
+  // Each failure shows that the idea was harder than it looked, so the next try gets one level more.
+  function agentSettings() {
+    if (s.phase === 'explore') return { explorer: { effort: s.quiet ? 'high' : 'medium' }, critic: { effort: 'medium' } }
+    if (s.phase === 'plan') return { explorer: { model: 'sonnet', effort: 'low' } } // Only looks up sources.
+    if (s.phase === 'assess') return { reviewer: { effort: 'high' }, explorer: { effort: 'medium' }, critic: { effort: 'medium' } }
+    if (!s.idea || !['build', 'review'].includes(s.phase)) return
+    const rated = Math.max(0, levels.indexOf(s.idea.difficulty ?? 'normal'))
+    const { builder, ...judges } = effortFor[levels[Math.min(rated + s.idea.failures, levels.length - 1)]]
+    return s.phase === 'build' ? { builder } : judges
+  }
   function save(release = false, refs, extra) {
     s.updated = stamp()
     if (release) delete s.lease
@@ -220,6 +238,8 @@ function main() {
       extract(tip(), dir)
       extra = { ...extra, files: dir }
     }
+    const agents = release ? undefined : agentSettings()
+    if (agents) extra = { ...extra, agents: Object.fromEntries(Object.entries(agents).map(([role, set]) => [`nightdesk-${role}`, set])) }
     // A long batch would fill the lead's context at every step.
     output({ ...s, ...(s.batch ? { batch: { ...s.batch, ideas: s.batch.ideas.map(i => i.title) } } : {}), ...extra })
   }
@@ -489,10 +509,15 @@ function main() {
   if (action === 'idea') {
     check(s.phase === 'plan' && !finishedPilot(), 'Not planning')
     check(Array.isArray(data.criteria) && data.criteria.length >= 1 && data.criteria.length <= 8, 'Provide 1–8 acceptance criteria')
+    // An older schedule prompt sends no rating.
+    const rating = data.difficulty ?? 'normal'
+    check(levels.includes(rating), 'Difficulty must be easy, normal or hard')
     // Problems found in the whole batch come first. Reviewers judge each one like any other criterion.
     const repairs = s.batch?.unresolved ? [] : (s.batch?.concerns ?? [])
     s.idea = { id: ++s.serial, title: field(data.title, 100), plan: field(data.plan),
       criteria: [...data.criteria.map(c => field(c, 300)), ...repairs.map(c => `Fixed: ${c}`)],
+      // A repair was missed by two reviewers once, so it is never easy.
+      difficulty: repairs.length && rating === 'easy' ? 'normal' : rating,
       attempt: 0, failures: 0, base: tip(), ...(repairs.length ? { repairs: true } : {}) }
     files[`${pkg()}/plan.md`] = `${s.direction}\n${s.idea.title}\n${s.idea.plan}\n${s.idea.criteria.map(c => `- ${c}`).join('\n')}\nBase: ${s.idea.base}`
     s.phase = 'build'
