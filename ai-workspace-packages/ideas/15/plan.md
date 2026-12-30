@@ -1,0 +1,16 @@
+Index timing book with a sealed holdout and trial ledger
+Combine the four fixed rules in one equal-weight portfolio and study what combining does
+Need: the goal asks how strategies combine; so far four separate rules exist. This is the last missing part of the path's measure.
+One combination, fixed before any run: the portfolio's target weight is the plain average of the four rules' target weights at each close. All four stay in, including the two behind. Equal weight is chosen because it estimates nothing; equal-risk weights would add a window and a second choice. It is one account, so opposite trades net before the 5 bps cost. Usual one-day lag, start day, constant-exposure benchmark, bootstrap, Bonferroni, Deflated Sharpe, drift-cost estimate. It is trial 5, so N=5 changes every corrected number. No leave-one-out or other weighting may be run: each would be another trial.
+Study, from active returns (rule minus its constant): their correlation matrix; average standalone active volatility against the combination's; each rule's share of the combination's gross active mean (additive, so no new trial); cost saved by netting. Say that the rules were known to be weak or strong before the combination was run, so it is not an independent confirmation, and that all four time one index.
+Also from the batch review: say trend and volatility targeting overlap; call 5 bps an assumption that the reversal verdict turns on; let the wealth chart cover all rules or state what it omits; README gives all rules evenly; say which way zero cash and missing dividends push the gaps, only where it can be shown.
+Risks: stale prose after N changes; a crowded deck. Merge or cut to stay at 18 slides. Holdout stays closed. Report a weak result plainly.
+- The combination's target weight is the plain average of the four fixed rules' target weights at each close; tests check a hand-worked example including netted turnover and cost, and that later prices never change earlier weights
+- The ledger has exactly 5 trials with one combination row and its constant-exposure benchmark, no old row removed, and N=5 feeds Bonferroni and the Deflated Sharpe Ratio
+- run.py regenerates all results including the combination's return, Sharpe, drawdown, turnover, cost, Sharpe-gap intervals, Deflated Sharpe and omitted drift cost; the holdout is never loaded
+- Script computes and tests active-return correlations, average standalone versus combined active volatility, each rule's additive share of gross active mean, and the cost saved by netting; the slides show them
+- Slides state the combination was fixed before its run but after the four single results were known, keeps the two weak rules, times only one index, and state its result plainly, weak or not
+- Slides say trend and volatility targeting overlap, with the figure; call 5 bps an assumption and say the reversal verdict depends on it; and the wealth chart covers all rules or states what it omits
+- README gives the four rules and the combination even coverage; slides or README state which way zero cash return and missing dividends push the Sharpe gaps, with a correct reason
+- Every number and verbal claim in slides and README matches the regenerated results after N changes to 5; the deck has at most 18 slides with no overflowing content
+Base: 07c18ff97d08ef24363c2e8cbe71f323dfe9fa08
