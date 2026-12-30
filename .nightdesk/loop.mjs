@@ -2,7 +2,7 @@
 // Only the operator's test command on the protected default branch runs in a shell.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, basename } from 'node:path'
 
@@ -21,15 +21,24 @@ const roles = ['explorer', 'critic', 'builder', 'reviewer', 'checker']
 const levels = ['easy', 'normal', 'hard']
 const effortFor = {
   easy: { builder: { model: 'sonnet', effort: 'low' }, reviewer: { effort: 'medium' }, checker: { effort: 'medium' } },
-  normal: { builder: { model: 'sonnet', effort: 'medium' }, reviewer: { effort: 'medium' }, checker: { effort: 'high' } },
-  hard: { builder: { model: 'opus', effort: 'high' }, reviewer: { effort: 'high' }, checker: { effort: 'xhigh' } },
+  normal: { builder: { model: 'sonnet', effort: 'medium' }, reviewer: { effort: 'medium' }, checker: { effort: 'medium' } },
+  hard: { builder: { model: 'opus', effort: 'high' }, reviewer: { effort: 'high' }, checker: { effort: 'high' } },
 }
 const ideasPerWake = 3, roundsPerAssessment = 3, dropAfter = 6
+// Above this size, the check of a whole batch reads in full only what is new since the last one.
+const longDiff = 60000
 const [action, repo, lease] = process.argv.slice(2)
 const check = (ok, why) => { if (!ok) throw new Error(why) }
 const json = value => JSON.stringify(value, null, 2)
 const stamp = () => new Date().toISOString()
-const output = value => console.log(json(value))
+// Everything printed stays in the lead's context for the rest of the start, so print little, without indentation.
+const output = value => console.log(JSON.stringify(value))
+// The latest part of a text, from the start of a line.
+const tail = (text, limit) => text.length <= limit ? text : text.slice(-limit).replace(/^[^\n]*\n/, '')
+// Agents read these files with a tool that can cut very long lines.
+const sheet = parts => Object.entries(parts).filter(([, v]) => v != null && v.length !== 0)
+  .map(([name, v]) => `## ${name}\n${Array.isArray(v) ? v.map((x, i) => `${i + 1}. ${x}`).join('\n') : v}`)
+  .join('\n\n').replace(/([^\n]{1000,1500}) /g, '$1\n') + '\n'
 const sha = value => /^[a-f0-9]{40}$/.test(value)
 const clean = text => String(text).replace(/\b(?:gh[pousr]_|github_pat_|sk-)[\w-]+/g, '[removed]')
   .replace(/(?:password|token|secret|api[_-]?key)\s*[:=]\s*\S+/gi, '[removed]')
@@ -212,13 +221,69 @@ function main() {
   const tip = () => s.batch?.head ?? workHead
   // Each failure shows that the idea was harder than it looked, so the next try gets one level more.
   function agentSettings() {
-    if (s.phase === 'explore') return { explorer: { effort: s.quiet ? 'high' : 'medium' }, critic: { effort: 'medium' } }
+    if (s.phase === 'explore') return { explorer: { effort: 'medium' }, critic: { effort: 'medium' } }
     if (s.phase === 'plan') return { explorer: { model: 'sonnet', effort: 'low' } } // Only looks up sources.
     if (s.phase === 'assess') return { reviewer: { effort: 'high' }, explorer: { effort: 'medium' }, critic: { effort: 'medium' } }
     if (!s.idea || !['build', 'review'].includes(s.phase)) return
     const rated = Math.max(0, levels.indexOf(s.idea.difficulty ?? 'normal'))
     const { builder, ...judges } = effortFor[levels[Math.min(rated + s.idea.failures, levels.length - 1)]]
     return s.phase === 'build' ? { builder } : judges
+  }
+  const lessons = limit => ['ideas', 'building', 'testing'].map(k => tail(read(`ai-workspace-skills/${k}.md`), limit))
+  const logFile = () => join(tmpdir(), `nightdesk-log-${basename(s.lease.id)}.txt`)
+  // What the builder must fix: the latest review, without what was fine, and the output of the last failed test.
+  function feedbackForBuilder() {
+    let review = ''
+    for (let n = s.idea.attempt; n > 0 && !review; n--) review = read(`${pkg()}/review-${n}.md`)
+    return {
+      'Latest review': review.split(/\n(?=- |By the )/).filter(x => !/^- (Met|Not checked):/.test(x)).join('\n'),
+      'Output of the last failed test': existsSync(logFile()) ? readFileSync(logFile(), 'utf8') : '',
+    }
+  }
+  // One file per agent, so the lead passes on a path instead of writing the same text again.
+  function taskFiles({ files: folder, candidate, wholeBatch }) {
+    const dir = mkdtempSync(join(tmpdir(), 'nightdesk-tasks-'))
+    const put = (role, parts) => {
+      const path = join(dir, `${role}.md`)
+      writeFileSync(path, sheet(parts))
+      return [`nightdesk-${role}`, path]
+    }
+    const goal = { Goal: s.goal, "Owner's topic": s.topic === s.goal ? '' : s.topic }
+    const about = { ...goal, 'Project brief': read(`${packages}/PROJECT.md`) }
+    const scouts = code => [
+      put('explorer', { ...about, 'Project files': code, 'Searches in a row that found nothing': s.quiet ? String(s.quiet) : '',
+        Lessons: lessons(3000).filter(Boolean), 'Past directions': tail(read(`${packages}/PAST-DIRECTIONS.md`), 5000),
+        'Known paths': s.paths.map(p => [`${p.title} (${p.status}${p.slug ? `, new: ${p.slug}` : ''})`,
+          ...(p.status === 'saved' ? [p.why, `First step: ${p.firstStep}`] : []), p.reason].filter(Boolean).join(' · ')) }),
+      put('critic', { ...about, 'Project files': code, 'Known paths': s.paths.map(p => `${p.title} (${p.status})`) }),
+    ]
+    if (s.phase === 'explore') return scouts(folder)
+    if (s.phase === 'build') return [put('builder', { ...about, 'Work folder': s.work, 'Project folder': s.project && `projects/${s.project}/`,
+      Change: s.idea.title, Plan: s.idea.plan, 'Acceptance criteria': s.idea.criteria, ...feedbackForBuilder() })]
+    // The judges get no brief: it can hold the lead's opinion of this change.
+    if (s.phase === 'review') return ['reviewer', 'checker'].map(role => put(role, { ...goal, SHA: candidate.sha,
+      'Code folder': role === 'checker' ? candidate.check : candidate.code, 'Diff file': candidate.diff, 'Acceptance criteria': s.idea.criteria }))
+    if (s.phase === 'assess') return [
+      ...(wholeBatch ? [put('reviewer', { Task: 'Whole-batch check', ...goal, SHA: wholeBatch.sha, 'Code folder': wholeBatch.code, 'Diff file': wholeBatch.diff,
+        'New since the last whole-batch check': wholeBatch.recent, Ideas: s.batch.ideas.slice(-40).map(i => `${i.title} (${i.path}): ${i.summary ?? ''}`) })] : []),
+      ...scouts(wholeBatch?.code ?? folder),
+    ]
+  }
+  // The state file holds everything. The lead only sees what its next step needs; the rest it wrote itself or `begin` gave it.
+  function report(extra) {
+    const { phase, lease, direction, project, target, rounds, ideas, quiet, tests, review, blocker, retryAt, work, batch, idea, path } = s
+    const start = action === 'begin'
+    output({
+      phase, lease: lease && { id: lease.id }, blocker: blocker || undefined, retryAt, direction, project: project || undefined, rounds, ideas, quiet, tests, review, work,
+      ...(start ? { target, path } : {}),
+      ...(start || action === 'finish' ? { goal: s.goal, topic: s.topic === s.goal ? undefined : s.topic } : {}),
+      ...(lease && phase === 'explore' ? { paths: s.paths.map(({ title, status }) => ({ title, status })) } : {}),
+      idea: idea && (start ? { title: idea.title, plan: idea.plan, criteria: idea.criteria, base: idea.base, attempt: idea.attempt, failures: idea.failures }
+        : { title: idea.title, attempt: idea.attempt, failures: idea.failures }),
+      batch: batch && { pr: batch.pr, concerns: batch.concerns, unresolved: batch.unresolved,
+        ...(start ? { overview: batch.overview, ideas: batch.ideas.slice(-40).map(i => i.title) } : { count: batch.ideas.length }) },
+      ...extra,
+    })
   }
   function save(release = false, refs, extra) {
     s.updated = stamp()
@@ -233,15 +298,16 @@ function main() {
     files[statePath] = json(s)
     checkpoint(branchHead, files, { ...refs, candidate: s.idea?.verdict === 'accept' ? undefined : s.idea?.tree })
     // The checkout may hold another task, or miss accepted work. Planning needs the real files.
-    if (!release && ['explore', 'plan'].includes(s.phase)) {
+    if (!release && (['explore', 'plan'].includes(s.phase) || (s.phase === 'assess' && !extra?.wholeBatch))) {
       const dir = join(mkdtempSync(join(tmpdir(), 'nightdesk-files-')), 'files')
       extract(tip(), dir)
       extra = { ...extra, files: dir }
     }
     const agents = release ? undefined : agentSettings()
     if (agents) extra = { ...extra, agents: Object.fromEntries(Object.entries(agents).map(([role, set]) => [`nightdesk-${role}`, set])) }
-    // A long batch would fill the lead's context at every step.
-    output({ ...s, ...(s.batch ? { batch: { ...s.batch, ideas: s.batch.ideas.map(i => i.title) } } : {}), ...extra })
+    const tasks = release ? undefined : taskFiles(extra ?? {})
+    if (tasks) extra = { ...extra, tasks: Object.fromEntries(tasks) }
+    report(extra)
   }
   function pause(reason, refs) { s.blocker = reason; save(true, refs) }
   function finishedPilot() { return control.maxIdeas && s.ideas >= control.maxIdeas && ['plan', 'explore'].includes(s.phase) }
@@ -266,7 +332,7 @@ function main() {
     extract(s.idea.head, code)
     extract(s.idea.head, join(dir, 'check'))
     git('diff', '--no-ext-diff', `--output=${diff}`, s.idea.base, s.idea.head)
-    return { candidate: { sha: s.idea.head, code, check: join(dir, 'check'), diff, criteria: s.idea.criteria } }
+    return { candidate: { sha: s.idea.head, code, check: join(dir, 'check'), diff } }
   }
   // Everything the owner has not accepted yet, judged as one piece of work.
   function batchFiles() {
@@ -275,7 +341,13 @@ function main() {
     const code = join(dir, 'code'), diff = join(dir, 'change.diff')
     extract(s.batch.head, code)
     git('diff', '--no-ext-diff', `--output=${diff}`, git('merge-base', workHead, s.batch.head), s.batch.head)
-    return { wholeBatch: { sha: s.batch.head, code, diff, ideas: s.batch.ideas.slice(-40).map(i => ({ title: i.title, path: i.path, summary: i.summary })) } }
+    // An open batch keeps growing, and each check would otherwise read all of it again.
+    let recent
+    if (lstatSync(diff).size > longDiff && sha(s.batch.checked) && contains(s.batch.head, s.batch.checked)) {
+      recent = join(dir, 'recent.diff')
+      git('diff', '--no-ext-diff', `--output=${recent}`, s.batch.checked, s.batch.head)
+    }
+    return { wholeBatch: { sha: s.batch.head, code, diff, recent } }
   }
   function readFindings(list) {
     check(Array.isArray(list) && list.length <= 20, 'Provide at most 20 findings')
@@ -386,7 +458,7 @@ function main() {
     if (newSteer && s.phase === 'paused') s.phase = 'explore'
     if (Date.parse(s.retryAt) > Date.now()) return output({ phase: 'cooldown', retryAt: s.retryAt })
     delete s.retryAt
-    if (s.phase === 'paused' || finishedPilot()) return output(s)
+    if (s.phase === 'paused' || finishedPilot()) return report()
     if (git('rev-parse', '--is-shallow-repository') === 'true') git('fetch', '--quiet', '--no-tags', '--unshallow', 'origin')
     s.lease = { id: randomUUID(), until: 0 }
     s.blocker = ''
@@ -457,10 +529,10 @@ function main() {
       }
     }
     if (s.phase === 'build' || (s.phase === 'assess' && s.afterAssessment === 'build')) prepareWorktree()
-    const context = Object.fromEntries(['PROJECT.md', 'DIRECTION.md', 'ASSESSMENT.md', 'PAST-DIRECTIONS.md'].map(name => [name, read(`${packages}/${name}`).slice(-5000)]))
-    const skills = ['ideas', 'building', 'testing'].map(k => read(`ai-workspace-skills/${k}.md`).slice(-3000))
-    const current = s.idea ? git('ls-tree', '-r', '--name-only', branchHead, '--', pkg()).split('\n').filter(Boolean).slice(-12) : []
-    save(false, refs, { testCommand: config.test, context, skills, package: Object.fromEntries(current.map(p => [p, read(p)])),
+    // The rest is in the task files, and the direction is in `path`.
+    const context = { brief: tail(read(`${packages}/PROJECT.md`), 4000), assessment: ['plan', 'assess'].includes(s.phase) ? tail(read(`${packages}/ASSESSMENT.md`), 2000) : undefined }
+    save(false, refs, { testCommand: config.test, ...context, lessons: lessons(1500).filter(Boolean),
+      ...(s.phase === 'context' ? { lastReview: read(`${pkg()}/review-${s.idea.attempt}.md`) || undefined } : {}),
       ...(s.phase === 'review' ? reviewFiles() : s.phase === 'assess' ? batchFiles() : {}) })
     return
   }
@@ -522,6 +594,7 @@ function main() {
     files[`${pkg()}/plan.md`] = `${s.direction}\n${s.idea.title}\n${s.idea.plan}\n${s.idea.criteria.map(c => `- ${c}`).join('\n')}\nBase: ${s.idea.base}`
     s.phase = 'build'
     s.tests = 'Not run'; s.review = 'Not requested'
+    rmSync(logFile(), { force: true })
     prepareWorktree()
     return save()
   }
@@ -535,8 +608,11 @@ function main() {
     if (!result.passed) {
       s.idea.verdict = 'failed'
       s.phase = 'context'
-      return save(false, undefined, { diagnostic: result.diagnostic })
+      // Kept on this machine only: test output can hold private details.
+      writeFileSync(logFile(), result.diagnostic)
+      return save(false, undefined, { diagnostic: result.diagnostic.slice(-1000) })
     }
+    rmSync(logFile(), { force: true })
     s.idea.tree = result.tree
     s.idea.head = commit(result.tree, [s.idea.base], s.idea.title)
     s.idea.pdf = result.pdf
@@ -629,6 +705,7 @@ function main() {
     // Checked before anything changes. Null means that nothing worthwhile is left.
     const next = data.decision === 'finished' && data.next !== null ? { goal: field(data.next?.goal, 1500), why: field(data.next?.why, 1500) } : null
     if (s.batch) {
+      s.batch.checked = s.batch.head
       delete s.batch.unresolved
       if (concerns.length) s.batch.concerns = concerns
       else delete s.batch.concerns
