@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "plan",
+  "phase": "build",
   "direction": "Index timing book with a sealed holdout and trial ledger",
   "project": "equity-evidence-lab",
   "path": {
@@ -172,13 +172,13 @@
   },
   "drops": 0,
   "wake": 0,
-  "tests": "Passed · attempt 1",
-  "review": "Accepted · 0badebea556459e88efc0b2a9ed5283161e9c54a",
+  "tests": "Not run",
+  "review": "Not requested",
   "blocker": "",
   "rounds": 19,
   "lastAssessment": 17,
   "ideas": 6,
-  "serial": 16,
+  "serial": 17,
   "pulls": [
     {
       "number": 2,
@@ -197,7 +197,7 @@
     }
   ],
   "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
-  "updated": "2026-12-30T23:08:40.269Z",
+  "updated": "2026-12-30T23:09:23.821Z",
   "afterAssessment": "plan",
   "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
   "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
@@ -209,6 +209,26 @@
   "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "lease": {
     "id": "6c0e3cbe-f58c-462f-8760-3e40c84ebd86",
-    "until": 1798674220273
-  }
+    "until": 1798674263822
+  },
+  "idea": {
+    "id": 17,
+    "title": "Measure how much wrong trade timing would distort the price-based rules",
+    "plan": "User need: a sceptical judge is told the backtest trades one close after the decision, but not how much that control matters. Evidence: backtest() in lab/engine.py uses shift(EXECUTION_LAG + 1); no result shows the effect of a shorter delay. Design: for the three rules that decide from prices (200-day trend, reversal, volatility target) rerun the same fixed weights at 5 bps with two labelled wrong timings: trade at the deciding close (earns t to t+1), and look-ahead (earns t-1 to t). Compare on the same headline days with the correct run and the matched constant. Leave out turn of the month, which decides from the calendar with the delay built in, and the combination that contains it; say why. Register these six runs in the ledger with a new role, diagnostic, outside N, because they can never be chosen; disclose this. Show a small generated table on the existing timing slide (keep the 18-frame limit, keep the calendar caveat and all other facts somewhere in the deck) and in the README. Also fix two open wording gaps: the cash slide must say the volatility target's mean daily return is slightly below its constant's on those days, and the reversal's 3.5 bps break-even must be said to assume zero cash. Risks: a flawed figure read as a result; wording that predicts instead of reporting (look-ahead need not flatter a reversal rule); crowded slides. No rule, setting or holdout use may change.",
+    "criteria": [
+      "For trend, reversal and volatility target, results hold return and Sharpe at 5 bps under the correct delay, trading at the deciding close, and look-ahead, all on the same headline days; run.py writes them.",
+      "A test with a hand-worked price example shows which daily return each of the three timings earns, and fails if any two timings are swapped.",
+      "The default backtest and all headline figures of the four rules and the combination are unchanged; performance.csv and wealth.csv contain no wrongly timed run.",
+      "The ledger holds six diagnostic rows, one per rule and wrong timing, with their real execution lag; the trial count stays 5, and slides and README say diagnostics are outside N and why.",
+      "The timing slide shows the comparison in a table whose numbers are generated by run.py, labels both wrong timings as errors and not results, and says why the turn of the month and the combination are left out.",
+      "Every verbal claim about the size or direction of the timing effect in slides and README agrees with the results, and a test checks this.",
+      "The cash slide says the volatility target's average daily return is slightly below its constant's on those days, and the slides and README say the reversal's break-even cost of about 3.5 bps assumes cash earns zero.",
+      "The deck stays within 18 frames with no overfull boxes, and no source, limit or caveat stated before is lost from both the slides and the README."
+    ],
+    "difficulty": "normal",
+    "attempt": 0,
+    "failures": 0,
+    "base": "0badebea556459e88efc0b2a9ed5283161e9c54a"
+  },
+  "work": "/tmp/nightdesk-build-CMW2J8"
 }
