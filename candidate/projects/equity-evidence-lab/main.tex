@@ -1,4 +1,5 @@
-% Every result on these slides is a macro from results/numbers.tex, written by run.py.
+% Every result in the text and tables is a macro from results/numbers.tex, and the
+% chart reads results/wealth.csv. run.py writes both.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -26,28 +27,28 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{The rule smoothed the ride; it has not shown an edge}
+\begin{frame}{The rule had lower volatility and drawdown; it has not shown an edge}
   \begin{itemize}\setlength{\itemsep}{0.8em}
     \item \textbf{Question.} Does holding the index only while it is above its
       200-day average beat simply holding less of it?
-    \item \textbf{Result.} After \BaseCost~bps costs the rule returned \RuleReturn{} a
-      year, against \HoldReturn{} for buy and hold. Its Sharpe ratio was
-      \RuleSharpe, against \ConstantSharpe{} for a constant position of the same
-      average size.
-    \item \textbf{Strength.} That Sharpe gap has a t-statistic of about \SharpeGapT{}
-      even if days are treated as independent. Chance alone could easily produce it.
+    \item \textbf{Result.} From \FirstReturnDay{} to \LastReturnDay, after
+      \BaseCost~bps costs, the rule returned \RuleReturn{} a year, against \HoldReturn{}
+      for buy and hold. Its Sharpe ratio was \RuleSharpe, against \ConstantSharpe{} for a
+      constant position of the same average size.
+    \item \textbf{Strength.} That Sharpe gap has a t-statistic of about \SharpeGapT,
+      treating days as independent and normal. Chance alone could easily produce it.
     \item \textbf{Purpose.} This tests the data and the engine before any further
       rule is tried. It is not a trading proposal.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Two files agree on the prices, and 2019--2022 stays sealed}
+\begin{frame}{Two example files agree on 1999--2018 closes; later rows are dropped}
   \small
   \begin{tabular}{@{}llll@{}}
     \toprule
     PyPI package & Series & Dates in file & Use \\
     \midrule
-    skfolio \SkfolioVersion & S\&P 500 close & 2 Jan 1990 -- 28 Dec 2022 & All results, to end of 2018 \\
+    skfolio \SkfolioVersion & S\&P 500 close & 2 Jan 1990 -- 28 Dec 2022 & All backtests, to end of 2018 \\
     arch \ArchVersion & S\&P 500 close & 4 Jan 1999 -- 31 Dec 2018 & Cross-check only \\
     \bottomrule
   \end{tabular}
@@ -55,15 +56,18 @@
   \begin{itemize}\setlength{\itemsep}{0.5em}
     \item \textbf{Match, 1999--2018.} \CommonDays{} shared days and \UnmatchedDays{}
       days in only one file. The largest close difference is \MaxGapPoints{} index
-      points (\MaxGapDate); no difference exceeds \MaxGapBps~bps.
+      points (\MaxGapDate). The largest relative difference is \MaxGapBps~bps.
     \item \textbf{What that proves.} The copies are consistent. They may share an
       original source, and 1990--1998 has no second file to check it.
+    \item \textbf{Not authoritative.} skfolio calls its file stale data ``solely for
+      testing and example purposes'', not to be relied on as market data. Neither package
+      names the original source.
     \item \textbf{Seal.} The loader drops every row after 31 December 2018 by its
       date, before reading its price.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Each decision waits a full day before it is traded}
+\begin{frame}{Each decision is traded one close later}
   \centering
   \begin{tikzpicture}[x=3.6cm,>=stealth]
     \draw[thick] (0,0) -- (2.35,0);
@@ -86,7 +90,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{The rule gave up return and more than halved the worst loss}
+\begin{frame}{Against buy and hold, the rule returned less and more than halved the worst drawdown}
   \small
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -97,41 +101,66 @@
   \end{tabular}
   \normalsize\vspace{0.8em}
   \begin{itemize}\setlength{\itemsep}{0.5em}
-    \item The constant position holds \RuleExposure{} of the index every day. That
-      average is known only in \textbf{hindsight}, so it is a yardstick, not a strategy.
-    \item Its daily rebalancing is not charged, which slightly favours it over the rule.
+    \item The constant position holds the rule's average exposure, \RuleExposure, every
+      day. That average is known only in \textbf{hindsight}, so it is a yardstick, not a strategy.
+    \item Its daily rebalancing is neither charged nor counted as turnover, which slightly
+      favours it over the rule.
   \end{itemize}
   \vspace{0.5em}
   \smallprint{Return is compound and annual, with 252 days a year. Sharpe is the mean daily
     return over its standard deviation, times $\sqrt{252}$, with no cash rate
-    subtracted. Turnover is the sum of absolute weight changes per year.}
+    subtracted. Turnover is the sum of absolute weight changes per year.
+    Drawdown uses daily closes.}
 \end{frame}
 
-\begin{frame}{The rule gained in two bear markets and lagged the rest of the time}
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[width=0.98\textwidth,height=0.66\textheight,ymode=log,
-      xmin=1990.5,xmax=2019,ymin=0.8,ymax=10,
-      xtick={1995,2000,2005,2010,2015},ytick={1,2,4,8},
-      log ticks with fixed point,x tick label style={/pgf/number format/1000 sep=},
-      ylabel={Value of 1 invested (log scale)},label style={font=\small},
-      tick label style={font=\small},axis lines=left,grid=major,grid style={black!10},
-      legend style={at={(0.5,1.02)},anchor=south,draw=none,font=\small,
-        legend columns=3,/tikz/every even column/.append style={column sep=1em}},
-     no markers,every axis plot/.append style={thick}]
-      \addplot[hold] table[col sep=comma,x=year,y=buy_and_hold]{results/wealth.csv};
-      \addplot[rule] table[col sep=comma,x=year,y=sma200]{results/wealth.csv};
-      \addplot[mix,dashed] table[col sep=comma,x=year,y=constant]{results/wealth.csv};
-      \legend{Buy and hold,200-day rule,Constant exposure}
-    \end{axis}
-  \end{tikzpicture}
+\begin{frame}{Net over each period, the rule beat constant exposure in two falls and trailed in the other three}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[width=\textwidth,height=0.62\textheight,ymode=log,
+          xmin=1990.5,xmax=2019,ymin=0.8,ymax=10,
+          xtick={1995,2005,2015},ytick={1,2,4,8},
+          log ticks with fixed point,x tick label style={/pgf/number format/1000 sep=},
+          title={Value of 1 invested (log scale)},title style={font=\footnotesize},
+          tick label style={font=\footnotesize},axis lines=left,grid=major,grid style={black!10},
+          legend style={at={(0.5,-0.14)},anchor=north,draw=none,inner sep=0pt,font=\scriptsize,
+            legend columns=3},
+          legend image post style={xscale=0.5},
+          no markers,every axis plot/.append style={thick}]
+          \addplot[hold] table[col sep=comma,x=year,y=buy_and_hold]{results/wealth.csv};
+          \addplot[rule] table[col sep=comma,x=year,y=sma200]{results/wealth.csv};
+          \addplot[mix,dashed] table[col sep=comma,x=year,y=constant]{results/wealth.csv};
+          \legend{Buy and hold,200-day rule,Constant}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Total return & Rule & Constant & Ratio \\
+        \midrule
+        \PeriodRows
+        \bottomrule
+      \end{tabular}
 
-  \smallprint{Month-end values, net of \BaseCost~bps, development sample only. The gains and lags are relative to constant
-    exposure; the bear markets are September 2000 to December 2002 and October 2007 to
-    March 2009.}
+      \vspace{0.8em}
+      The rule still \textbf{lost money} in both falls. It lost less than the constant
+      position.
+
+      \vspace{0.5em}
+      Trailing over a whole period does not mean trailing throughout it. Outside the
+      falls the rule was ahead in \MonthsAhead{} of \MonthsOutsideFalls{} months.
+    \end{column}
+  \end{columns}
+
+  \vspace{0.6em}
+  \smallprint{Month-end values, net of \BaseCost~bps. Ratio is the rule's growth over the
+    constant position's growth. The periods were chosen with \textbf{hindsight}: the falls are
+    the index's two deepest between month-ends.}
 \end{frame}
 
-\begin{frame}{At \HighCost~bps the rule earns less than the constant position}
+\begin{frame}{At \HighCost~bps the rule returned less than the constant position}
   \small
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
@@ -158,11 +187,11 @@
   \normalsize\vspace{1em}
   \begin{itemize}\setlength{\itemsep}{0.5em}
     \item The rule traded \RuleTrades{} times, so costs matter to it and hardly touch
-      the comparisons. Its Sharpe ratio stays higher at every cost level.
+      the comparisons. Its Sharpe ratio is the highest of the three at each cost level shown.
     \item \textbf{Ledger.} \LedgerTrials{} trial and \LedgerBenchmarks{} benchmarks are
       recorded. Cost levels are sensitivities, not trials.
-    \item The 200-day rule is famous because it worked in the past. The ledger
-      therefore \textbf{undercounts} the search behind it.
+    \item The 200-day rule was already well known and widely tested. The ledger
+      counts only runs made here, so it \textbf{undercounts} the search behind the rule.
   \end{itemize}
 \end{frame}
 

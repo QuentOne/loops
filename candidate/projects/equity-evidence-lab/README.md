@@ -36,7 +36,17 @@ and is skipped until the data has been downloaded.
 | Dates used | to 2018-12-31 | all |
 | Column | `SP500` (close) | `Close` |
 | SHA-256 | `894c34431c284f86aa64a467e176e2a3c9b697c857eb9ab35006c2dd55d3fdf2` | `1e028cbb9c400cc018c816ccc439b33c919387e726c3ed5ca2c05c82746059de` |
-| Limits | Price only, no dividends; an index, not tradable; the package does not document the original source | Same; no check on 1990-1998, and may share the main series' origin |
+| Package's description | "daily adjusted closing prices" | "OHLC, adjusted close and the trading volume" |
+| Original source | Not named by the package | Not named by the package |
+| Limits | Price only, no dividends; an index, not tradable; the package's own caution below | Price only, no dividends; an index, not tradable; no check on 1990-1998; may share the main series' origin |
+
+**The main file is example data, not an authority.** skfolio's docstring says it is
+"provided solely for testing and example purposes. It is a stale dataset and does not
+reflect current or accurate market prices", and that it "should not be relied upon as
+authoritative market data". What supports it here is the second file: over 1999-2018
+both have the same 5,031 days and no close differs by more than 0.00012 index points
+(`results/facts.json`). In arch, `Close` and `Adj Close` are equal on every row, so
+"adjusted" makes no difference in those years. Nothing here checks 1990-1998.
 
 The downloaded files are not committed. `tests/data/sp500_1990_1991.csv` is a short
 excerpt of the main series for the tests.
@@ -68,6 +78,8 @@ memory. In that check no later value was shown, saved or used to choose anything
 
 - `lab/data.py`: pinned sources, sealed loader, comparison of the two files
 - `lab/engine.py`: signal, delay, costs and measures
-- `lab/ledger.py`, `results/ledger.csv`: one row per configuration run
-- `lab/report.py`, `results/numbers.tex`: every number used on the slides
+- `lab/ledger.py`, `results/ledger.csv`: one row per configuration run (cost levels are not
+  separate configurations)
+- `lab/report.py`, `results/numbers.tex`: every result number in the slides' text and
+  tables; the chart reads `results/wealth.csv`
 - `results/performance.csv`, `facts.json`, `wealth.csv`: the results themselves

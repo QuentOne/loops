@@ -72,9 +72,11 @@ def main():
     book = RESULTS / "ledger.csv"
     ledger.register(book, role="trial", rule="close above moving average",
                     parameters=f"window={WINDOW}", **shared)
-    ledger.register(book, role="benchmark", rule="buy and hold", parameters="", **shared)
+    # Both benchmarks also start when the rule's warm-up ends, so they depend on it.
+    warm_up = f"starts after {WINDOW} closes"
+    ledger.register(book, role="benchmark", rule="buy and hold", parameters=warm_up, **shared)
     ledger.register(book, role="benchmark", rule="constant exposure",
-                    parameters=f"average of window={WINDOW} rule (hindsight)", **shared)
+                    parameters=f"average of window={WINDOW} rule (hindsight); {warm_up}", **shared)
 
     performance.to_csv(RESULTS / "performance.csv", index=False, lineterminator="\n")
     curves.to_csv(RESULTS / "wealth.csv", lineterminator="\n")

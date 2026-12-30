@@ -1,9 +1,13 @@
 import gzip
+import hashlib
+import zipfile
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
+import fetch_data
+from lab import data
 from lab.data import SOURCES, check_sha256, load_close, reconcile
 
 EXCERPT = Path(__file__).parent / "data" / "sp500_1990_1991.csv"
@@ -51,6 +55,38 @@ def test_only_the_pinned_bytes_pass_the_hash_check():
     for name in SOURCES:
         with pytest.raises(ValueError, match="SHA-256"):
             check_sha256(b"not the pinned file", name)
+
+
+# Readable by the loader, so only the hash check can refuse it.
+TAMPERED = {"skfolio": b"Date,SP500\n1990-01-02,359.70\n",
+            "arch": b"Date,Close\n1/4/1999,1228.2\n"}
+
+
+@pytest.mark.parametrize("name", list(SOURCES))
+def test_load_raw_refuses_a_tampered_file(tmp_path, monkeypatch, name):
+    monkeypatch.setattr(data, "RAW_DIR", tmp_path)
+    content = gzip.compress(TAMPERED[name])
+    data.raw_path(name).write_bytes(content)
+    with pytest.raises(ValueError, match="SHA-256"):
+        data.load_raw(name)
+    # The same file loads once its hash is the pinned one.
+    monkeypatch.setitem(SOURCES[name], "sha256", hashlib.sha256(content).hexdigest())
+    assert len(data.load_raw(name)) == 1
+
+
+@pytest.mark.parametrize("name", list(SOURCES))
+def test_fetch_does_not_keep_a_tampered_file(tmp_path, monkeypatch, name):
+    def fake_download(command, check):
+        wheel = Path(command[command.index("--dest") + 1]) / "package.whl"
+        with zipfile.ZipFile(wheel, "w") as archive:
+            archive.writestr(SOURCES[name]["member"], gzip.compress(TAMPERED[name]))
+
+    monkeypatch.setattr(fetch_data.subprocess, "run", fake_download)
+    monkeypatch.setattr(data, "RAW_DIR", tmp_path / "raw")
+    monkeypatch.setattr(fetch_data, "RAW_DIR", tmp_path / "raw")
+    with pytest.raises(ValueError, match="SHA-256"):
+        fetch_data.fetch(name)
+    assert not (tmp_path / "raw").exists()
 
 
 def test_readme_source_table_matches_the_pins():
