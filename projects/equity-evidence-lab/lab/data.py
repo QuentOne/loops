@@ -81,7 +81,7 @@ def reconcile(a, b):
         "common_days": len(common),
         "days_in_one_source_only": len(a.index.symmetric_difference(b.index)),
         "max_gap_points": round(float(gap.max()), 6),
-        "max_gap_date": str(gap.idxmax().date()),
+        "max_gap_date": str(gap.round(6).idxmax().date()),  # the first such day
         "max_gap_bps": round(float((gap / b[common]).max() * 1e4), 4),
         "max_daily_return_gap_bps": round(float(return_gap.max() * 1e4), 4),
     }

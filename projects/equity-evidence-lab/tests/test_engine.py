@@ -5,7 +5,9 @@ import pandas as pd
 import pytest
 
 from lab.data import load_close
-from lab.engine import backtest, metrics, sharpe_difference_t, sma_weight
+from lab.engine import (backtest, break_even_bps, metrics, reversal_weight,
+                        sharpe_difference_t, sma_weight, turn_of_month_weight)
+from run import rule_weights
 
 EXCERPT = Path(__file__).parent / "data" / "sp500_1990_1991.csv"
 
@@ -57,6 +59,138 @@ def test_later_prices_do_not_change_earlier_positions(t):
     last = close.index[t + 2]
     pd.testing.assert_series_equal(backtest(close, before, 5)["held"][:last],
                                    backtest(changed, after, 5)["held"][:last])
+
+
+def rules_reading_ahead(rules, close):
+    """Rules with a decision, on any day t, that changes with prices after t.
+
+    Every third day is tried. One day would not do: a mean of 200 that reads one
+    extreme price too many can still fall on the same side of today's close.
+    """
+    before, found = rules(close), set()
+    for t in range(199, len(close) - 1, 3):
+        for factor in (1e6, 1e-6):
+            changed = close.copy()
+            changed.iloc[t + 1:] *= factor
+            after = rules(changed)
+            found |= {name for name in before
+                      if not before[name].iloc[:t + 1].equals(after[name].iloc[:t + 1])}
+    return found
+
+
+def test_no_rule_reads_a_later_price():
+    close = load_close(EXCERPT)
+    assert list(rule_weights(close)) == ["sma200", "turn_of_month", "reversal"]
+    assert rules_reading_ahead(rule_weights, close) == set()
+
+
+def test_the_check_above_catches_every_kind_of_one_day_peek():
+    def peeking(close):
+        ahead, returns = close.shift(-1), close.pct_change()
+        light = 4 * returns + 3 * returns.shift(1) + 2 * returns.shift(2) + returns.shift(-1)
+        return {"price and mean": sma_weight(ahead, 200),
+                "mean only": (close > ahead.rolling(200).mean()).astype(float),
+                "price only": (ahead > close.rolling(200).mean()).astype(float),
+                "all returns": reversal_weight(ahead),
+                "lightest return": (light < 0).astype(float)}
+
+    close = load_close(EXCERPT)
+    assert rules_reading_ahead(peeking, close) == set(peeking(close))
+
+
+# Every trading day from 27 January to 5 March 1999. February has 19 trading
+# days: 15 February (Presidents' Day) is closed and the 28th is a Sunday.
+EARLY_1999 = pd.DatetimeIndex(
+    ["1999-01-27", "1999-01-28", "1999-01-29"]
+    + [f"1999-02-{d:02}" for d in (1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 16, 17, 18, 19, 22, 23, 24,
+                                   25, 26)]
+    + [f"1999-03-{d:02}" for d in (1, 2, 3, 4, 5)])
+
+
+def test_turn_of_the_month_earns_the_last_day_and_the_first_three():
+    # The price doubles every day, so each day held earns exactly 1.
+    close = pd.Series(2.0 ** np.arange(len(EARLY_1999)), index=EARLY_1999)
+    weight = turn_of_month_weight(close.index)
+    # Decided two closes before the return: 27 January's decision is traded at
+    # the close of the 28th and earns the return of the 29th, the month end.
+    assert [f"{d:%m-%d}" for d in weight.index[weight == 1]] == [
+        "01-27", "01-28", "01-29", "02-01", "02-24", "02-25", "02-26", "03-01"]
+    net = backtest(close, weight, 0)["net"]
+    assert [f"{d:%m-%d}" for d in net.index[net == 1]] == [
+        "01-29", "02-01", "02-02", "02-03", "02-26", "03-01", "03-02", "03-03"]
+    assert (net[net != 1] == 0).all()
+
+
+def test_turn_of_the_month_in_a_month_of_two_trading_days():
+    # Made-up calendar. Windows overlap: 31 May to 5 July is held throughout.
+    days = pd.DatetimeIndex(["2001-05-29", "2001-05-30", "2001-05-31", "2001-06-28",
+                             "2001-06-29", "2001-07-02", "2001-07-03", "2001-07-05",
+                             "2001-07-06", "2001-07-09"])
+    held = backtest(pd.Series(1.0, index=days), turn_of_month_weight(days), 0)["held"]
+    assert held.tolist() == [1, 1, 1, 1, 1, 1, 0, 0]
+
+
+@pytest.mark.parametrize("last, final_day_held", [
+    ("1999-02-25", 0),  # Thursday: Friday the 26th is still to come
+    ("1999-02-26", 1),  # Friday: the next weekday is in March
+    ("1999-02-17", 0),
+])
+def test_a_file_ending_mid_month_does_not_end_on_a_month_end(last, final_day_held):
+    days = EARLY_1999[EARLY_1999 <= last]
+    held = backtest(pd.Series(1.0, index=days), turn_of_month_weight(days), 0)["held"]
+    assert held.iloc[-1] == final_day_held
+    whole = backtest(pd.Series(1.0, index=EARLY_1999), turn_of_month_weight(EARLY_1999), 0)
+    assert held.equals(whole["held"][:last])
+
+
+def test_reversal_by_hand():
+    close = pd.Series(
+        [100, 110, 110, 110, 110, 99, 99, 108.9, 108.9, 108.9],
+        index=pd.DatetimeIndex(["2001-03-01", "2001-03-02", "2001-03-05", "2001-03-06",
+                                "2001-03-07", "2001-03-08", "2001-03-09", "2001-03-12",
+                                "2001-03-13", "2001-03-14"]))
+    # Returns:   2 Mar +10%, 8 Mar -10%, 12 Mar +10%, otherwise 0.
+    # Score in tenths, newest return x4, then x3, x2, x1:
+    #   7 Mar:  1x(+1)          = +1  flat (four returns now exist)
+    #   8 Mar:  4x(-1)          = -4  long
+    #   9 Mar:  3x(-1)          = -3  long
+    #  12 Mar:  4x(+1) + 2x(-1) = +2  flat
+    #  13 Mar:  3x(+1) + 1x(-1) = +2  flat
+    #  14 Mar:  2x(+1)          = +2  flat
+    weight = reversal_weight(close)
+    assert weight.first_valid_index() == pd.Timestamp("2001-03-07")
+    assert weight.dropna().tolist() == [0, 1, 1, 0, 0, 0]
+    # Long decided at the close of 8 March, bought at the close of the 9th,
+    # so it earns the +10% of 12 March and misses the fall that set it off.
+    net = backtest(close, weight, 0)["net"]
+    assert net.to_dict() == pytest.approx({
+        pd.Timestamp("2001-03-09"): 0, pd.Timestamp("2001-03-12"): 0.1,
+        pd.Timestamp("2001-03-13"): 0, pd.Timestamp("2001-03-14"): 0})
+
+
+def test_reversal_weights_are_4_3_2_1():
+    # A rise of 4% some days back is balanced by a newest return of -(its weight)%:
+    # with weight 3, 3 x 4 = 4 x 3. A slightly larger fall means long, a smaller one flat.
+    for age, weight in [(1, 3), (2, 2), (3, 1)]:
+        for fall, expected in [(1.01 * weight, 1), (0.99 * weight, 0)]:
+            returns = np.zeros(4)
+            returns[3 - age], returns[3] = 0.04, -fall / 100
+            close = series(np.cumprod([1, *(1 + returns)]))
+            assert reversal_weight(close).iloc[-1] == expected
+    # A return five days back no longer counts.
+    assert reversal_weight(series([100, 99, 99, 99, 99, 99])).iloc[4:].tolist() == [1, 0]
+
+
+def test_break_even_cost_by_hand():
+    # The rule earns 10% on the last day only and pays the cost twice; holding
+    # half throughout earns 5% then and pays half the cost once.
+    close = series([100, 100, 100, 100, 110])
+    rule, half = series([1, 0, 1, 1, 1]), series([0.5] * 5)
+    cost = break_even_bps(close, rule, half, "return")
+    c = cost / 1e4
+    assert (1 - c) * (1 - c) * (1.1 - c) == pytest.approx((1 - c / 2) * 1.05, abs=1e-7)
+    assert 0 < cost < 1000
+    assert break_even_bps(close, half, rule, "return") is None
 
 
 def test_signal_uses_the_mean_of_exactly_the_window():

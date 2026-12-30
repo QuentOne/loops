@@ -17,8 +17,8 @@
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \newcommand{\smallprint}[1]{{\footnotesize\color{mix}#1\par}}
 
-\title{A 200-day trend rule on the S\&P 500}
-\subtitle{Data, backtest engine and first test for an equity evidence lab}
+\title{Three fixed rules on the S\&P 500}
+\subtitle{A 200-day trend, the turn of the month and a short-term reversal, one variant each}
 \date{Development sample ending \LastReturnDay}
 
 \begin{document}
@@ -27,18 +27,21 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{The rule had lower volatility and drawdown; it has not shown an edge}
-  \begin{itemize}\setlength{\itemsep}{0.8em}
-    \item \textbf{Question.} Does holding the index only while it is above its
-      200-day average beat simply holding less of it?
-    \item \textbf{Result.} From \FirstReturnDay{} to \LastReturnDay, after
-      \BaseCost~bps costs, the rule returned \RuleReturn{} a year, against \HoldReturn{}
-      for buy and hold. Its Sharpe ratio was \RuleSharpe, against \ConstantSharpe{} for a
-      constant position of the same average size.
-    \item \textbf{Strength.} That Sharpe gap has a t-statistic of about \SharpeGapT,
-      treating days as independent and normal. Chance alone could easily produce it.
-    \item \textbf{Purpose.} This tests the data and the engine before any further
-      rule is tried. It is not a trading proposal.
+\begin{frame}{At \BaseCost~bps neither new rule beat its constant on Sharpe; no edge is shown}
+  \begin{itemize}\setlength{\itemsep}{0.7em}
+    \item \textbf{Question.} Does a rule that moves in and out of the index beat
+      holding a constant amount of it, set at that rule's own average exposure?
+    \item \textbf{Result.} Net of \BaseCost~bps, \FirstReturnDay{} to \LastReturnDay,
+      the Sharpe ratios of the rules and their constant exposures were:
+      \begin{itemize}
+        \item 200-day trend: \TrendSharpe{} against \TrendConstantSharpe{} (ahead)
+        \item Turn of the month: \TurnSharpe{} against \TurnConstantSharpe{} (behind)
+        \item Reversal: \ReversalSharpe{} against \ReversalConstantSharpe{} (behind)
+      \end{itemize}
+    \item \textbf{Strength.} All three gaps are small enough for chance alone to
+      produce: the largest t-statistic is \LargestGapT{} in absolute value.
+    \item \textbf{Purpose.} The two new rules add variety to a future portfolio study.
+      They were fixed before their first run and are kept whatever the result.
   \end{itemize}
 \end{frame}
 
@@ -56,7 +59,7 @@
   \begin{itemize}\setlength{\itemsep}{0.5em}
     \item \textbf{Match, 1999--2018.} \CommonDays{} shared days and \UnmatchedDays{}
       days in only one file. The largest close difference is \MaxGapPoints{} index
-      points (\MaxGapDate). The largest relative difference is \MaxGapBps~bps.
+      points, first reached on \MaxGapDate. The largest relative difference is \MaxGapBps~bps.
     \item \textbf{What that proves.} The copies are consistent. They may share an
       original source, and 1990--1998 has no second file to check it.
     \item \textbf{Not authoritative.} skfolio calls its file stale data ``solely for
@@ -65,6 +68,32 @@
     \item \textbf{Seal.} The loader drops every row after 31 December 2018 by its
       date, before reading its price.
   \end{itemize}
+\end{frame}
+
+\begin{frame}{Two published ideas, each turned into one long/flat rule before testing}
+  \small
+  \textbf{Turn of the month.} Hold the index for the returns of the last trading day of a
+  month and the first three of the next, otherwise cash.
+  \begin{itemize}
+    \item Lakonishok, Smidt, ``Are Seasonal Anomalies Real? A Ninety-Year Perspective'',
+      \textit{Review of Financial Studies} 1(4), 1988. Dow Jones Industrial Average,
+      about ninety years to 1986.
+    \item McConnell, Xu, ``Equity Returns at the Turn of the Month'', \textit{Financial
+      Analysts Journal} 64(2), 2008. US data, 1926--2005; the same four-day window.
+  \end{itemize}
+  \vspace{0.5em}
+  \textbf{Reversal.} Hold the index if $4r_t+3r_{t-1}+2r_{t-2}+r_{t-3}<0$, where $r_t$ is the
+  return of the day just closed, otherwise cash.
+  \begin{itemize}
+    \item Baltussen, van Bekkum, Da, ``Indexing and Stock Market Serial Dependence Around
+      the World'', \textit{Journal of Financial Economics} 132(1), 2019. Twenty major
+      indexes; serial dependence positive until the 1990s, negative since the 2000s.
+    \item \textbf{Our adaptation}, long or flat, not the paper's long/short rule. The
+      weights are our choice, inspired by its weighted average of lags one to four.
+  \end{itemize}
+  \vspace{0.5em}
+  \smallprint{We saw only abstracts and search summaries, not the full papers. The four-day window
+    of the 1988 paper was seen only in a search summary.}
 \end{frame}
 
 \begin{frame}{Each decision is traded one close later}
@@ -77,21 +106,25 @@
        \node[below=4pt] at (\x,0) {\small\what};}
     \draw[rule,line width=3pt] (1,0) -- (2,0);
   \end{tikzpicture}
-  \vspace{0.6em}
-  \begin{itemize}\setlength{\itemsep}{0.5em}
-    \item \textbf{Rule.} Hold the index when its close is above the mean of the last
-      200 closes, otherwise hold cash. The window was fixed before the first run.
+  \vspace{0.4em}
+  \small
+  \begin{itemize}\setlength{\itemsep}{0.35em}
+    \item \textbf{200-day trend.} Hold the index when its close is above the mean of the
+      last 200 closes, otherwise cash.
+    \item \textbf{Calendar assumed known.} The turn-of-the-month rule must trade before the month
+      ends. It reads the coming trading days from the dates in the file, as a stand-in for the
+      exchange calendar, which is public in advance.
     \item \textbf{Cost.} Basis points times the absolute change in weight, including
       the first purchase.
     \item \textbf{Same days for all.} Every series runs from \FirstReturnDay{} to
       \LastReturnDay, \ReturnDays{} daily returns.
-    \item \textbf{Tests.} Changing later prices leaves earlier positions unchanged,
-      and a shorter delay fails a hand-worked example.
+    \item \textbf{Tests.} Changing later prices leaves earlier positions of all three
+      rules unchanged, and a shorter delay fails hand-worked examples.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Against buy and hold, the rule returned less and more than halved the worst drawdown}
-  \small
+\begin{frame}{At \BaseCost~bps only the 200-day rule beat its constant exposure on Sharpe}
+  \footnotesize\renewcommand{\arraystretch}{0.95}\setlength{\defaultaddspace}{0.3em}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
     Net of \BaseCost~bps & Return & Volatility & Sharpe & Worst drawdown & Turnover & Exposure \\
@@ -99,21 +132,89 @@
     \HeadlineRows
     \bottomrule
   \end{tabular}
-  \normalsize\vspace{0.8em}
-  \begin{itemize}\setlength{\itemsep}{0.5em}
-    \item The constant position holds the rule's average exposure, \RuleExposure, every
-      day. That average is known only in \textbf{hindsight}, so it is a yardstick, not a strategy.
-    \item Its daily rebalancing is neither charged nor counted as turnover, which slightly
-      favours it over the rule.
+  \vspace{0.3em}
+  \begin{itemize}\setlength{\itemsep}{0.15em}
+    \item \textbf{Turn of the month} returned slightly less than its constant exposure, with
+      more than twice the volatility and a deeper worst drawdown.
+    \item \textbf{Reversal} returned more than its constant exposure, but at higher volatility, a
+      lower Sharpe and a deeper worst drawdown.
+    \item \textbf{200-day rule} returned less than buy and hold, with less than half the worst drawdown.
   \end{itemize}
-  \vspace{0.5em}
-  \smallprint{Return is compound and annual, with 252 days a year. Sharpe is the mean daily
-    return over its standard deviation, times $\sqrt{252}$, with no cash rate
-    subtracted. Turnover is the sum of absolute weight changes per year.
-    Drawdown uses daily closes.}
+  \vspace{0.2em}
+  {\scriptsize\color{mix}\FirstReturnDay{} to \LastReturnDay. Return is compound, over 252 days a year.
+    Sharpe is the mean daily return over its standard deviation, times $\sqrt{252}$, with no cash rate
+    subtracted. Turnover is the sum of absolute weight changes per year. Each constant is known only in
+    \textbf{hindsight}; its daily rebalancing is neither charged nor counted, which slightly favours it.\par}
 \end{frame}
 
-\begin{frame}{Net over each period, the rule beat constant exposure in two falls and trailed in the other three}
+\begin{frame}{At 10~bps only the 200-day rule beat its constant on return; at \HighCost~bps none did}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \textbf{Annual return}\\[0.3em]
+      \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Cost & \CostHeader \\
+        \midrule
+        \ReturnByCostRows
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Sharpe ratio}\\[0.3em]
+      \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Cost & \CostHeader \\
+        \midrule
+        \SharpeByCostRows
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+  \small\vspace{0.5em}
+  \begin{itemize}\setlength{\itemsep}{0.3em}
+    \item \textbf{Return.} At zero cost all three rules returned more than their constant
+      exposures. At \HighCost~bps both new rules lost money.
+    \item \textbf{Sharpe.} Against its constant exposure, the 200-day rule led at every cost
+      shown, the reversal only at zero cost and the turn of the month at none.
+  \end{itemize}
+  \vspace{0.3em}
+  \smallprint{Whole sample, \FirstReturnDay{} to \LastReturnDay.}
+\end{frame}
+
+\begin{frame}{Both new rules lose their return lead over constant exposure below 10~bps}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & & t-statistic of & \multicolumn{2}{c}{Break-even cost, on} \\
+    Rule against its constant exposure & Trades & Sharpe gap & return & Sharpe \\
+    \midrule
+    \ComparisonRows
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \textbf{Break-even cost} is the cost per unit traded, paid by both, at which the rule's annual
+  return (or Sharpe) falls to that of its constant exposure. ``None'': behind even at zero cost.
+
+  \vspace{0.6em}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Correlation of daily net returns & 200-day & Turn & Reversal \\
+    \midrule
+    \CorrelationRows
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  All three hold the same index or cash, so correlations fall below one only because they are in
+  cash on different days and pay different costs. No combination was tried.
+
+  \vspace{0.3em}
+  \smallprint{\FirstReturnDay{} to \LastReturnDay. Correlations and t-statistics are net of \BaseCost~bps;
+    the t-statistics treat days as independent and normal, which is only a rough guide.}
+\end{frame}
+
+\begin{frame}{Net over each period, the 200-day rule beat its constant exposure in two falls and trailed in the other three}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{0.42\textwidth}
       \begin{tikzpicture}
@@ -150,48 +251,30 @@
 
       \vspace{0.5em}
       Trailing over a whole period does not mean trailing throughout it. Outside the
-      falls the rule was ahead in \MonthsAhead{} of \MonthsOutsideFalls{} months.
+      falls the rule was ahead of it in \MonthsAhead{} of \MonthsOutsideFalls{} months.
     \end{column}
   \end{columns}
 
   \vspace{0.6em}
-  \smallprint{Month-end values, net of \BaseCost~bps. Ratio is the rule's growth over the
+  \smallprint{200-day rule only, month-end values, net of \BaseCost~bps. Ratio is the rule's growth over the
     constant position's growth. The periods were chosen with \textbf{hindsight}: the falls are
     the index's two deepest between month-ends.}
 \end{frame}
 
-\begin{frame}{At \HighCost~bps the rule returned less than the constant position}
-  \small
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \textbf{Annual return}\\[0.4em]
-      \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        Cost & \CostHeader \\
-        \midrule
-        \ReturnByCostRows
-        \bottomrule
-      \end{tabular}}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \textbf{Sharpe ratio}\\[0.4em]
-      \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        Cost & \CostHeader \\
-        \midrule
-        \SharpeByCostRows
-        \bottomrule
-      \end{tabular}}
-    \end{column}
-  \end{columns}
-  \normalsize\vspace{1em}
-  \begin{itemize}\setlength{\itemsep}{0.5em}
-    \item The rule traded \RuleTrades{} times, so costs matter to it and hardly touch
-      the comparisons. Its Sharpe ratio is the highest of the three at each cost level shown.
-    \item \textbf{Ledger.} \LedgerTrials{} trial and \LedgerBenchmarks{} benchmarks are
-      recorded. Cost levels are sensitivities, not trials.
-    \item The 200-day rule was already well known and widely tested. The ledger
-      counts only runs made here, so it \textbf{undercounts} the search behind the rule.
+\begin{frame}{\LedgerTrials{} trials are recorded, and choosing these rules was not blind}
+  \begin{itemize}\setlength{\itemsep}{0.7em}
+    \item \textbf{Ledger.} \LedgerTrials{} trials, one per rule, and \LedgerBenchmarks{} benchmarks:
+      buy and hold, and one constant exposure per rule. No other window, weighting or
+      combination was run. Cost levels are sensitivities, not trials.
+    \item \textbf{Papers that saw our years.} McConnell and Xu (data to 2005) and Baltussen,
+      van Bekkum and Da (published in 2019) used years inside our sample. Picking their ideas
+      is hindsight, so our test is not an independent confirmation.
+    \item \textbf{Paper that did not.} Lakonishok and Smidt's data end in 1986, before our sample
+      starts.
+    \item \textbf{Undercount.} All three ideas were already known and tested by others. The ledger
+      counts only runs made here, so it \textbf{undercounts} the search behind them.
+    \item \textbf{Not yet corrected.} No Sharpe ratio or t-statistic here is adjusted for the
+      number of trials.
   \end{itemize}
 \end{frame}
 
@@ -199,17 +282,17 @@
   \begin{itemize}\setlength{\itemsep}{0.65em}
     \item \textbf{Not tradable.} The series is a price-only index. It leaves out
       dividends, which understates buy and hold most, and no one can trade it directly.
-    \item \textbf{Cash earns zero.} This understates the rule and the constant
-      position, which both hold cash. The Sharpe ratios are not measured over a cash rate.
+    \item \textbf{Cash earns zero.} This understates every series except buy and hold, and most
+      of all the turn-of-the-month pair, which holds the most cash. The Sharpe ratios are not measured over a cash rate.
     \item \textbf{One market.} One US index over one period, with few independent
       bear markets.
     \item \textbf{The holdout is not blind.} What markets did in 2019--2022 is known
       history, so the seal is a procedure only. Its last close (28 December 2022) was
-      also displayed once, while checking file dates, before this rule was fixed.
-      After it was fixed, the loader's date filter was briefly disabled to check the
+      also displayed once, while checking file dates, before any rule was fixed.
+      After the 200-day rule was fixed, the loader's date filter was briefly disabled to check the
       tests, and a test loaded, and probably computed on, the later rows in memory. In
       that check no later value was shown, saved or used to choose anything.
-    \item \textbf{No claim.} Nothing here shows that the rule has a proven edge.
+    \item \textbf{No claim.} Nothing here shows that any of the three rules has an edge.
   \end{itemize}
 \end{frame}
 

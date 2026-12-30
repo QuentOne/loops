@@ -1,9 +1,18 @@
 # Equity evidence lab
 
-The data and backtest engine for a future multi-strategy equity study, tried out
-on one fixed rule: hold the S&P 500 while it closes above its 200-day average,
-otherwise hold cash. It makes **no claim of an edge**. The slides (`main.tex`)
-give the results and their limits.
+The data and backtest engine for a future multi-strategy equity study, with three
+fixed rules that hold the S&P 500 or cash. It makes **no claim of an edge**. The
+slides (`main.tex`) give the results, the sources and their limits.
+
+| Rule | Hold the index |
+|---|---|
+| 200-day trend | while it closes above its 200-day average |
+| Turn of the month | for the returns of the last trading day of a month and the first three of the next |
+| Short-term reversal | if 4r(t) + 3r(t-1) + 2r(t-2) + r(t-3) < 0 at close *t* |
+
+The last two are adapted from published papers. Each has one variant, fixed before
+its first run. The slides name the papers, the parts that were our choice, and the
+papers that used years inside this sample.
 
 ## Rebuild
 
@@ -54,10 +63,11 @@ excerpt of the main series for the tests.
 **Holdout.** Development ends on 2018-12-31. The loader skips later rows by date,
 before reading their prices, and has no option to include them. The seal is a
 procedure, not a blind test: 2019-2022 is known history, and the holdout's last
-close (2022-12-28) was displayed once while checking file dates, before the rule
-was fixed. After it was fixed, the loader's date filter was briefly disabled during
-a check of the tests, and a test loaded, and probably computed on, the later rows in
-memory. In that check no later value was shown, saved or used to choose anything.
+close (2022-12-28) was displayed once while checking file dates, before any rule
+was fixed. After the 200-day rule was fixed, the loader's date filter was briefly
+disabled during a check of the tests, and a test loaded, and probably computed on,
+the later rows in memory. In that check no later value was shown, saved or used to
+choose anything.
 
 ## Conventions
 
@@ -66,20 +76,27 @@ memory. In that check no later value was shown, saved or used to choose anything
 - Cost is basis points times the absolute weight change, including the first
   purchase. It is charged to the return that follows the trade. There is no closing
   sale at the end, and daily rebalancing of the constant position is not charged.
+- The turn-of-the-month rule has to know the coming trading days. The exchange
+  calendar is public in advance; here the dates in the file stand in for it, and
+  weekdays do after its last row. No later price is used.
 - All series start on the same day, once 200 closes exist and the first decision
   has been traded.
 - Annual figures use 252 days. Return is compound. Sharpe is the mean daily net
   return over its standard deviation, times the square root of 252, with no cash
   rate subtracted.
-- The constant position equals the rule's average exposure over the whole sample.
-  It is known only in hindsight.
+- Each rule is compared with a constant position equal to its own average exposure
+  over the whole sample, which is known only in hindsight.
+- Break-even cost is the cost, paid by both, at which the rule's annual return (or
+  Sharpe) falls to that of its constant position. It is empty (`null`) if the rule is
+  behind even at zero cost.
 
 ## Files
 
 - `lab/data.py`: pinned sources, sealed loader, comparison of the two files
-- `lab/engine.py`: signal, delay, costs and measures
+- `lab/engine.py`: signals, delay, costs and measures
 - `lab/ledger.py`, `results/ledger.csv`: one row per configuration run (cost levels are not
   separate configurations)
 - `lab/report.py`, `results/numbers.tex`: every result number in the slides' text and
   tables; the chart reads `results/wealth.csv`
-- `results/performance.csv`, `facts.json`, `wealth.csv`: the results themselves
+- `results/performance.csv`, `facts.json`, `wealth.csv`: the results themselves;
+  `facts.json` holds the SHA-256 of `wealth.csv`, so the tests notice an edited curve

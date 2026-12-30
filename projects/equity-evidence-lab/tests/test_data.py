@@ -108,3 +108,11 @@ def test_reconcile_finds_the_largest_gap_and_unmatched_days():
     assert result["max_gap_points"] == 0.25
     assert result["max_gap_date"] == str(close.index[15].date())
     assert result["max_gap_bps"] == round(0.25 / (close.iloc[15] + 0.25) * 1e4, 4)
+
+
+def test_reconcile_dates_a_repeated_largest_gap_by_its_first_day():
+    close = load_close(EXCERPT)
+    other = close.copy()
+    other.iloc[7] += 0.25
+    other.iloc[9] += 0.25 + 1e-9  # the same gap once rounded, as reported
+    assert reconcile(close, other)["max_gap_date"] == str(close.index[7].date())

@@ -1,4 +1,4 @@
-"""Signal, execution, costs and performance measures.
+"""Signals, execution, costs and performance measures.
 
 Timing: a weight decided at close t is traded at close t+1 and earns the return
 from close t+1 to close t+2.
@@ -17,6 +17,33 @@ def sma_weight(close, window):
     """
     mean = close.rolling(window).mean()
     return (close > mean).astype(float).where(mean.notna())
+
+
+def turn_of_month_weight(days):
+    """1 when the day two trading days ahead is in the turn-of-the-month window.
+
+    The window is the last trading day of a month and the first three of the
+    next. Prices are not used. The dates ahead stand in for the exchange
+    calendar, which is public in advance. Past the end of the file weekdays
+    stand in for it, so a file that ends mid-month does not end on a month end.
+    """
+    lag = EXECUTION_LAG + 1
+    calendar = days.append(pd.bdate_range(days[-1] + pd.Timedelta(days=1), periods=lag + 1))
+    month = calendar.year * 12 + calendar.month
+    month_end = pd.Series(month[1:] != month[:-1], index=calendar[:-1], dtype=float)
+    in_window = month_end.rolling(4, min_periods=1).max()  # a month end and three days on
+    return in_window.shift(-lag).loc[days]
+
+
+def reversal_weight(close):
+    """1 when the last four daily returns, weighted 4-3-2-1, sum to less than 0.
+
+    The newest return, known at the deciding close, has weight 4. NaN until
+    four returns exist.
+    """
+    returns = close.pct_change()
+    score = sum((4 - age) * returns.shift(age) for age in range(4))
+    return (score < 0).astype(float).where(score.notna())
 
 
 def backtest(close, weight, cost_bps):
@@ -56,6 +83,26 @@ def metrics(result):
         "cost": result["cost"].sum() / years,
         "exposure": result["held"].mean(),
     }
+
+
+def break_even_bps(close, rule, benchmark, measure):
+    """Cost at which the rule's return (or Sharpe) falls to the benchmark's.
+
+    Both pay the same cost. None if the rule is not ahead even at zero cost.
+    """
+    def lead(bps):
+        return (metrics(backtest(close, rule, bps))[measure]
+                - metrics(backtest(close, benchmark, bps))[measure])
+
+    low, high = 0.0, 1000.0
+    if lead(low) <= 0:
+        return None
+    if lead(high) > 0:
+        raise ValueError(f"the rule is still ahead at {high:.0f} bps")
+    while high - low > 1e-4:
+        middle = (low + high) / 2
+        low, high = (middle, high) if lead(middle) > 0 else (low, middle)
+    return low
 
 
 def sharpe_difference_t(a, b):
