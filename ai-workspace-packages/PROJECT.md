@@ -1,11 +1,13 @@
 Reader: a sceptical, quant-literate judge of the evidence. Success: reproducible Python, pytest, slides with script-written numbers, real data, sealed holdout, trial ledger.
 
-State: first change built in projects/equity-evidence-lab, not yet accepted. It has a sealed loader, a cost-aware engine, a ledger, one 200-day trend rule and slides. Attempt 2 passed the owner's test from the repository root, including the slide build. Reviewer accepted; checker asked for changes. All 8 criteria were judged met by both. One blocking finding: the slide 6 title says the rule gained in two bear markets and lagged the rest of the time, which the monthly results contradict.
+Accepted: idea 11, the foundation in projects/equity-evidence-lab. lab/data.py (pinned PyPI sources, SHA-256, loader that drops rows after 2018-12-31), lab/engine.py (decide at close t, trade at t+1, earn t+1 to t+2, costs per weight change), lab/ledger.py, lab/report.py, run.py (rebuilds results/), main.tex (8 slides). Tests pass from the repository root, slide build included. Both reviewers accepted; the checker reproduced results byte for byte and with separate code.
 
-Decisions: development ends 2018-12-31, holdout 2019-01-01 to 2022-12-28. Decide at close t, trade at close t+1. Base cost 5 bps. Cash earns 0. Data only from pinned PyPI packages (skfolio, arch), checked by SHA-256, because usual market data sites are not reachable where this runs. The 200-day rule was fixed in advance and not tuned.
+Result 1990-10-17 to 2018-12-31 at 5 bps: 200-day rule 6.7% a year, volatility 11.3%, Sharpe 0.63, drawdown -24.0%; buy and hold 7.8%, 17.6%, 0.52, -56.8%; constant 75% exposure 6.1%, 13.2%, 0.52, -45.7%. Sharpe gap t is about 0.7: no edge shown. At 20 bps the rule earns less than constant exposure. Ledger: 1 trial, 2 benchmarks.
 
-Holdout events disclosed in slides and README: the last close was displayed once while checking file dates, and later rows were once loaded in memory while the date filter was disabled for a test check. No choice used them.
+Decisions: holdout 2019-01-01 to 2022-12-28, S&P 500 only; NASDAQ (arch, to 2018) is development-only. Cash earns 0. Usual market data sites are not reachable, so data comes from PyPI packages. skfolio calls its data stale and for testing only.
 
-Results 1990-10 to 2018-12 at 5 bps: net Sharpe 0.63 for the rule against 0.52 for constant exposure; the gap is not statistically significant.
+Holdout events, disclosed: last close displayed once while checking dates; later rows once loaded in memory with the filter disabled during a test check. No choice used them.
 
-Next action: correct the slide 6 title and its test, name the data origin from the package documentation, test that a tampered file is refused, and record the start day in benchmark ledger rows. Then review again. Later: reversal, turn of the month, volatility targeting, deflated Sharpe, combination. Saved: factor ETF rotation.
+Open, non-blocking: use extreme factors (1e6, 1e-6) in the no-look-ahead test; slide 3 should say the largest gap was first reached on 5 Dec 2014; check every wealth.csv month without the data; catch typed whole numbers in slides.
+
+Next action: fix these with the next idea, then add fixed-in-advance reversal and turn-of-the-month rules, each judged against its own constant-exposure match; then volatility targeting, deflated Sharpe with block bootstrap, and a combination. Saved: factor ETF rotation.
