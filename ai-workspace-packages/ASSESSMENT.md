@@ -1,1 +1,2 @@
-
+Index timing book with a sealed holdout and trial ledger · round 14 · continue
+Met: three strategy families tested once each on real 1990-2018 data; later prices never change earlier positions; costs match a worked example; every trial is in the ledger; slide numbers are written by script. Tests pass and two independent reviews accepted each idea; the whole-batch review found nothing blocking. Missing from the measure: a combination of the rules, a deflated Sharpe ratio using all trials, and block-bootstrap intervals for the Sharpe difference. Volatility targeting is also untested. No edge has been shown so far.
