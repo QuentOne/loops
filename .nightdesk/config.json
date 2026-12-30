@@ -1,5 +1,5 @@
 {
-  "test": "if command -v latexmk >/dev/null; then latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex; else tectonic main.tex; fi && test -s main.pdf",
+  "test": "ran=; if [ -n \"$(find . -name '*.py' -not -path './simulations/*' -print -quit)\" ]; then if [ -z \"$(find . \\( -name 'test_*.py' -o -name '*_test.py' \\) -print -quit)\" ]; then echo 'Python code outside simulations/ needs pytest tests, such as tests/test_backtest.py' >&2; exit 1; fi; export PIP_BREAK_SYSTEM_PACKAGES=1; python3 -m pip install -q --user pytest; if [ -f requirements.txt ]; then python3 -m pip install -q --user -r requirements.txt; fi; python3 -m pytest -q; ran=1; fi; if [ -f main.tex ]; then if command -v latexmk >/dev/null; then latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex; else tectonic main.tex; fi; test -s main.pdf; ran=1; fi; if [ -z \"$ran\" ]; then echo 'Nothing to test: add main.tex, or Python code with tests' >&2; exit 1; fi",
   "owner": "QuentOne",
   "allowPublic": true
 }
