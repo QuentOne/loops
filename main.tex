@@ -655,4 +655,245 @@ is $\sigma X^N$, and $f\mapsto\sigma f$ is continuous from $C$ to $C$. If
 $\sigma=0$, then a.s.\ every step is $0$ and the walk is identically $0$, which
 agrees with $\sigma W=0$.
 
+%----------------------------------------------------------------------------
+\section{Exercise 7.12: no homeomorphism \texorpdfstring{$\bar H\to\bar D$}{H to D}
+exists when \texorpdfstring{$D$}{D} is bounded}
+
+\entrypart{Source} Page 25, Exercise 7.12, parts (iii)--(v), and the closing
+example of its solution. Here $H=\{z:\operatorname{Im}z>0\}$ is the upper
+half-plane. The exercise says
+\begin{quote}
+``(iii) For $g:\bar H\to\bar D$ a homeomorphism, conformal in $H$, show $u$
+harmonic in $D$ $\Rightarrow$ $u\circ g$ harmonic in $H$. (iv) Represent bounded
+continuous $u$ on $\bar D$, harmonic in $D$, by boundary values. (v) Exit
+distribution from $D$.''
+\end{quote}
+and the solution ends
+\begin{quote}
+``\emph{Example (unit disc, Cayley map; the point $1$ corresponds to $\infty$):}
+the exit point from $w$ has density
+$\dfrac{1-|w|^2}{|e^{i\theta}-w|^2}\,\dfrac{d\theta}{2\pi}$ on the circle, the
+Poisson kernel.''
+\end{quote}
+
+\entrypart{Grade} Missing hypothesis. The exercise does not say what $D$ is, and
+its assumption on $g$ cannot be met by any bounded $D$, such as the disc of the
+example. So (iii)--(v), as stated, say nothing about the disc. An assumption that
+leaves one boundary point out of the image of $g$ is needed. The formula in the
+example is correct.
+
+\entrypart{What fails} Let $D$ be bounded. Then $\bar D$ is closed and bounded,
+hence compact. The closed half-plane $\bar H$ is unbounded, hence not compact. A
+homeomorphism preserves compactness, so \emph{there is no homeomorphism from
+$\bar H$ onto $\bar D$}.
+
+The hypothesis is not impossible for every $D$: for the unbounded set $D=H$, the
+identity map satisfies it. The guide also notes, in the example, that the point
+$1$ corresponds to $\infty$; but that point is then not in the image of
+$\bar H$, contrary to the hypothesis. This matters in (v): continuity of the
+harmonic extension up to the boundary at the missing point needs an argument.
+
+For unbounded $D$ one must also require $g(H)=D$. The guide's solution of (iv)
+assumes this in effect, when it says that $g$ maps $\partial H$ onto
+$\partial D$. Otherwise, let $D=H\setminus\{\operatorname{Im}z=1\}$ and let $g$ be the identity,
+a homeomorphism from $\bar H$ onto $\bar D=\bar H$ which is holomorphic in $H$.
+The function $u(z)=\min(\operatorname{Im}z,1)$ is bounded and continuous on $\bar D$ and harmonic in
+$D$, but $u\circ g$ is not harmonic in $H$, and $u$ vanishes on $\RR$ without
+being $0$. So (iii) fails, and so does the formula of (iv) with the integral of
+$u(g(s))$ over $s\in\RR$.
+
+\entrypart{Corrected statement} Identify the plane with $\mathbb C$. Let
+$D\subset\mathbb C$ be bounded and open, let $\zeta\in\partial D$, and let $g$ be
+a homeomorphism from $\bar H$ onto $\bar D\setminus\{\zeta\}$ which is
+holomorphic in $H$ and satisfies $g(H)=D$. (Then
+$g(\RR)=\partial D\setminus\{\zeta\}$.) For $w\in D$ write $g^{-1}(w)=x+iy$; here
+$y>0$. For $z=x'+iy'$ with $y'>0$ and $s\in\RR$ let
+\[
+  k(z,s)=\frac1\pi\,\frac{y'}{(x'-s)^2+y'^2},
+\]
+the density at $s$ of the Cauchy law with centre $x'$ and scale $y'$. Then:
+\begin{enumerate}
+  \item[(a)] every real function $u$ continuous on $\bar D$ and harmonic in $D$
+  satisfies
+  \[
+    u(w)=\int_{\RR}u(g(s))\,k(x+iy,s)\,ds,\qquad w\in D;
+  \]
+  \item[(b)] let $B$ be a planar Brownian motion started at $w\in D$ and
+  $T=\inf\{t\ge0:B_t\notin D\}$. Then $T<\infty$ a.s., and $B_T$ has the law of
+  $g(\Gamma)$, where $\Gamma$ is Cauchy with centre $x$ and scale $y$. In
+  particular $\PP(B_T=\zeta)=0$.
+\end{enumerate}
+
+\begin{proof}
+\emph{1. The missing point corresponds to infinity.} Let $z_n\in\bar H$ with
+$|z_n|\to\infty$; then $g(z_n)\to\zeta$. If not, then by compactness of $\bar D$
+a subsequence of $g(z_n)$ converges to some $w'\in\bar D$ with $w'\ne\zeta$.
+Continuity of $g^{-1}$ at $w'$ shows that the corresponding $z_n$ converge to
+$g^{-1}(w')$, which is impossible.
+
+\emph{2. The candidate solution.} Let $f$ be a continuous real function on
+$\partial D$, put $h(s)=f(g(s))$ for $s\in\RR$ and $c=\max_{\partial D}|f|$. Then
+$h$ is continuous, $|h|\le c$, and by step~1 $h(s)\to f(\zeta)$ as
+$|s|\to\infty$. Define $V$ on $\bar H$ by
+\[
+  V(z)=\int_\RR h(s)\,k(z,s)\,ds\quad(z\in H),\qquad V(s)=h(s)\quad(s\in\RR),
+\]
+and define $v$ on $\bar D$ by $v=V\circ g^{-1}$ on
+$\bar D\setminus\{\zeta\}$ and $v(\zeta)=f(\zeta)$. Then $v=f$ on $\partial D$.
+
+\emph{3. $v$ is harmonic in $D$.} For $z\in H$ we have
+$k(z,s)=\pi^{-1}\operatorname{Im}\bigl(1/(s-z)\bigr)$, which is harmonic in $z$.
+Its partial derivatives in $z$ of order $j=1,2$ are at most
+$j!/(\pi|s-z|^{j+1})$ in absolute value. On a compact subset of $H$ these have a
+bound that is integrable in $s$. So we may differentiate twice under the
+integral, and $V$ is $C^2$ and harmonic in $H$. Next, $g$ is holomorphic and
+injective on $H$ with $g(H)=D$, so $g^{-1}\colon D\to H$ is holomorphic. The
+chain rule computation of part~(iii), applied to $V\circ g^{-1}$, gives
+$\Delta v=|(g^{-1})'|^2\,(\Delta V)\circ g^{-1}=0$ in $D$.
+
+\emph{4. $v$ is continuous on $\bar D$ except possibly at $\zeta$.} It is enough
+to show that $V$ is continuous on $\bar H$, because $g^{-1}$ is continuous on
+$\bar D\setminus\{\zeta\}$ (which includes approach along the boundary). Only
+points $s_0\in\RR$ need an argument. Let $\varepsilon>0$ and choose $\delta>0$
+with $|h(s)-h(s_0)|\le\varepsilon$ for $|s-s_0|<\delta$. Let
+$z=x'+iy'\in\bar H$ with $|x'-s_0|<\delta/2$. If $y'=0$, then
+$|V(z)-h(s_0)|\le\varepsilon$. If $y'>0$, then $|s-s_0|\ge\delta$ implies
+$|s-x'|\ge\delta/2$, and
+\[
+  \int_{|s-x'|\ge\delta/2}k(z,s)\,ds
+  \le\frac{2y'}{\pi}\int_{\delta/2}^\infty\frac{d\tau}{\tau^2}
+  =\frac{4y'}{\pi\delta}.
+\]
+Since $k(z,\cdot)$ has integral $1$,
+\[
+  |V(z)-h(s_0)|\le\int_\RR|h(s)-h(s_0)|\,k(z,s)\,ds
+  \le\varepsilon+2c\,\frac{4y'}{\pi\delta},
+\]
+which is at most $2\varepsilon$ when $y'$ is small.
+
+\emph{5. $v$ is continuous at $\zeta$.} As $w'\to\zeta$ with
+$w'\in\bar D\setminus\{\zeta\}$, we have $|g^{-1}(w')|\to\infty$. Otherwise there
+are points $w_n\to\zeta$ of $\bar D\setminus\{\zeta\}$ with $g^{-1}(w_n)$
+converging to some $z_*\in\bar H$, and then $w_n\to g(z_*)\ne\zeta$. So it is enough to
+show that $V(z)\to f(\zeta)$ as $|z|\to\infty$ in $\bar H$. Let
+$\varepsilon>0$ and choose $R>0$ with $|h(s)-f(\zeta)|\le\varepsilon$ for
+$|s|>R$. Let $z=x'+iy'\in\bar H$ with $|z|\ge2R$. If $y'=0$, then $|x'|\ge2R>R$,
+so $|V(z)-f(\zeta)|\le\varepsilon$. If $y'>0$ and $|s|\le R$, then
+$|z-s|\ge|z|-R\ge|z|/2$ and $y'\le|z|$, so
+\[
+  k(z,s)=\frac{y'}{\pi|z-s|^2}\le\frac{4}{\pi|z|},
+  \qquad
+  \int_{-R}^{R}k(z,s)\,ds\le\frac{8R}{\pi|z|}.
+\]
+Splitting the integral at $|s|=R$ and using $|h-f(\zeta)|\le2c$ gives
+\[
+  |V(z)-f(\zeta)|\le\varepsilon+\frac{16cR}{\pi|z|},
+\]
+which is at most $2\varepsilon$ when $|z|$ is large. Together with steps 3 and~4:
+$v$ is continuous on $\bar D$, harmonic in $D$, and equal to $f$ on
+$\partial D$.
+
+\emph{6. The exit time is finite.} Choose $\rho$ with $|w'|\le\rho$ for all
+$w'\in D$, and let $B^1$ be the first coordinate of $B$. For $t>0$, $B^1_t$ is
+normal with variance $t$, so its density is at most $1/\sqrt{2\pi t}$. Hence
+\[
+  \PP(T>t)\le\PP(|B^1_t|\le\rho)\le\frac{2\rho}{\sqrt{2\pi t}}
+  \xrightarrow[t\to\infty]{}0 .
+\]
+
+\emph{7. Value at the exit time.} Let $\varphi$ be any real function continuous
+on $\bar D$ and harmonic in $D$; we show $\varphi(w)=\EE\varphi(B_T)$. For large
+$n$ the open set
+\[
+  U_n=\{w'\in D:\operatorname{dist}(w',\mathbb C\setminus D)>1/n\}
+\]
+contains $w$, and $\bar U_n$ is a compact subset of $D$. Take a smooth
+$\chi$ with compact support in $D$ and $\chi=1$ near $\bar U_n$, and let
+$\psi=\chi\varphi$, extended by $0$ outside $D$. Then $\psi\in C_b^2$,
+$\psi=\varphi$ on $\bar U_n$, and $\Delta\psi=0$ on $U_n$. Let
+$T_n=\inf\{t\ge0:B_t\notin U_n\}\le T$. By Theorem 7.5.1 of the guide
+(page 19),
+\[
+  M_t=\psi(B_t)-\psi(w)-\int_0^t\tfrac12\Delta\psi(B_r)\,dr
+\]
+is a martingale starting at $0$. Optional stopping at the bounded time
+$t\wedge T_n$ gives $\EE M_{t\wedge T_n}=0$. The integrand vanishes before $T_n$,
+and $B_{t\wedge T_n}\in\bar U_n$, so
+$\EE\varphi(B_{t\wedge T_n})=\varphi(w)$. Since $\varphi$ is bounded on $\bar D$
+and $T_n\le T<\infty$ a.s., letting $t\to\infty$ gives
+$\EE\varphi(B_{T_n})=\varphi(w)$.
+
+Now $T_n$ increases to a limit $T_*\le T$. Since
+$\operatorname{dist}(B_{T_n},\mathbb C\setminus D)\le1/n$, continuity of the path
+gives $B_{T_*}\notin D$, so $T_*=T$. Hence $B_{T_n}\to B_T$. By continuity of
+$\varphi$ on $\bar D$ and dominated convergence, $\varphi(w)=\EE\varphi(B_T)$.
+
+\emph{8. Conclusion.} Apply step~7 to $\varphi=v$:
+\[
+  \EE f(B_T)=v(w)=\int_\RR f(g(s))\,k(x+iy,s)\,ds=\EE f(g(\Gamma)).
+\]
+This holds for every continuous $f$ on the compact set $\partial D$, and such
+integrals determine a probability law on $\partial D$. So $B_T$ and $g(\Gamma)$
+have the same law, which is (b). Since $\zeta\notin g(\RR)$, we get
+$\PP(B_T=\zeta)=0$. For (a), apply step~7 to $\varphi=u$ and then (b):
+$u(w)=\EE u(B_T)=\EE u(g(\Gamma))$.
+\end{proof}
+
+\entrypart{The unit disc} Let $D=\{|w|<1\}$, $\zeta=1$ and
+\[
+  g(z)=\frac{z-i}{z+i},\qquad z\in\bar H .
+\]
+\emph{The hypotheses hold.} Since $-i\notin\bar H$, $g$ is continuous on $\bar H$
+and holomorphic in $H$. For $z=x'+iy'\in\bar H$ we have
+$|z+i|^2-|z-i|^2=4y'$, hence
+\begin{equation}\label{eq:cayleymodulus}
+  1-|g(z)|^2=\frac{4y'}{|z+i|^2}.
+\end{equation}
+So $g$ maps $H$ into $D$ and $\RR$ into the unit circle, and $g(z)\ne1$ because
+$g(z)-1=-2i/(z+i)$. For $w'\in\bar D\setminus\{1\}$ let
+$q(w')=i(1+w')/(1-w')$, a continuous function of $w'$. Its imaginary part is
+$(1-|w'|^2)/|1-w'|^2$, so $q$ maps $\bar D\setminus\{1\}$ into $\bar H$ and $D$
+into $H$. A direct computation gives $q(g(z))=z$ and $g(q(w'))=w'$. Hence $g$ is
+a homeomorphism from $\bar H$ onto $\bar D\setminus\{1\}$ with inverse $q$, and
+$g(H)=D$.
+
+\emph{The density.} Let $w=g(z)\in D$, where $z=x+iy$, and for $s\in\RR$ write
+$g(s)=e^{i\theta}$. By \eqref{eq:cayleymodulus}, $1-|w|^2=4y/|z+i|^2$. Also
+\[
+  g(s)-w=\frac{2i(s-z)}{(s+i)(z+i)},
+  \qquad\text{so}\qquad
+  |e^{i\theta}-w|^2=\frac{4|s-z|^2}{(1+s^2)\,|z+i|^2}.
+\]
+Therefore
+\[
+  \frac{1-|w|^2}{|e^{i\theta}-w|^2}=\frac{y\,(1+s^2)}{(x-s)^2+y^2}.
+\]
+Differentiating $e^{i\theta}=g(s)$ gives
+$ie^{i\theta}\,d\theta/ds=2i/(s+i)^2$, so $d\theta/ds=2/(1+s^2)>0$. As $s$ runs
+through $\RR$, $\theta$ increases through $(0,2\pi)$, with $\theta=\pi$ at
+$s=0$. Consequently
+\[
+  k(z,s)\,ds=\frac1\pi\,\frac{y}{(x-s)^2+y^2}\,ds
+  =\frac{1-|w|^2}{|e^{i\theta}-w|^2}\,\frac{d\theta}{2\pi}.
+\]
+By (b), the exit point from $w$ therefore has density
+$(1-|w|^2)/|e^{i\theta}-w|^2$ with respect to $d\theta/(2\pi)$, as the guide
+says; and (a) is the Poisson formula
+\[
+  u(w)=\int_0^{2\pi}u(e^{i\theta})\,
+  \frac{1-|w|^2}{|e^{i\theta}-w|^2}\,\frac{d\theta}{2\pi}.
+\]
+
+\entrypart{What survives} The formula of part~(i), the statement of part~(ii)
+and the disc formula are correct. For~(ii), the argument of step~7 applies in
+$H$ with the sets $\{\operatorname{Im}z>1/n,\ |z|<n\}$, because the exit time
+from $H$ is finite by~(i) and the path is bounded up to that time; then (i) turns
+the expectation at the exit time into the integral. Part~(iii) is correct when $g$ maps $H$ into
+$D$, by the chain rule computation in the guide. If $D$ is unbounded and
+$g\colon\bar H\to\bar D$ really is a homeomorphism, holomorphic in $H$, with
+$g(H)=D$, then $g(\RR)=\partial D$, and for bounded continuous $u$ on $\bar D$,
+harmonic in $D$, the formula of~(iv) holds as printed: apply~(ii) to $u\circ g$.
+This entry proves (a) and (b) only for bounded $D$; part~(v) for unbounded $D$ is
+not examined.
+
 \end{document}
