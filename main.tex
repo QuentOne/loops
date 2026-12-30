@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{array,tabularx,booktabs}
 \usepackage[round]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
@@ -40,7 +41,7 @@
 \maketitle
 
 \begin{abstract}
-We consider the recovery of the initial state of a scalar reaction--diffusion equation on the torus from noisy observations of the solution at random points of space and time. For a globally Lipschitz reaction term we prove well-posedness for square-integrable initial states, an invariant-interval property, and a two-sided estimate comparing the space--time $L^2$ distance of two solutions with the $H^{-1}$ distance of their initial states. We define the Bayesian model with a Gaussian process prior, and explain how a Sobolev bound turns control of the prediction error into control of the error in the initial state. For a Gaussian prior rescaled with the sample size we prove that the posterior contracts around the true initial state, and we give rates for the prediction error and for the initial state. We indicate how this relates to recent work on statistical inference for evolution equations. We also prove minimax lower bounds, for every estimator, for both errors over Sobolev balls of initial states. When the smoothness index exceeds the dimension, they match the contraction rates, which are therefore minimax optimal. A Bernstein--von Mises theorem is not proved here.
+We consider the recovery of the initial state of a scalar reaction--diffusion equation on the torus from noisy observations of the solution at random points of space and time. For a globally Lipschitz reaction term we prove well-posedness for square-integrable initial states, an invariant-interval property, and a two-sided estimate comparing the space--time $L^2$ distance of two solutions with the $H^{-1}$ distance of their initial states. We define the Bayesian model with a Gaussian process prior, and explain how a Sobolev bound turns control of the prediction error into control of the error in the initial state. For a Gaussian prior rescaled with the sample size we prove that the posterior contracts around the true initial state, and we give rates for the prediction error and for the initial state. We also prove minimax lower bounds, for every estimator, for both errors over Sobolev balls of initial states. When the smoothness index exceeds the dimension, they match the contraction rates, which are therefore minimax optimal. For the heat equation we show that the initial state can only be recovered at a logarithmic rate if nothing is observed near time zero, while observations from time zero on give the states at later times at rate $N^{-1/2}$. We compare these statements with recent work on statistical inference for evolution equations, as far as its abstracts and search excerpts allow. A Bernstein--von Mises theorem is not proved here.
 \end{abstract}
 
 \section{Introduction}
@@ -58,13 +59,15 @@ Several recent works address these questions. Our descriptions of them rest on a
   \item For Gaussian process priors in general, \citet{VaartZanten2008} show that posterior contraction rates are governed by how well the truth can be approximated in the reproducing kernel Hilbert space of the prior, and by small-ball probabilities of the prior.
   \item \citet{MonardNicklPaternain2021} show, for certain nonlinear inverse problems with Gaussian process priors, that Bayesian credible sets are also valid confidence sets; their examples include a Schr\"odinger equation and non-Abelian X-ray transforms.
   \item \citet{Kekkonen2022} studies the recovery of the absorption coefficient $f$ in $\partial_t u-\tfrac12\Delta u+fu=0$ from $N$ noisy point evaluations, giving a convergence rate for the posterior mean and a minimax lower bound. \unconfirmed{the exponents and the precise assumptions.}
-  \item For the initial condition of the two-dimensional Navier--Stokes equations, \citet{NicklTiti2024} show that the posterior concentrates and that the posterior mean is consistent. According to their abstract, the rate for the initial condition cannot in general be better than inverse logarithmic, but is faster under specific conditions. \unconfirmed{the precise form of these conditions.}
-  \item \citet{NicklTime2024} approximates posterior distributions, in Wasserstein distance with respect to the supremum norm, by the law of a Gaussian random function; the limit solves a time-dependent Schr\"odinger equation with a rough Gaussian initial condition. The results apply to periodic reaction--diffusion equations with a smooth, compactly supported $f$. \unconfirmed{the full hypotheses.}
-  \item For two-dimensional Navier--Stokes, \citet{KonenNickl2025} prove, in the supremum norm, a functional Bernstein--von Mises theorem (a Gaussian limit for the whole posterior, viewed as a measure on functions), predict future states at rate $1/\sqrt N$, and show that a local asymptotic minimax bound is attained.
+  \item For the initial condition of the two-dimensional Navier--Stokes equations, \citet{NicklTiti2024} show that the posterior concentrates and that the posterior mean is consistent. According to their abstract, the rate for the initial condition cannot in general be better than inverse logarithmic, but is faster under specific conditions. Search excerpts describe an upper bound and a lower bound with different powers of $\log N$. \unconfirmed{these bounds and the precise form of the conditions.}
+  \item \citet{NicklTime2024} approximates posterior distributions, in Wasserstein distance with respect to the supremum norm, by the law of a Gaussian random function; the limit solves a time-dependent Schr\"odinger equation with a rough Gaussian initial condition. The results apply to periodic reaction--diffusion equations with a smooth, compactly supported $f$. According to search excerpts, the scale in the supremum norm is $N^{-1/2}$ for times bounded away from zero. \unconfirmed{the full hypotheses.}
+  \item For two-dimensional Navier--Stokes, \citet{KonenNickl2025} prove, in the supremum norm, a functional Bernstein--von Mises theorem (a Gaussian limit for the whole posterior, viewed as a measure on functions), predict future states at rate $1/\sqrt N$, and show that a local asymptotic minimax bound is attained. Search excerpts report observations starting at time zero and, thanks to these, a polynomial rate for the initial state. \unconfirmed{the exponent.}
+  \item \citet{KonenNickl2026} consider initial states in the global attractor of the dynamics and, according to their abstract, recover the initial state and later states at rate $N^{-1/2}$. Search excerpts indicate a scalar reaction--diffusion equation on $\T^2$, observed at one positive time.
+  \item \citet{LuZuJia2026} study the recovery of the initial state of a semilinear time-fractional diffusion equation; search excerpts show polynomial upper and lower bounds. \unconfirmed{the exact theorems.}
 \end{itemize}
 The monograph of \citet{NicklBook2023} has chapters on consistency and stability, information operators, Bernstein--von Mises theorems and log-concave approximation.
 
-This essay sets out the foundations for the reaction--diffusion case. So far it treats only a scalar equation, not a system. We study the equation (\cref{sec:equation}), the statistical model (\cref{sec:model}), and the analytic estimate that links the two (\cref{sec:stability}). We then prove posterior contraction for the initial state when $f$ is globally Lipschitz (\cref{sec:contraction}). Next we prove minimax lower bounds, which show what no estimator can improve upon, and deduce that the rates are optimal when the smoothness index exceeds the dimension (\cref{sec:lower}). We close with the limits of what has been shown (\cref{sec:outlook}).
+This essay sets out the foundations for the reaction--diffusion case. So far it treats only a scalar equation, not a system. We study the equation (\cref{sec:equation}), the statistical model (\cref{sec:model}), and the analytic estimate that links the two (\cref{sec:stability}). We then prove posterior contraction for the initial state when $f$ is globally Lipschitz (\cref{sec:contraction}). Next we prove minimax lower bounds, which show what no estimator can improve upon, and deduce that the rates are optimal when the smoothness index exceeds the dimension (\cref{sec:lower}). For the heat equation we then show how the rates depend on the observation window and on the time at which the state is wanted, and we set this beside five recent papers (\cref{sec:compare}). We close with the limits of what has been shown (\cref{sec:outlook}).
 
 \section{The equation}\label{sec:equation}
 
@@ -589,7 +592,7 @@ Under the assumptions of \cref{cor:uniform}, there are estimators $\hat\theta_N$
 \end{corollary}
 
 \begin{proof}
-The idea is to take the centre of a nearly smallest ball carrying more than half of the posterior mass. Let $(z_j)_{j\ge1}$ be dense in $L^2$. Let $\hat m$ be the smallest integer $m$ for which some closed ball with centre $z_j$ and radius $2^m$ has posterior mass greater than $1/2$, and let $\hat\theta_N$ be the first such $z_j$ for $m=\hat m$. Such an $\hat m$ exists: large balls have mass close to one, and very small ones cannot have mass above $1/2$, since the posterior has a density with respect to the Gaussian prior and so has no atoms. The construction is measurable in the data and uses neither $\theta_0$ nor $B$.
+The idea is to take the centre of a nearly smallest ball carrying more than half of the posterior mass. Let $(z_j)_{j\ge1}$ be dense in $L^2$. Let $\hat m$ be the smallest integer $m$ for which some closed ball with centre $z_j$ and radius $2^m$ has posterior mass greater than $1/2$, and let $\hat\theta_N$ be the first such $z_j$ for $m=\hat m$. Such an $\hat m$ exists. First, large balls have mass close to one, so some $m$ qualifies. Secondly, the set of qualifying $m$ is bounded below. A ball of mass above $1/2$ keeps this property when its radius is doubled, so otherwise every integer $m$ would qualify, with some centre $y_m\in\{z_j\}$. Two sets of mass above $1/2$ intersect, hence the balls would intersect pairwise and $\norm{y_m-y_n}\le2^m+2^n$. So $(y_m)$ would converge as $m\to-\infty$, to some $z\in L^2$ with $\norm{y_m-z}\le2^m$. The closed ball with centre $z$ and radius $2^{m+1}$ would contain the ball around $y_m$ with radius $2^m$, and so have mass above $1/2$. Letting $m\to-\infty$, these balls decrease to $\{z\}$, so $\{z\}$ would have mass at least $1/2$. But the posterior has a density with respect to the non-degenerate Gaussian prior on the infinite-dimensional space $L^2$, and so has no atoms. The construction is measurable in the data and uses neither $\theta_0$ nor $B$.
 
 Suppose that the ball $\{\theta:\norm{\theta-\theta_0}\le Mr_N\}$ has posterior mass greater than $1/2$. Choose $z_j$ with $\norm{z_j-\theta_0}\le Mr_N$ and $m$ with $2Mr_N\le2^m<4Mr_N$. The ball around $z_j$ with radius $2^m$ contains the former ball, so $2^{\hat m}\le2^m<4Mr_N$. Two sets of posterior mass greater than $1/2$ intersect, so $\norm{\hat\theta_N-\theta_0}\le2^{\hat m}+Mr_N\le5Mr_N$. By Markov's inequality and \cref{cor:uniform}, the supposition fails with $P^N_{\theta_0}$-probability at most $2\epsilon_N$.
 
@@ -600,13 +603,126 @@ Both \cref{thm:lower} and \cref{cor:minimax} are statements in probability over 
 
 The two halves of \cref{thm:stability} play complementary roles. The upper bound limits how well the data can separate high frequencies, which gives \eqref{eq:lowerstate}; the lower bound guarantees that they do separate initial states to that extent, which is what the upper rate uses. The lower bounds need no bound on the supremum of the solutions. For a different inverse problem, the recovery of the absorption term in the heat equation, the abstract of \citet{Kekkonen2022} also reports a minimax lower bound; we have not confirmed the rates there.
 
+\section{Recent results on the state, compared}\label{sec:compare}
+
+How well a state can be recovered depends on when the solution is observed and at which time the state is wanted. We isolate this effect in two elementary statements about the heat equation, that is, $f=0$ and $u_\theta(t)=e^{t\Delta}\theta$, and then set them beside results from the literature. The notation $\tau_k$, $\varphi_k$ and $\hat h_k=\ip{h,\varphi_k}_{L^2}$ is that of \cref{sec:contraction}; note that $-\Delta\varphi_k=\lambda_k\varphi_k$.
+
+\subsection{A window that misses time zero}
+
+\begin{proposition}[Logarithmic lower bound]\label{prop:window}
+Let $f=0$, $\alpha>0$, $B>0$ and $0<t_0<T$. Let the data be given by \eqref{eq:obs} with known $\sigma>0$, except that the design points $(t_i,x_i)$ are independent and uniformly distributed on $[t_0,T]\times\T^d$ (with density $1/(T-t_0)$), and independent of the noise. There is a constant $c>0$, depending only on $\alpha$, $B$, $\sigma$ and $t_0$, such that for every $N\ge2$
+\[
+  \inf_{\hat\theta}\ \sup_{\norm{\theta}_\alpha\le B}P^N_\theta\bigl(\norm{\hat\theta-\theta}\ge c\,(\log N)^{-\alpha/2}\bigr)\ge\frac14,
+\]
+where the infimum is over all estimators $\hat\theta$ with values in $L^2$.
+\end{proposition}
+
+\begin{proof}
+We compare the initial state $0$ with a single Fourier mode. Let $m\ge1$ be the smallest integer such that, for $k=(m,0,\dots,0)$,
+\begin{equation}\label{eq:choosem}
+  e^{-2\lambda_kt_0}\le\frac{\sigma^2}{NB^2},\qquad\lambda_k=4\pi^2m^2,
+\end{equation}
+and put $h=B\tau_k^{-\alpha}\varphi_k$. Then $\norm{h}_\alpha=B$, so both $0$ and $h$ lie in the ball, and $\norm{h}=B\tau_k^{-\alpha}\le B$. As $u_h(t)=e^{-\lambda_kt}h$, the computation in the proof of \cref{prop:kl}, with the design density $1/(T-t_0)$, shows that the Kullback--Leibler divergence of $P^N_h$ from $P^N_0$ is
+\[
+  \frac{N}{2\sigma^2(T-t_0)}\int_{t_0}^T\norm{h}^2e^{-2\lambda_kt}\,\dd t\le\frac{NB^2e^{-2\lambda_kt_0}}{2\sigma^2}\le\frac12 .
+\]
+By Pinsker's inequality, $\abs{P^N_h(A)-P^N_0(A)}\le1/2$ for every event $A$. Let $\hat\theta$ be an estimator and $A=\{\norm{\hat\theta}\ge\norm{h}/2\}$. On $A$ the error at the initial state $0$ is at least $\norm{h}/2$; on the complement $A^c$ the error at $h$ is $\norm{\hat\theta-h}\ge\norm{h}-\norm{\hat\theta}>\norm{h}/2$. Since $P^N_0(A)+P^N_h(A^c)\ge1-1/2$, at one of the two initial states the error is at least $\norm{h}/2$ with probability at least $1/4$.
+
+It remains to bound $\norm{h}$ from below. Put $c_1=1+2\max\bigl(\log(B/\sigma),0\bigr)/\log2$, so that $\log(NB^2/\sigma^2)\le c_1\log N$ for $N\ge2$. If $m\ge2$, then \eqref{eq:choosem} fails for $m-1$, which means that $8\pi^2t_0(m-1)^2<\log(NB^2/\sigma^2)$. As $m\le2(m-1)$, this gives $m^2\le c_1\log N/(2\pi^2t_0)$. If $m=1$, then $m^2\le\log N/\log2$. In both cases $m^2\le c_2\log N$ with $c_2=\max\bigl(1/\log2,\ c_1/(2\pi^2t_0)\bigr)$. Hence $\tau_k^2=1+4\pi^2m^2\le(1+4\pi^2)c_2\log N$ and
+\[
+  \frac{\norm{h}}{2}=\frac B2\,\tau_k^{-\alpha}\ge\frac B2\bigl((1+4\pi^2)c_2\bigr)^{-\alpha/2}(\log N)^{-\alpha/2}. \qedhere
+\]
+\end{proof}
+
+\subsection{Later states from a window that starts at time zero}
+
+Now let the design be uniform on $Q=[0,T]\times\T^d$ again. For $k\in\Z^d$ put $A_k=\int_0^Te^{-2\lambda_kt}\,\dd t$ and
+\begin{equation}\label{eq:estimator}
+  \tilde\theta_k=\frac{T}{NA_k}\sum_{i=1}^NY_i\,\varphi_k(x_i)\,e^{-\lambda_kt_i},\qquad\tilde u(t)=\sum_{k\in\Z^d}e^{-\lambda_kt}\,\tilde\theta_k\,\varphi_k,\quad t\in(0,T].
+\end{equation}
+
+\begin{proposition}[Parametric rate at later times]\label{prop:later}
+Let $f=0$, $B>0$, and let the data be as in \cref{sec:model}. The series in \eqref{eq:estimator} converges in $L^2$ for every $t>0$ and every data set, and for every $s\in(0,T]$ there is a constant $C$, depending only on $s$, $T$, $d$, $\sigma$ and $B$, such that for every $N\ge1$
+\[
+  \sup_{\norm{\theta}\le B}\E_\theta\sup_{s\le t\le T}\norm{\tilde u(t)-u_\theta(t)}^2\le\frac CN .
+\]
+\end{proposition}
+
+\begin{proof}
+First, $A_0=T$, and for $\lambda_k>0$ the inequality $1-e^{-x}\ge x/(1+x)$, $x\ge0$, gives $A_k=(1-e^{-2\lambda_kT})/(2\lambda_k)\ge T/(1+2\lambda_kT)$. So in all cases $A_k\ge a\,\tau_k^{-2}$ with $a=\min(T,1/2)$. Since $\abs{\varphi_k}\le\sqrt2$, it follows that $\abs{\tilde\theta_k}\le\sqrt2\,T\tau_k^2\sum_i\abs{Y_i}/(aN)$. As $\sum_k\tau_k^2e^{-\lambda_ks}<\infty$, the series in \eqref{eq:estimator} converges absolutely in $L^2$, uniformly in $t\in[s,T]$. Hence $\tilde u$ is well defined and continuous in $t$.
+
+Next, let $\hat\theta_k=\ip{\theta,\varphi_k}_{L^2}$. A design point has density $1/T$, and $u_\theta(t)$ has the coefficients $e^{-\lambda_kt}\hat\theta_k$. Therefore
+\[
+  \E_\theta\bigl[Y_1\varphi_k(x_1)e^{-\lambda_kt_1}\bigr]=\frac1T\int_0^Te^{-2\lambda_kt}\,\hat\theta_k\,\dd t=\frac{A_k}{T}\,\hat\theta_k,
+\]
+so $\tilde\theta_k$ is an unbiased estimator of $\hat\theta_k$. The observations are independent, $\varphi_k^2\le2$, and the noise is centred and independent of the design. Hence
+\[
+  \operatorname{Var}_\theta\tilde\theta_k\le\frac{T^2}{NA_k^2}\,\E_\theta\bigl[Y_1^2\varphi_k(x_1)^2e^{-2\lambda_kt_1}\bigr]\le\frac{2T^2}{NA_k^2}\Bigl(\sigma^2+\frac{\norm{u_\theta}_{L^2(Q)}^2}{T}\Bigr)\le\frac{2T^2(\sigma^2+B^2)}{a^2N}\,\tau_k^4,
+\]
+where we used $\norm{u_\theta}_{L^2(Q)}^2\le T\norm{\theta}^2$. Finally, by Parseval's identity, for every $t\in[s,T]$
+\[
+  \norm{\tilde u(t)-u_\theta(t)}^2=\sum_ke^{-2\lambda_kt}\bigl(\tilde\theta_k-\hat\theta_k\bigr)^2\le\sum_ke^{-2\lambda_ks}\bigl(\tilde\theta_k-\hat\theta_k\bigr)^2 .
+\]
+The right-hand side does not depend on $t$, and its terms are non-negative, so expectation and sum may be exchanged. This gives the claim with $C=2T^2(\sigma^2+B^2)a^{-2}\sum_k\tau_k^4e^{-2\lambda_ks}$, which is finite since $s>0$.
+\end{proof}
+
+No smoothness of $\theta$ is needed here, only a bound on its $L^2$ norm, but our constant $C$ grows without bound as $s\to0$.
+
+\begin{remark}[How the rates fit together]\label{rem:rates}
+All statements in this remark concern the heat equation with uniform design. With observations on $[0,T]$, the minimax rate for the prediction error over $H^\alpha$ balls, $\alpha>d$, is $N^{-(\alpha+1)/(2\alpha+2+d)}$ (\cref{thm:lower,cor:minimax}). This is slower than $N^{-1/2}$, and there is no conflict with \cref{prop:later}: the norm of $L^2(Q)$ includes times near $0$, where diffusion has not yet smoothed the solution, whereas the rate $N^{-1/2}$ holds only for times $t\ge s>0$. For the initial state, a window starting at time $0$ allows the polynomial rate $N^{-\alpha/(2\alpha+2+d)}$. If the window misses time $0$, \cref{prop:window} shows that no estimator can do better than the logarithmic rate $(\log N)^{-\alpha/2}$; we have not proved that this rate is attained. The two propositions cover only the heat equation. They prove nothing about $f\neq0$ or about the other equations below.
+\end{remark}
+
+\subsection{Comparison with recent work}
+
+\Cref{tab:compare} puts these statements beside five papers. For the papers the comparison rests on abstracts and search excerpts only; we have not opened the texts. The rows concern different equations, different classes of true initial states and different losses, so the rates are not a ranking.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\hsize=#1\hsize\raggedright\arraybackslash\hspace{0pt}}X}
+\begin{tabularx}{\textwidth}{@{}L{0.85}L{0.9}L{0.9}L{1.1}L{1.25}@{}}
+\toprule
+Source & Equation & Observation window & Target and norm & Rate \\
+\midrule
+This essay, \cref{thm:contraction,thm:lower} & scalar reaction--diffusion on $\T^d$, $f$ globally Lipschitz & $[0,T]$ & initial state in $L^2(\T^d)$; prediction in $L^2(Q)$; truth in $H^\alpha$ & $N^{-\alpha/(2\alpha+2+d)}$; $N^{-(\alpha+1)/(2\alpha+2+d)}$; minimax for $\alpha>d$ \\
+\addlinespace
+This essay, \cref{prop:window} & heat equation on $\T^d$ & $[t_0,T]$, $t_0>0$ & initial state in $L^2(\T^d)$; truth in $H^\alpha$ & lower bound $(\log N)^{-\alpha/2}$ \\
+\addlinespace
+This essay, \cref{prop:later} & heat equation on $\T^d$ & $[0,T]$ & states at $t\in[s,T]$, $s>0$, in $L^2(\T^d)$; truth in an $L^2$ ball & upper bound $N^{-1/2}$ \\
+\midrule
+\citet{NicklTiti2024} & periodic 2D Navier--Stokes & $(T_0,T]$, $0\le T_0<T$, or one time (excerpt) & initial velocity (abstract); $L^2$, uniformly over $0<t\le T_P$ for the upper bound (excerpt); lower bound over $H^2$-bounded data (excerpt) & not faster than inverse logarithmic in general (abstract); upper $(\log N)^{-1/2}$, lower of order $1/\log N$ (excerpt) \unconfirmed{precise statements.} \\
+\addlinespace
+\citet{NicklTime2024} & periodic reaction--diffusion, $f$ smooth with compact support (abstract) & $[0,T]$ (excerpt) & Gaussian approximation of the posterior, supremum norm (abstract); times in $[t_{\min},t_{\max}]$, $t_{\min}>0$ (excerpt) & scale $N^{-1/2}$ (excerpt) \unconfirmed{smoothness and dimension conditions.} \\
+\addlinespace
+\citet{KonenNickl2025} & 2D Navier--Stokes & from time $0$ (excerpt) & Bernstein--von Mises theorem in supremum norm, and prediction (abstract); initial state (excerpt) \unconfirmed{its norm.} & prediction $N^{-1/2}$ (abstract); initial state polynomial (excerpt) \unconfirmed{exponent.} \\
+\addlinespace
+\citet{KonenNickl2026} & scalar periodic reaction--diffusion on $\T^2$ (excerpt) & one fixed time $t>0$ (excerpt) & initial and later states, $L^2$ (abstract); truth in the global attractor (abstract) & $N^{-1/2}$ (abstract) \\
+\addlinespace
+\citet{LuZuJia2026} & semilinear time-fractional, order in $(0,1)$ & uniform on $(0,T]$ (excerpt) & initial state; forward problem \unconfirmed{norms.} & initial state: polynomial upper and lower bounds; forward scale $N^{-(g+1)/(2g+2+d)}$, $g$ the prior regularity (excerpt) \unconfirmed{exact theorems.} \\
+\bottomrule
+\end{tabularx}
+\caption{Rates for the recovery of states. For the five papers, (abstract) and (excerpt) say where an entry comes from; no entry has been checked against a full text.}
+\label{tab:compare}
+\end{table}
+
+Some points need care.
+\begin{itemize}
+  \item In \citet{NicklTiti2024}, as far as the excerpts show, the upper bound $(\log N)^{-1/2}$ and the lower bound of order $1/\log N$ have different logarithmic powers, so they do not match as stated. The excerpts also mention a faster rate for band-limited true states. \unconfirmed{the displayed bounds and the exponent of the faster rate.}
+  \item \citet{KonenNickl2025} attribute that lower bound to windows starting at a positive time, and explain that dissipation destroys information if nothing is observed near time $0$ (excerpts). This is the effect that \cref{prop:window} proves for the heat equation.
+  \item For \citet{NicklTime2024}, the excerpts say that at $t=0$ the Gaussian limit exists only in a Sobolev space of negative order.
+  \item The global attractor in \citet{KonenNickl2026} is a much smaller parameter set than a Sobolev ball, so their rate does not conflict with \cref{prop:window}. \unconfirmed{whether their estimators can be computed.}
+  \item The forward exponent quoted for \citet{LuZuJia2026} is that of our $\delta_N$, with $g$ in place of $\alpha$. Their upper and lower bounds for the initial state appear not to match (excerpts).
+\end{itemize}
+
 \section{Outlook and limits}\label{sec:outlook}
 
-The results above are partly analytic and partly statistical: well-posedness, invariant intervals, the existence of the posterior \eqref{eq:posterior}, the divergence identity, the stability estimate with its interpolation consequence, posterior contraction for the initial state (\cref{thm:contraction}, and uniformly over Sobolev balls in \cref{cor:uniform}) with a rescaled Gaussian prior, minimax lower bounds (\cref{thm:lower}), and hence minimax optimality of the rates for $\alpha>d$. All of this concerns the scalar equation with globally Lipschitz $f$. The following are \emph{not} proved here.
+The results above are partly analytic and partly statistical: well-posedness, invariant intervals, the existence of the posterior \eqref{eq:posterior}, the divergence identity, the stability estimate with its interpolation consequence, posterior contraction for the initial state (\cref{thm:contraction}, and uniformly over Sobolev balls in \cref{cor:uniform}) with a rescaled Gaussian prior, minimax lower bounds (\cref{thm:lower}), and hence minimax optimality of the rates for $\alpha>d$. All of this concerns the scalar equation with globally Lipschitz $f$. For the heat equation alone we also proved a logarithmic lower bound for windows that miss time zero (\cref{prop:window}) and the rate $N^{-1/2}$ for later states (\cref{prop:later}). The following are \emph{not} proved here.
 \begin{itemize}
   \item \emph{Low smoothness and adaptation.} For $0<\alpha\le d$ we have only the lower bound of \cref{thm:lower}, not a matching upper bound. The prior of \cref{thm:contraction} requires the smoothness $\alpha$ to be known.
+  \item \emph{Windows and later states.} We have not extended \cref{prop:window,prop:later} to $f\neq0$, nor shown that the rate in \cref{prop:window} is attained.
   \item \emph{Systems.} Coupled equations for several unknown functions are not treated.
-  \item \emph{Gaussian approximation.} We have not proved a Bernstein--von Mises theorem. Such a theorem would describe the fluctuations of the posterior and bear on the validity of credible sets, as in \citet{MonardNicklPaternain2021}. For reaction--diffusion equations such an approximation is the subject of \citet{NicklTime2024}. Formally, linearising \eqref{eq:rd} at $u_{\theta_0}$ gives $\partial_tU=\Delta U+f'(u_{\theta_0})U$, a heat equation with a time-dependent potential. \unconfirmed{that this is the exact form of the Schr\"odinger equation in that paper, and its hypotheses on the prior, the smoothness of $\theta_0$, the dimension and the time window.}
+  \item \emph{Gaussian approximation.} We have not proved a Bernstein--von Mises theorem. Such a theorem would describe the fluctuations of the posterior and bear on the validity of credible sets, as in \citet{MonardNicklPaternain2021}. For reaction--diffusion equations such an approximation is the subject of \citet{NicklTime2024} (see \cref{sec:compare}). Formally, linearising \eqref{eq:rd} at $u_{\theta_0}$ gives $\partial_tU=\Delta U+f'(u_{\theta_0})U$, a heat equation with a time-dependent potential. \unconfirmed{that this is the exact form of the Schr\"odinger equation in that paper, and its hypotheses on the prior, the smoothness of $\theta_0$, the dimension and the time window.}
   \item \emph{Logistic and cubic models.} \Cref{rem:cutoff} leaves open how best to treat a prior that charges states outside the invariant interval.
   \item \emph{Other unknowns.} We have taken $f$ and $\sigma$ as known. Recovering a coefficient in the equation is a different inverse problem, as in \citet{Kekkonen2022}. The Navier--Stokes results of \citet{NicklTiti2024} and \citet{KonenNickl2025} concern another equation and do not transfer automatically.
 \end{itemize}
