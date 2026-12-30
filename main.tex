@@ -1,0 +1,899 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+
+% To add an entry, start a new \section and use the same parts in this order:
+% Source, Grade, What fails, Corrected statement, Proof (a proof environment),
+% What survives.
+\newcommand{\entrypart}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}
+
+\title{Corrections to the Advanced Probability mastery guide\\
+(\texttt{source.pdf})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{About this document}
+This is a companion to the guide in \texttt{source.pdf}. It records statements
+in the guide that need correction, with proofs of the corrected versions.
+\texttt{source.pdf} itself is unchanged. Page numbers refer to its pages. The
+course notes and example sheets were not available, so nothing here has been
+checked against their statements or conventions. A part of the guide with no
+entry here should not be taken as verified.
+
+Each entry has one of the following grades.
+\begin{description}
+  \item[False] A statement in the guide is untrue as written.
+  \item[Proof gap] The argument given does not establish the statement.
+  \item[Missing hypothesis] The statement needs an assumption that the guide
+  does not make.
+  \item[Presentation] The mathematics is right but the wording or notation can
+  mislead.
+\end{description}
+
+%----------------------------------------------------------------------------
+\section{Exercise 2.10: the mean of \texorpdfstring{$S_n$}{S\_n} is
+\texorpdfstring{$-1$}{-1}, not \texorpdfstring{$0$}{0}}
+
+\entrypart{Source} Page 9. The exercise takes $X_n$ independent,
+$\PP(X_n=-1/p_n)=p_n$, $\PP(X_n=1/q_n)=q_n$, $p_n=n^{-2}$, $q_n=1-p_n$, and
+$S_n=X_1+\dots+X_n$. The solution says
+\begin{quote}
+``$\EE X_n=p_n(-1/p_n)+q_n(1/q_n)=-1+1=0$, so $(S_n)$ is a martingale by 2.1.
+(For $n=1$, $p_1=1$ and $X_1=-1$ a.s.)''
+\end{quote}
+and the discussion after it says
+\begin{quote}
+``$\EE S_n=0$ for all $n$ while $S_n\to\infty$'' \quad and \quad
+``by Fatou $\EE S_n^-=\EE S_n^+\to\infty$.''
+\end{quote}
+
+\entrypart{Grade} False.
+
+\entrypart{What fails} Here $p_1=1$ and $q_1=0$, so the value $1/q_1$ is
+undefined. It is taken with probability $q_1=0$, and we read the definition as
+$X_1=-1$ a.s., as the guide does. Then $\EE X_1=-1$: the computation
+$-1+1=0$ is valid only for $n\ge2$. Consequently $\EE S_n=-1$, not $0$, and
+$\EE S_n^-$ is not equal to $\EE S_n^+$.
+
+\entrypart{Corrected statement} Let $\mathcal F_n=\sigma(X_1,\dots,X_n)$. Then:
+\begin{enumerate}
+  \item $\EE S_n=-1$ for all $n\ge1$;
+  \item $(S_n)_{n\ge1}$ is a martingale for $(\mathcal F_n)_{n\ge1}$, but it is
+  not a martingale if it is started from $S_0=0$;
+  \item $S_n/n\to1$ a.s., and hence $S_n\to\infty$ a.s.;
+  \item $\EE S_n^-=\EE S_n^++1$ for all $n\ge1$, and both sides tend to
+  infinity.
+\end{enumerate}
+
+\begin{proof}
+(1) We have $\EE X_1=-1$. For $n\ge2$, $0<p_n<1$, so
+$\EE X_n=p_n(-1/p_n)+q_n(1/q_n)=0$. Sum over $k\le n$.
+
+(2) $S_n$ is $\mathcal F_n$-measurable, and it is integrable because each
+$X_k$ takes at most two finite values a.s. For $n\ge1$, $X_{n+1}$ is
+independent of $\mathcal F_n$ and $n+1\ge2$, so
+\[
+  \EE(S_{n+1}\mid\mathcal F_n)=S_n+\EE X_{n+1}=S_n .
+\]
+If we add $S_0=0$, with $\mathcal F_0$ trivial, then
+$\EE(S_1\mid\mathcal F_0)=-1\ne S_0$.
+
+(3) For $n\ge2$ the two values of $X_n$ differ, so
+$\PP(X_n\ne1/q_n)=p_n=n^{-2}$, which is summable. By the first
+Borel--Cantelli lemma, a.s.\ $X_n=1/q_n$ for all large $n$. Since $q_n\to1$,
+$X_n\to1$ a.s. Ces\`aro's lemma (the averages of a convergent sequence have the
+same limit) gives $S_n/n\to1$ a.s., and therefore $S_n\to\infty$ a.s.
+
+(4) $S_n$ is integrable and $S_n=S_n^+-S_n^-$, so by (1)
+$\EE S_n^+-\EE S_n^-=-1$. By (3), $S_n^+\to\infty$ a.s. The variables $S_n^+$
+are non-negative, so Fatou's lemma gives
+$\liminf_n\EE S_n^+\ge\EE\liminf_n S_n^+=\infty$. Hence $\EE S_n^+\to\infty$,
+and so $\EE S_n^-=\EE S_n^++1\to\infty$.
+\end{proof}
+
+\entrypart{What survives} $(S_n)_{n\ge1}$ is a martingale, $S_n/n\to1$ and
+$S_n\to\infty$ a.s., and the martingale is not bounded in $L^1$. The point of
+the example, a martingale that tends to infinity a.s., stands. From the second
+period onwards each bet is fair; the first is a certain loss of $1$.
+
+%----------------------------------------------------------------------------
+\section{Kelly sizing: betting more than Kelly need not ruin}
+
+\entrypart{Source} Page 12, box ``Finance: Kelly sizing''.
+\begin{quote}
+``Betting more than Kelly (here $f=0.5$, simulated) lowers the growth rate and
+eventually ruins the gambler even though every bet has positive expectation''
+\end{quote}
+
+\entrypart{Grade} False.
+
+\entrypart{What fails} Betting somewhat more than the Kelly fraction $p-q$
+lowers the growth rate but leaves it positive, and then the wealth tends to
+infinity a.s. Ruin in the long run happens only beyond a second, larger
+threshold.
+
+\entrypart{Corrected statement} Consider i.i.d.\ even-money bets
+$\varepsilon_n=\pm1$ with $\PP(\varepsilon_n=1)=p\in(1/2,1)$ and $q=1-p$. A
+constant fraction $f\in[0,1)$ of current wealth is staked each time, so the
+wealth, starting from a constant $Z_0>0$, is
+\[
+  Z_n=Z_0\prod_{k=1}^n(1+f\varepsilon_k).
+\]
+Let $g(f)=p\log(1+f)+q\log(1-f)$. Then:
+\begin{enumerate}
+  \item $g$ is strictly concave on $[0,1)$, has its unique maximum at $p-q$,
+  and has a unique zero $f_c$ in $(p-q,1)$; moreover $g>0$ on $(0,f_c)$ and
+  $g<0$ on $(f_c,1)$;
+  \item if $0<f<f_c$ then $Z_n\to\infty$ a.s.;
+  \item if $f_c<f<1$ then $Z_n\to0$ a.s.;
+  \item if $f=f_c$ then a.s.\ $\limsup_n Z_n=\infty$ and $\liminf_n Z_n=0$, so
+  $Z_n$ has no limit.
+\end{enumerate}
+Here ``ruin'' can only mean $Z_n\to0$: for $f<1$ we have
+$Z_n\ge Z_0(1-f)^n>0$, so the wealth is never equal to $0$. (If $f=0$ then
+$Z_n=Z_0$ for all $n$.)
+
+\begin{proof}
+(1) On $[0,1)$,
+\[
+  g'(f)=\frac{p}{1+f}-\frac{q}{1-f}=\frac{p-q-f}{1-f^2},\qquad
+  g''(f)=-\frac{p}{(1+f)^2}-\frac{q}{(1-f)^2}<0 .
+\]
+So $g$ is strictly concave, strictly increasing on $[0,p-q]$ and strictly
+decreasing on $[p-q,1)$. Since $g(0)=0$, we get $g>0$ on $(0,p-q]$. As
+$f\uparrow1$, $p\log(1+f)\to p\log2$ and $q\log(1-f)\to-\infty$ because $q>0$,
+so $g(f)\to-\infty$. The intermediate value theorem and strict monotonicity
+give exactly one zero $f_c$ of $g$ in $(p-q,1)$, with $g>0$ on $[p-q,f_c)$ and
+$g<0$ on $(f_c,1)$.
+
+(2), (3) Put $Y_k=\log(1+f\varepsilon_k)$. These are i.i.d.\ and bounded, since
+$f<1$, with $\EE Y_k=g(f)$. By the strong law of large numbers,
+\[
+  \frac1n\log Z_n=\frac{\log Z_0}{n}+\frac1n\sum_{k=1}^nY_k\to g(f)
+  \quad\text{a.s.}
+\]
+Hence $\log Z_n\to\infty$ a.s.\ if $g(f)>0$, and $\log Z_n\to-\infty$ a.s.\ if
+$g(f)<0$. Apply (1).
+
+(4) Take $f=f_c$ and $W_n=Y_1+\dots+Y_n$. The $Y_k$ are i.i.d.\ with mean
+$g(f_c)=0$, and their variance $\sigma^2$ is finite and positive, since $Y_k$
+takes two different values, each with positive probability. By the central
+limit theorem, $W_n/(\sigma\sqrt n)$ converges in distribution to a standard
+normal variable $N$, whose distribution function is continuous. Hence, by the
+reverse Fatou lemma for events,
+\[
+  \PP(W_n>\sqrt n\text{ infinitely often})
+  \ge\limsup_n\PP(W_n>\sqrt n)=\PP(N>1/\sigma)>0 .
+\]
+So the event $\{\limsup_n W_n/\sqrt n\ge1\}$ has positive probability.
+Changing finitely many $Y_k$ changes $W_n$ by a bounded amount, so this is a
+tail event of the independent sequence $(Y_k)$. By Kolmogorov's 0--1 law its
+probability is $1$. Hence $\limsup_n W_n=\infty$ a.s. The same argument applied
+to $-W_n$ gives $\liminf_n W_n=-\infty$ a.s. Finally, $Z_n=Z_0e^{W_n}$.
+\end{proof}
+
+\entrypart{A numerical example} Take $p=0.6$, so that the Kelly fraction is
+$0.2$. The fraction $f=0.3$ is above Kelly, and
+\[
+  g(0.3)=0.6\log1.3+0.4\log0.7\approx0.15742-0.14267=0.01475>0,
+\]
+so $Z_n\to\infty$ a.s. For comparison, $g(0.2)\approx0.02014$. Since
+$g(0.38)\approx0.00204>0$ and $g(0.39)\approx-0.00014<0$, the threshold $f_c$
+lies between $0.38$ and $0.39$.
+
+\entrypart{What survives} Every bet with $f>0$ has positive expected gain,
+$(p-q)fZ_{n-1}$ given the past. The growth rate $g$ does decrease as $f$
+increases beyond $p-q$. Wealth does tend to $0$ a.s.\ when $f_c<f<1$. This
+includes the guide's $f=0.5$ with $p=0.6$ (the value of $p$ matching the
+legend ``$f=0.2$ (Kelly)'' in the figure on page 12):
+\[
+  g(0.5)=0.6\log1.5+0.4\log0.5\approx-0.03398<0 .
+\]
+Outside the range above, staking everything ($f=1$) does ruin the gambler
+literally. The first $n$ bets are all won with probability $p^n\to0$, so a.s.\
+some bet is lost, and from then on $Z_n=0$.
+
+%----------------------------------------------------------------------------
+\section{Infinitely many small jumps can be absolutely summable}
+
+\entrypart{Source} Page 26, ``Intuition'' box of chapter 8.
+\begin{quote}
+``When $K$ has infinite mass near $0$ (infinitely many small jumps), only the
+compensated sum converges, because small jumps cancel in $L^2$ even though
+their absolute sum diverges.''
+\end{quote}
+
+\entrypart{Grade} False.
+
+\entrypart{What fails} Infinite mass of $K$ near $0$ does not make the sum of
+the absolute jump sizes diverge. What decides this is whether
+$\int_{0<|y|\le1}|y|\,K(dy)$ is finite.
+
+\entrypart{Corrected statement} Let $K$ be a L\'evy measure on
+$\RR\setminus\{0\}$, that is, $\int\min(1,y^2)\,K(dy)<\infty$. Let $M$ be a
+Poisson random measure on $(0,\infty)\times(\RR\setminus\{0\})$ with intensity
+$dt\otimes K(dy)$, fix $t>0$, and put
+\[
+  V=\int_{(0,t]\times\{0<|y|\le1\}}|y|\,M(ds,dy)\in[0,\infty],
+  \qquad I=\int_{0<|y|\le1}|y|\,K(dy),
+\]
+so that $V$ is the sum of $|y|$ over the jumps $(s,y)$ with $s\le t$ and
+$0<|y|\le1$. If $I<\infty$ then $V<\infty$ a.s. If $I=\infty$ then $V=\infty$
+a.s. In particular, $V<\infty$ a.s.\ if and only if $I<\infty$.
+
+\begin{proof}
+Let $A_n=\{1/n<|y|\le1\}$ and let $V_n$ be defined as $V$ with $A_n$ in place
+of $\{0<|y|\le1\}$. On $A_n$ we have $\min(1,y^2)=y^2\ge n^{-2}$, so
+$K(A_n)\le n^2\int\min(1,y^2)\,dK<\infty$.
+
+Fix $\theta>0$. The restriction of $M$ to $(0,t]\times A_n$ is a Poisson random
+measure with finite intensity $\mu_n$, of total mass $\lambda=tK(A_n)$. If
+$\lambda>0$, it has the law of $N$ i.i.d.\ points with law $\mu_n/\lambda$,
+where $N$ is Poisson with parameter $\lambda$ and independent of the points
+(construction and uniqueness in law: page 26, Theorem 8.1.3 of the guide).
+Conditioning on $N$,
+\[
+  \EE e^{-\theta V_n}
+  =\sum_{k\ge0}e^{-\lambda}\frac{\lambda^k}{k!}
+   \Bigl(\int e^{-\theta|y|}\,\frac{\mu_n(ds,dy)}{\lambda}\Bigr)^{k}
+  =\exp\Bigl(-t\int_{A_n}\bigl(1-e^{-\theta|y|}\bigr)K(dy)\Bigr).
+\]
+This exponential formula holds trivially if $\lambda=0$. Now let $n\to\infty$.
+Since $A_n$ increases to $\{0<|y|\le1\}$, monotone convergence gives
+$V_n\uparrow V$. On the left, dominated convergence applies
+($0\le e^{-\theta V_n}\le1$); on the right, monotone convergence applies to the
+integral. With $e^{-\infty}=0$,
+\begin{equation}\label{eq:laplace}
+  \EE e^{-\theta V}=e^{-t\Phi(\theta)},\qquad
+  \Phi(\theta)=\int_{0<|y|\le1}\bigl(1-e^{-\theta|y|}\bigr)K(dy)\in[0,\infty].
+\end{equation}
+
+\emph{Case $I<\infty$.} Since $1-e^{-x}\le x$ for $x\ge0$, we have
+$\Phi(\theta)\le\theta I$. As $\theta\downarrow0$,
+$e^{-\theta V}\uparrow\ind_{\{V<\infty\}}$. By monotone convergence and
+\eqref{eq:laplace},
+\[
+  \PP(V<\infty)=\lim_{\theta\downarrow0}\EE e^{-\theta V}
+  \ge\lim_{\theta\downarrow0}e^{-t\theta I}=1 .
+\]
+
+\emph{Case $I=\infty$.} The function $u\mapsto1-e^{-\theta u}$ is concave, so on
+$[0,1]$ it lies above its chord: $1-e^{-\theta u}\ge(1-e^{-\theta})u$. Hence
+$\Phi(\theta)\ge(1-e^{-\theta})I=\infty$, and \eqref{eq:laplace} gives
+$\EE e^{-\theta V}=0$. Since $e^{-\theta V}\ge0$, it vanishes a.s., that is,
+$V=\infty$ a.s.
+\end{proof}
+
+\entrypart{Counterexample to the quoted sentence} Let
+$K(dy)=y^{-1}e^{-y}\,dy$ on $y>0$, with no mass on $y<0$ (the jump measure of a
+Gamma process; page 27 lists Gamma processes among the examples of L\'evy
+processes). It is a L\'evy measure, since
+\[
+  \int\min(1,y^2)\,K(dy)=\int_0^1ye^{-y}\,dy+\int_1^\infty\frac{e^{-y}}{y}\,dy
+  \le1+e^{-1}<\infty .
+\]
+It has infinite mass near $0$: for every $\delta\in(0,1]$,
+\[
+  K((0,\delta])\ge e^{-\delta}\int_0^\delta\frac{dy}{y}=\infty .
+\]
+So $M((0,t]\times(0,\delta])$ is Poisson with infinite parameter, hence
+infinite a.s.\ (by the convention
+$P(\infty)\equiv\infty$ on page 25): there are infinitely many small jumps. Nevertheless
+\[
+  I=\int_0^1e^{-y}\,dy=1-e^{-1}<\infty,
+\]
+so $V<\infty$ a.s. The uncompensated sum of the small jumps converges
+absolutely.
+
+\entrypart{What survives} When $I=\infty$, the absolute sum of the small jumps
+does diverge a.s., as the sentence says. The compensated $L^2$ construction is
+valid for every L\'evy measure, whether $I$ is finite or not. To see this, for
+$0<\eta<1$ let
+\begin{gather*}
+  U_\eta=\int_{(0,t]\times\{\eta<|y|\le1\}}y\,M(ds,dy),\qquad
+  c_\eta=t\int_{\eta<|y|\le1}y\,K(dy),\\
+  C_\eta=U_\eta-c_\eta .
+\end{gather*}
+For $\delta<\eta$, apply the second-moment identity for finite intensity
+(Exercise 8.3, page 27) to $g(y)=y$ and the restriction of $K$ to
+$\{\delta<|y|\le\eta\}$, which has finite mass:
+\[
+  \EE(C_\delta-C_\eta)^2=t\int_{\delta<|y|\le\eta}y^2\,K(dy),
+\]
+which tends to $0$ as $\eta\downarrow0$ because
+$\int\min(1,y^2)\,K(dy)<\infty$. So $C_\eta$ is Cauchy, and hence converges, in
+$L^2$ as $\eta\downarrow0$.
+
+The words ``only the compensated sum converges'' still need care when
+$I=\infty$. Absolute convergence fails, but since $U_\eta=C_\eta+c_\eta$, the
+uncompensated truncated sums $U_\eta$ converge in $L^2$ exactly when the
+numbers $c_\eta$ converge. For example, $K(dy)=y^{-2}\,dy$ on $0<|y|\le1$ has
+$I=\infty$, but it is symmetric, so $c_\eta=0$ and $U_\eta=C_\eta$ converges.
+If instead all jumps are positive and $I=\infty$, then $c_\eta\to\infty$ and
+$U_\eta$ does not converge in $L^2$.
+
+%----------------------------------------------------------------------------
+\section{Brownian paths: nowhere differentiability needs a proof}
+
+\entrypart{Source} Page 19, summary of chapter 7.
+\begin{quote}
+``\textbf{Regularity:} paths are $\alpha$-H\"older for every $\alpha<\frac12$
+and nowhere $\alpha$-H\"older for $\alpha>\frac12$ (in particular nowhere
+differentiable).''
+\end{quote}
+The argument for the second part is on page 21.
+\begin{quote}
+``For $\alpha>\frac12$: if $|X_t-X_s|\le K|t-s|^\alpha$ on an interval then the
+quadratic sums $\sum_k(X_{(k+1)/n}-X_{k/n})^2\le K^2n^{1-2\alpha}\to0$, but
+these sums converge to the interval's length (they have mean $1$ and variance
+$2/n$ per unit time): contradiction.''
+\end{quote}
+
+\entrypart{Grade} Proof gap. The claim on page 19 is true; what is missing is a
+proof of it.
+
+\entrypart{What fails} The argument starts from a bound that holds for all pairs
+$s,t$ in an interval. So, once the convergence of the sums is justified, it
+shows that there is no such interval. ``Nowhere $\alpha$-H\"older'' and
+``nowhere differentiable'' are statements about single times: at no time $t$,
+which may depend on the path, is there a bound on $|X_{t+h}-X_t|$ by a multiple
+of $h^\alpha$ for small $h$. Differentiability at one time $t$ gives such a
+bound (with $\alpha=1$) only for pairs in which one of the two times is $t$. It
+gives no bound for the increments $X_{(k+1)/n}-X_{k/n}$ with a constant
+independent of $n$ and $k$ on any interval, so the quadratic sums are not
+controlled.
+
+For example, let $f(x)=x^2$ for rational $x$ and $f(x)=0$ for irrational $x$.
+Then $|f(h)-f(0)|/|h|\le|h|$, so $f$ is differentiable at $0$. But every
+nondegenerate interval $J$ contains an irrational $x\ne0$, and rationals in $J$
+tending to $x$, along which $f$ tends to $x^2\ne0=f(x)$. So $f$ is not
+continuous on $J$, and therefore satisfies no $\alpha$-H\"older bound on $J$,
+for any $\alpha>0$. A continuous example is given under ``What survives''.
+
+There is also a smaller omission. A mean and a variance give convergence of the
+quadratic sums in $L^2$, for one interval. The argument is about individual
+paths, so it needs a.s.\ convergence, with one null set that serves all of the
+uncountably many intervals. This is repaired in part~(3) below.
+
+\entrypart{Corrected statement} Let $X$ be a Brownian motion in $\RR^d$.
+\begin{enumerate}
+  \item Let $\alpha\in(1/2,1]$. Almost surely there is no $t\ge0$ such that
+  \[
+    \limsup_{h\downarrow0}\frac{|X_{t+h}-X_t|}{h^\alpha}<\infty .
+  \]
+  \item Almost surely the path is differentiable at no $t\ge0$ (at $t=0$,
+  differentiability is understood from the right).
+  \item Almost surely, for every $\alpha>1/2$ and every nondegenerate interval
+  $J\subset[0,\infty)$, there is no constant $K$ with
+  $|X_t-X_s|\le K|t-s|^\alpha$ for all $s,t\in J$.
+\end{enumerate}
+Part~(3) is what the argument on page 21 gives, once completed. It does not
+imply (1) or~(2).
+
+\begin{proof}
+Let $B$ be the first coordinate of $X$. It is a one-dimensional Brownian
+motion, and $|B_t-B_s|\le|X_t-X_s|$. So in (1) and (3) it is enough to treat
+$B$: a bound of either kind for $X$ implies the same bound for $B$.
+
+\emph{(1), reduction to $t\in[0,1)$.} For an integer $N\ge0$, the process
+$Y_s=B_{N+s}-B_N$ is again a Brownian motion, and a time $t=N+u$ with
+$u\in[0,1)$ has $B_{t+h}-B_t=Y_{u+h}-Y_u$. Since there are countably many $N$,
+it is enough to show that the set of paths for which some $t\in[0,1)$ has a
+finite limsup is contained in a null event. The path after time $1$ may be
+used.
+
+\emph{A uniform form of the bound.} Fix an integer $m$ with
+$m(\alpha-\frac12)>1$. If the limsup at $t$ is finite, then there is an integer
+$M\ge1$ such that
+\begin{equation}\label{eq:pointbound}
+  |B_{t+h}-B_t|\le Mh^\alpha\qquad\text{for all }0\le h\le1/M .
+\end{equation}
+Let $G_M$ be the set of paths for which \eqref{eq:pointbound} holds for some
+$t\in[0,1)$. We do not need to know that $G_M$ is measurable.
+
+\emph{Passing to a grid.} Let $\omega\in G_M$, let $t$ be a corresponding time,
+let $n\ge M(m+1)$, and let $k=\lfloor nt\rfloor$. Then $k\in\{0,\dots,n-1\}$ and
+$k/n\le t<(k+1)/n$. Take $i\in\{1,\dots,m\}$. The two endpoints $u$ of
+$[(k+i)/n,(k+i+1)/n]$ satisfy
+\[
+  t<\frac{k+1}{n}\le u\le\frac{k+m+1}{n}\le t+\frac{m+1}{n}\le t+\frac1M .
+\]
+So \eqref{eq:pointbound} applies with $h=u-t\le(m+1)/n$. By the triangle
+inequality through $B_t$,
+\[
+  \bigl|B_{(k+i+1)/n}-B_{(k+i)/n}\bigr|
+  \le2M\Bigl(\frac{m+1}{n}\Bigr)^{\alpha}=Cn^{-\alpha},
+  \qquad C=2M(m+1)^\alpha .
+\]
+Consequently $\omega$ belongs to the event
+\[
+  A_n=\bigcup_{k=0}^{n-1}\bigcap_{i=1}^m
+  \Bigl\{\bigl|B_{(k+i+1)/n}-B_{(k+i)/n}\bigr|\le Cn^{-\alpha}\Bigr\}.
+\]
+The index $k$ depends on $\omega$ through $t$, which is why $A_n$ contains the
+union over all $k$.
+
+\emph{The probability estimate.} For fixed $k$, the $m$ increments are over
+consecutive disjoint intervals of length $1/n$. Each is independent of the path
+up to the start of its interval, hence of the earlier ones, so they are
+independent, each with law $N(0,1/n)$. If $Z$ is standard normal and $x\ge0$,
+then $\PP(|Z|\le x)\le 2x/\sqrt{2\pi}\le x$, because the density of $Z$ is at
+most $1/\sqrt{2\pi}$. With $x=Cn^{1/2-\alpha}$, and a union bound over the $n$
+values of $k$,
+\[
+  \PP(A_n)\le n\bigl(Cn^{1/2-\alpha}\bigr)^m=C^m n^{1-m(\alpha-1/2)}
+  \xrightarrow[n\to\infty]{}0 .
+\]
+
+\emph{Conclusion.} We have shown that $G_M\subset A_n$ for every $n\ge M(m+1)$.
+Hence $G_M\subset H_M=\liminf_nA_n$, where $A_n$ depends on $M$ through $C$.
+Fatou's lemma for events gives $\PP(H_M)\le\liminf_n\PP(A_n)=0$. So every
+path with a time $t\in[0,1)$ of finite limsup lies in $\bigcup_{M\ge1}H_M$,
+which is a null event.
+
+(2) If the path of $X$ is differentiable at $t$, then $(X_{t+h}-X_t)/h$
+converges as $h\downarrow0$, so
+$\limsup_{h\downarrow0}|X_{t+h}-X_t|/h<\infty$. Apply (1) with $\alpha=1$.
+
+(3) Take rationals $0\le a<b$, put $\ell=b-a$, and let
+\[
+  Q_n=\sum_{k=0}^{n-1}
+  \bigl(B_{a+(k+1)\ell/n}-B_{a+k\ell/n}\bigr)^2 .
+\]
+The increments are independent with law $N(0,\ell/n)$, and the square of an
+$N(0,v)$ variable has mean $v$ and variance $2v^2$. Hence $\EE Q_n=\ell$ and
+$\EE(Q_n-\ell)^2=2\ell^2/n$, so $Q_n\to\ell$ in $L^2$. Along $n=j^2$,
+\[
+  \EE\sum_{j\ge1}(Q_{j^2}-\ell)^2=2\ell^2\sum_{j\ge1}j^{-2}<\infty,
+\]
+so the series is finite a.s., and therefore $Q_{j^2}\to\ell$ a.s. There are
+countably many pairs $(a,b)$, so a.s.\ this holds for all of them at once. Take
+a path for which it does, and suppose that the bound in (3) holds for $B$ on
+$J$ with some $K$ and $\alpha>1/2$. The interval $J$ contains $[a,b]$ for some
+rationals $a<b$, and then
+\[
+  Q_n\le nK^2\Bigl(\frac{\ell}{n}\Bigr)^{2\alpha}
+  =K^2\ell^{2\alpha}n^{1-2\alpha}\to0 .
+\]
+This contradicts $Q_{j^2}\to\ell>0$. The null set does not depend on $\alpha$,
+$K$ or $J$.
+\end{proof}
+
+\entrypart{What survives} The sentence on page 19 about $\alpha>\frac12$ and
+differentiability is true, in the strong sense of (1) and (2). One null set
+serves all $\alpha>1/2$: a finite limsup for some $\alpha>1/2$ implies a finite
+limsup for every smaller exponent, in particular for some $1/2+1/j$ with
+$j\ge2$, and (1) applies to these countably many exponents. The quadratic-sum
+argument of page 21 is a correct way to prove (3), with the a.s.\ convergence
+added. The statement about $\alpha<\frac12$ is not examined in this entry.
+
+Part (3) also gives a continuous function like the example above. Fix one path
+$w$ of a one-dimensional Brownian motion for which the conclusion of (3) holds,
+and let $g(x)=x^2w(|x|)$ for $x\in\RR$. Then $g$ is continuous, and it is
+differentiable at $0$ because $|g(h)/h|=|h|\,|w(|h|)|\to0$. Let $\alpha>1/2$. A
+nondegenerate interval of $\RR$ contains a closed nondegenerate interval $J$ on
+which $x$ does not vanish and has constant sign. If $g$ were $\alpha$-H\"older
+on $J$, then so would be $x\mapsto g(x)x^{-2}=w(|x|)$, since $g$ is bounded on
+$J$ and $x^{-2}$ is bounded and Lipschitz there, hence $\alpha$-H\"older when
+$\alpha\le1$. This contradicts (3). For $\alpha>1$, an $\alpha$-H\"older
+function on an interval is constant, and so also $1$-H\"older. Hence $g$ is
+$\alpha$-H\"older on no interval, although it is differentiable at $0$.
+
+%----------------------------------------------------------------------------
+\section{Donsker's theorem needs the variance normalisation}
+
+\entrypart{Source} Pages 19--20, summary of chapter 7 (the sentence starts at
+the bottom of page 19 and ends at the top of page 20).
+\begin{quote}
+``\textbf{Skorokhod embedding \& Donsker:} a mean-$0$ finite-variance random
+walk can be realised as $S_n=B_{T_n}$ with $T_n$ a random walk of mean
+$\sigma^2$; consequently $N^{-1/2}S_{Nt}\to$ BM weakly in $C([0,\infty))$
+(functional CLT).''
+\end{quote}
+
+\entrypart{Grade} False. The sentence allows any finite step variance
+$\sigma^2$, and for $\sigma^2\ne1$ the stated limit is wrong, even at the single
+time $t=1$.
+
+\entrypart{What fails} Take i.i.d.\ steps equal to $2$ or $-2$, each with
+probability $1/2$, so that $\sigma^2=4$. Since the steps are independent and
+symmetric,
+\[
+  \EE\cos\bigl(N^{-1/2}S_N\bigr)
+  =\EE\,e^{iN^{-1/2}S_N}
+  =\Bigl(\cos\frac{2}{\sqrt N}\Bigr)^{N}
+  \xrightarrow[N\to\infty]{}e^{-2}\approx0.1353 .
+\]
+The map $f\mapsto\cos f(1)$ is bounded and continuous on $C([0,\infty))$. So,
+if continuous processes with value $N^{-1/2}S_N$ at time $1$ converged weakly to
+a standard Brownian motion $W$, the left-hand side would tend to $\EE\cos W_1=e^{-1/2}\approx0.6065$. It does not.
+(This uses only the value at $t=1$, where $Nt=N$ is an integer, so it does not
+depend on how $S$ is defined between integers.)
+
+The process also has to be defined between integers. The symbol $S_{Nt}$ has no
+meaning for a random walk when $Nt$ is not an integer. The step function
+$t\mapsto S_{\lfloor Nt\rfloor}$ jumps at $t=k/N$ whenever the $k$th step is not
+$0$, so if $\sigma^2>0$ its path is a.s.\ not continuous, and it is not a random
+element of $C([0,\infty))$. We interpolate linearly.
+
+\entrypart{Corrected statement} Let $\xi_1,\xi_2,\dots$ be i.i.d.\ real random
+variables with $\EE\xi_1=0$ and $\operatorname{Var}\xi_1=\sigma^2\in(0,\infty)$.
+Put $S_0=0$ and $S_n=\xi_1+\dots+\xi_n$, and extend $S$ to all times in
+$[0,\infty)$ by
+\[
+  S_{k+\theta}=(1-\theta)S_k+\theta S_{k+1},\qquad
+  k\in\{0,1,2,\dots\},\quad\theta\in[0,1].
+\]
+For an integer $N\ge1$ let
+\[
+  X^N_t=\frac{S_{Nt}}{\sigma\sqrt N},\qquad t\ge0 .
+\]
+Give $C=C([0,\infty))$, the space of continuous real functions on $[0,\infty)$,
+the topology of locally uniform convergence, which is defined by the metric
+\[
+  d(f,g)=\sum_{r\ge1}2^{-r}\min\Bigl(1,\sup_{[0,r]}|f-g|\Bigr).
+\]
+Then $X^N$ converges weakly in $C$ to a standard one-dimensional Brownian
+motion $W$ started from $0$: $\EE F(X^N)\to\EE F(W)$ for every bounded
+continuous $F\colon C\to\RR$.
+
+\entrypart{Input, quoted and not proved here} We use the Skorokhod embedding
+from the quoted sentence, in the following form. On some probability space there
+are a standard Brownian motion $B$ started from $0$ and random times
+$0=T_0\le T_1\le T_2\le\cdots$ such that the sequence $(B_{T_n})_{n\ge0}$ has
+the same law as $(S_n)_{n\ge0}$, and the increments $T_n-T_{n-1}$, $n\ge1$, are
+i.i.d., non-negative, with mean $\sigma^2$.
+
+\begin{proof}
+\emph{Change of probability space.} Weak convergence of $X^N$ concerns only the
+law of $X^N$, which is determined by the law of $(S_n)$. So we may work on the
+space of the input and take $S_n=B_{T_n}$.
+
+\emph{Rescaled Brownian motions.} For each $N$ put
+\[
+  W^N_t=\frac{B_{N\sigma^2t}}{\sigma\sqrt N},\qquad t\ge0 .
+\]
+By Brownian scaling, $W^N$ is a standard Brownian motion started from $0$. It
+depends on $N$. At the grid points,
+\begin{equation}\label{eq:donskergrid}
+  X^N_{k/N}=\frac{B_{T_k}}{\sigma\sqrt N}=W^N_{T_k/(N\sigma^2)} .
+\end{equation}
+Both $X^N$ and $W^N$ are random elements of $C$: their values at each time are
+random variables, and the Borel $\sigma$-field of the separable metric space
+$C$ is generated by the evaluations $f\mapsto f(t)$.
+
+\emph{The embedded times.} Fix an integer $A\ge1$ and let
+\[
+  \Delta_N=\max_{0\le k\le NA+1}
+  \Bigl|\frac{T_k}{N\sigma^2}-\frac kN\Bigr| .
+\]
+We show that $\Delta_N\to0$ a.s. By the strong law of large numbers,
+$T_k/k\to\sigma^2$ a.s. Take a point of the probability space where this holds,
+and let $\varepsilon>0$. There is $K$ such that
+$|T_k-k\sigma^2|\le\varepsilon k$ for all $k>K$. Hence
+\[
+  \Delta_N\le\frac{1}{N\sigma^2}
+  \Bigl(\max_{k\le K}|T_k-k\sigma^2|+\varepsilon(NA+1)\Bigr),
+\]
+so $\limsup_N\Delta_N\le\varepsilon A/\sigma^2$. Let $\varepsilon\downarrow0$.
+
+\emph{Between the grid points.} Let
+\[
+  m_N(\delta)=\sup\bigl\{|W^N_u-W^N_v|:
+  u,v\in[0,A+1],\ |u-v|\le\delta\bigr\},
+\]
+and suppose that $\Delta_N+1/N\le\delta\le1$. Let $t\in[0,A]$, write
+$Nt=k+\theta$ with $k=\lfloor Nt\rfloor$ and $\theta\in[0,1)$, and put
+$u_i=T_i/(N\sigma^2)$ for $i\in\{k,k+1\}$. Then $k+1\le NA+1$ and
+$|i/N-t|\le1/N$, so $|u_i-t|\le\Delta_N+1/N\le\delta$. Also $u_i\ge0$ and
+$u_i\le t+\delta\le A+1$. By the interpolation and \eqref{eq:donskergrid},
+\[
+  X^N_t-W^N_t
+  =(1-\theta)\bigl(W^N_{u_k}-W^N_t\bigr)
+  +\theta\bigl(W^N_{u_{k+1}}-W^N_t\bigr).
+\]
+Hence
+\[
+  D_N=\sup_{t\in[0,A]}|X^N_t-W^N_t|\le m_N(\delta).
+\]
+
+\emph{Convergence in probability.} Let $\eta>0$ and $\delta\in(0,1]$. By the
+last step,
+\[
+  \PP(D_N>\eta)\le\PP(\Delta_N+1/N>\delta)+\PP(m_N(\delta)>\eta).
+\]
+(The suprema $D_N$ and $m_N(\delta)$ can be taken over rational times, by
+continuity, so they are random variables.) The law of $m_N(\delta)$ does not
+depend on $N$, because every $W^N$ is a standard Brownian motion. Therefore
+\[
+  \limsup_{N\to\infty}\PP(D_N>\eta)\le\PP(m_1(\delta)>\eta).
+\]
+The path of $W^1$ is uniformly continuous on $[0,A+1]$, so $m_1(\delta)\to0$
+a.s.\ as $\delta\downarrow0$, and the right-hand side tends to $0$. Thus
+$D_N\to0$ in probability, for every integer $A\ge1$. Now
+$d(X^N,W^N)\le D_N+2^{-A}$, since the terms of $d$ with $r\le A$ have weights of
+total at most $1$ and are bounded using $D_N$, and the terms with $r>A$ add up
+to at most $2^{-A}$. Choosing $A$ with $2^{-A}<\eta/2$ gives
+$\PP(d(X^N,W^N)>\eta)\le\PP(D_N>\eta/2)\to0$.
+
+\emph{Weak convergence.} Let $F\colon C\to\RR$ be bounded and uniformly
+continuous for $d$, and let $\varepsilon>0$. There is $\rho>0$ such that
+$|F(f)-F(g)|\le\varepsilon$ whenever $d(f,g)\le\rho$. Since $W^N$ has the same
+law as $W$,
+\[
+  |\EE F(X^N)-\EE F(W)|
+  =\bigl|\EE\bigl(F(X^N)-F(W^N)\bigr)\bigr|
+  \le\varepsilon+2\sup|F|\;\PP\bigl(d(X^N,W^N)>\rho\bigr).
+\]
+So $\EE F(X^N)\to\EE F(W)$. By the portmanteau theorem for Borel probability
+measures on a metric space (Billingsley, \emph{Convergence of probability
+measures}, Theorem~2.1), convergence of the integrals of all bounded, uniformly
+continuous functions implies weak convergence, that is, the same convergence
+for all bounded continuous functions.
+\end{proof}
+
+The proof compares $X^N$ with $W^N$, a different Brownian motion for each $N$.
+It gives no a.s.\ or in-probability convergence of $X^N$ to one fixed Brownian
+motion.
+
+\entrypart{What survives} The embedding part of the sentence is what we used as
+input; it is not checked here. If $\sigma=1$, the guide's limit is right, with
+$S$ interpolated linearly. For any $\sigma\in(0,\infty)$, without the division
+by $\sigma$ the limit of $(N^{-1/2}S_{Nt})_{t\ge0}$ is $\sigma W$: this process
+is $\sigma X^N$, and $f\mapsto\sigma f$ is continuous from $C$ to $C$. If
+$\sigma=0$, then a.s.\ every step is $0$ and the walk is identically $0$, which
+agrees with $\sigma W=0$.
+
+%----------------------------------------------------------------------------
+\section{Exercise 7.12: no homeomorphism \texorpdfstring{$\bar H\to\bar D$}{H to D}
+exists when \texorpdfstring{$D$}{D} is bounded}
+
+\entrypart{Source} Page 25, Exercise 7.12, parts (iii)--(v), and the closing
+example of its solution. Here $H=\{z:\operatorname{Im}z>0\}$ is the upper
+half-plane. The exercise says
+\begin{quote}
+``(iii) For $g:\bar H\to\bar D$ a homeomorphism, conformal in $H$, show $u$
+harmonic in $D$ $\Rightarrow$ $u\circ g$ harmonic in $H$. (iv) Represent bounded
+continuous $u$ on $\bar D$, harmonic in $D$, by boundary values. (v) Exit
+distribution from $D$.''
+\end{quote}
+and the solution ends
+\begin{quote}
+``\emph{Example (unit disc, Cayley map; the point $1$ corresponds to $\infty$):}
+the exit point from $w$ has density
+$\dfrac{1-|w|^2}{|e^{i\theta}-w|^2}\,\dfrac{d\theta}{2\pi}$ on the circle, the
+Poisson kernel.''
+\end{quote}
+
+\entrypart{Grade} Missing hypothesis. The exercise does not say what $D$ is, and
+its assumption on $g$ cannot be met by any bounded $D$, such as the disc of the
+example. So (iii)--(v), as stated, say nothing about the disc. An assumption that
+leaves one boundary point out of the image of $g$ is needed. The formula in the
+example is correct.
+
+\entrypart{What fails} Let $D$ be bounded. Then $\bar D$ is closed and bounded,
+hence compact. The closed half-plane $\bar H$ is unbounded, hence not compact. A
+homeomorphism preserves compactness, so \emph{there is no homeomorphism from
+$\bar H$ onto $\bar D$}.
+
+The hypothesis is not impossible for every $D$: for the unbounded set $D=H$, the
+identity map satisfies it. The guide also notes, in the example, that the point
+$1$ corresponds to $\infty$; but that point is then not in the image of
+$\bar H$, contrary to the hypothesis. This matters in (v): continuity of the
+harmonic extension up to the boundary at the missing point needs an argument.
+
+For unbounded $D$ one must also require $g(H)=D$. The guide's solution of (iv)
+assumes this in effect, when it says that $g$ maps $\partial H$ onto
+$\partial D$. Otherwise, let $D=H\setminus\{\operatorname{Im}z=1\}$ and let $g$ be the identity,
+a homeomorphism from $\bar H$ onto $\bar D=\bar H$ which is holomorphic in $H$.
+The function $u(z)=\min(\operatorname{Im}z,1)$ is bounded and continuous on $\bar D$ and harmonic in
+$D$, but $u\circ g$ is not harmonic in $H$, and $u$ vanishes on $\RR$ without
+being $0$. So (iii) fails, and so does the formula of (iv) with the integral of
+$u(g(s))$ over $s\in\RR$.
+
+\entrypart{Corrected statement} Identify the plane with $\mathbb C$. Let
+$D\subset\mathbb C$ be bounded and open, let $\zeta\in\partial D$, and let $g$ be
+a homeomorphism from $\bar H$ onto $\bar D\setminus\{\zeta\}$ which is
+holomorphic in $H$ and satisfies $g(H)=D$. (Then
+$g(\RR)=\partial D\setminus\{\zeta\}$.) For $w\in D$ write $g^{-1}(w)=x+iy$; here
+$y>0$. For $z=x'+iy'$ with $y'>0$ and $s\in\RR$ let
+\[
+  k(z,s)=\frac1\pi\,\frac{y'}{(x'-s)^2+y'^2},
+\]
+the density at $s$ of the Cauchy law with centre $x'$ and scale $y'$. Then:
+\begin{enumerate}
+  \item[(a)] every real function $u$ continuous on $\bar D$ and harmonic in $D$
+  satisfies
+  \[
+    u(w)=\int_{\RR}u(g(s))\,k(x+iy,s)\,ds,\qquad w\in D;
+  \]
+  \item[(b)] let $B$ be a planar Brownian motion started at $w\in D$ and
+  $T=\inf\{t\ge0:B_t\notin D\}$. Then $T<\infty$ a.s., and $B_T$ has the law of
+  $g(\Gamma)$, where $\Gamma$ is Cauchy with centre $x$ and scale $y$. In
+  particular $\PP(B_T=\zeta)=0$.
+\end{enumerate}
+
+\begin{proof}
+\emph{1. The missing point corresponds to infinity.} Let $z_n\in\bar H$ with
+$|z_n|\to\infty$; then $g(z_n)\to\zeta$. If not, then by compactness of $\bar D$
+a subsequence of $g(z_n)$ converges to some $w'\in\bar D$ with $w'\ne\zeta$.
+Continuity of $g^{-1}$ at $w'$ shows that the corresponding $z_n$ converge to
+$g^{-1}(w')$, which is impossible.
+
+\emph{2. The candidate solution.} Let $f$ be a continuous real function on
+$\partial D$, put $h(s)=f(g(s))$ for $s\in\RR$ and $c=\max_{\partial D}|f|$. Then
+$h$ is continuous, $|h|\le c$, and by step~1 $h(s)\to f(\zeta)$ as
+$|s|\to\infty$. Define $V$ on $\bar H$ by
+\[
+  V(z)=\int_\RR h(s)\,k(z,s)\,ds\quad(z\in H),\qquad V(s)=h(s)\quad(s\in\RR),
+\]
+and define $v$ on $\bar D$ by $v=V\circ g^{-1}$ on
+$\bar D\setminus\{\zeta\}$ and $v(\zeta)=f(\zeta)$. Then $v=f$ on $\partial D$.
+
+\emph{3. $v$ is harmonic in $D$.} For $z\in H$ we have
+$k(z,s)=\pi^{-1}\operatorname{Im}\bigl(1/(s-z)\bigr)$, which is harmonic in $z$.
+Its partial derivatives in $z$ of order $j=1,2$ are at most
+$j!/(\pi|s-z|^{j+1})$ in absolute value. On a compact subset of $H$ these have a
+bound that is integrable in $s$. So we may differentiate twice under the
+integral, and $V$ is $C^2$ and harmonic in $H$. Next, $g$ is holomorphic and
+injective on $H$ with $g(H)=D$, so $g^{-1}\colon D\to H$ is holomorphic. The
+chain rule computation of part~(iii), applied to $V\circ g^{-1}$, gives
+$\Delta v=|(g^{-1})'|^2\,(\Delta V)\circ g^{-1}=0$ in $D$.
+
+\emph{4. $v$ is continuous on $\bar D$ except possibly at $\zeta$.} It is enough
+to show that $V$ is continuous on $\bar H$, because $g^{-1}$ is continuous on
+$\bar D\setminus\{\zeta\}$ (which includes approach along the boundary). Only
+points $s_0\in\RR$ need an argument. Let $\varepsilon>0$ and choose $\delta>0$
+with $|h(s)-h(s_0)|\le\varepsilon$ for $|s-s_0|<\delta$. Let
+$z=x'+iy'\in\bar H$ with $|x'-s_0|<\delta/2$. If $y'=0$, then
+$|V(z)-h(s_0)|\le\varepsilon$. If $y'>0$, then $|s-s_0|\ge\delta$ implies
+$|s-x'|\ge\delta/2$, and
+\[
+  \int_{|s-x'|\ge\delta/2}k(z,s)\,ds
+  \le\frac{2y'}{\pi}\int_{\delta/2}^\infty\frac{d\tau}{\tau^2}
+  =\frac{4y'}{\pi\delta}.
+\]
+Since $k(z,\cdot)$ has integral $1$,
+\[
+  |V(z)-h(s_0)|\le\int_\RR|h(s)-h(s_0)|\,k(z,s)\,ds
+  \le\varepsilon+2c\,\frac{4y'}{\pi\delta},
+\]
+which is at most $2\varepsilon$ when $y'$ is small.
+
+\emph{5. $v$ is continuous at $\zeta$.} As $w'\to\zeta$ with
+$w'\in\bar D\setminus\{\zeta\}$, we have $|g^{-1}(w')|\to\infty$. Otherwise there
+are points $w_n\to\zeta$ of $\bar D\setminus\{\zeta\}$ with $g^{-1}(w_n)$
+converging to some $z_*\in\bar H$, and then $w_n\to g(z_*)\ne\zeta$. So it is enough to
+show that $V(z)\to f(\zeta)$ as $|z|\to\infty$ in $\bar H$. Let
+$\varepsilon>0$ and choose $R>0$ with $|h(s)-f(\zeta)|\le\varepsilon$ for
+$|s|>R$. Let $z=x'+iy'\in\bar H$ with $|z|\ge2R$. If $y'=0$, then $|x'|\ge2R>R$,
+so $|V(z)-f(\zeta)|\le\varepsilon$. If $y'>0$ and $|s|\le R$, then
+$|z-s|\ge|z|-R\ge|z|/2$ and $y'\le|z|$, so
+\[
+  k(z,s)=\frac{y'}{\pi|z-s|^2}\le\frac{4}{\pi|z|},
+  \qquad
+  \int_{-R}^{R}k(z,s)\,ds\le\frac{8R}{\pi|z|}.
+\]
+Splitting the integral at $|s|=R$ and using $|h-f(\zeta)|\le2c$ gives
+\[
+  |V(z)-f(\zeta)|\le\varepsilon+\frac{16cR}{\pi|z|},
+\]
+which is at most $2\varepsilon$ when $|z|$ is large. Together with steps 3 and~4:
+$v$ is continuous on $\bar D$, harmonic in $D$, and equal to $f$ on
+$\partial D$.
+
+\emph{6. The exit time is finite.} Choose $\rho$ with $|w'|\le\rho$ for all
+$w'\in D$, and let $B^1$ be the first coordinate of $B$. For $t>0$, $B^1_t$ is
+normal with variance $t$, so its density is at most $1/\sqrt{2\pi t}$. Hence
+\[
+  \PP(T>t)\le\PP(|B^1_t|\le\rho)\le\frac{2\rho}{\sqrt{2\pi t}}
+  \xrightarrow[t\to\infty]{}0 .
+\]
+
+\emph{7. Value at the exit time.} Let $\varphi$ be any real function continuous
+on $\bar D$ and harmonic in $D$; we show $\varphi(w)=\EE\varphi(B_T)$. For large
+$n$ the open set
+\[
+  U_n=\{w'\in D:\operatorname{dist}(w',\mathbb C\setminus D)>1/n\}
+\]
+contains $w$, and $\bar U_n$ is a compact subset of $D$. Take a smooth
+$\chi$ with compact support in $D$ and $\chi=1$ near $\bar U_n$, and let
+$\psi=\chi\varphi$, extended by $0$ outside $D$. Then $\psi\in C_b^2$,
+$\psi=\varphi$ on $\bar U_n$, and $\Delta\psi=0$ on $U_n$. Let
+$T_n=\inf\{t\ge0:B_t\notin U_n\}\le T$. By Theorem 7.5.1 of the guide
+(page 19),
+\[
+  M_t=\psi(B_t)-\psi(w)-\int_0^t\tfrac12\Delta\psi(B_r)\,dr
+\]
+is a martingale starting at $0$. Optional stopping at the bounded time
+$t\wedge T_n$ gives $\EE M_{t\wedge T_n}=0$. The integrand vanishes before $T_n$,
+and $B_{t\wedge T_n}\in\bar U_n$, so
+$\EE\varphi(B_{t\wedge T_n})=\varphi(w)$. Since $\varphi$ is bounded on $\bar D$
+and $T_n\le T<\infty$ a.s., letting $t\to\infty$ gives
+$\EE\varphi(B_{T_n})=\varphi(w)$.
+
+Now $T_n$ increases to a limit $T_*\le T$. Since
+$\operatorname{dist}(B_{T_n},\mathbb C\setminus D)\le1/n$, continuity of the path
+gives $B_{T_*}\notin D$, so $T_*=T$. Hence $B_{T_n}\to B_T$. By continuity of
+$\varphi$ on $\bar D$ and dominated convergence, $\varphi(w)=\EE\varphi(B_T)$.
+
+\emph{8. Conclusion.} Apply step~7 to $\varphi=v$:
+\[
+  \EE f(B_T)=v(w)=\int_\RR f(g(s))\,k(x+iy,s)\,ds=\EE f(g(\Gamma)).
+\]
+This holds for every continuous $f$ on the compact set $\partial D$, and such
+integrals determine a probability law on $\partial D$. So $B_T$ and $g(\Gamma)$
+have the same law, which is (b). Since $\zeta\notin g(\RR)$, we get
+$\PP(B_T=\zeta)=0$. For (a), apply step~7 to $\varphi=u$ and then (b):
+$u(w)=\EE u(B_T)=\EE u(g(\Gamma))$.
+\end{proof}
+
+\entrypart{The unit disc} Let $D=\{|w|<1\}$, $\zeta=1$ and
+\[
+  g(z)=\frac{z-i}{z+i},\qquad z\in\bar H .
+\]
+\emph{The hypotheses hold.} Since $-i\notin\bar H$, $g$ is continuous on $\bar H$
+and holomorphic in $H$. For $z=x'+iy'\in\bar H$ we have
+$|z+i|^2-|z-i|^2=4y'$, hence
+\begin{equation}\label{eq:cayleymodulus}
+  1-|g(z)|^2=\frac{4y'}{|z+i|^2}.
+\end{equation}
+So $g$ maps $H$ into $D$ and $\RR$ into the unit circle, and $g(z)\ne1$ because
+$g(z)-1=-2i/(z+i)$. For $w'\in\bar D\setminus\{1\}$ let
+$q(w')=i(1+w')/(1-w')$, a continuous function of $w'$. Its imaginary part is
+$(1-|w'|^2)/|1-w'|^2$, so $q$ maps $\bar D\setminus\{1\}$ into $\bar H$ and $D$
+into $H$. A direct computation gives $q(g(z))=z$ and $g(q(w'))=w'$. Hence $g$ is
+a homeomorphism from $\bar H$ onto $\bar D\setminus\{1\}$ with inverse $q$, and
+$g(H)=D$.
+
+\emph{The density.} Let $w=g(z)\in D$, where $z=x+iy$, and for $s\in\RR$ write
+$g(s)=e^{i\theta}$. By \eqref{eq:cayleymodulus}, $1-|w|^2=4y/|z+i|^2$. Also
+\[
+  g(s)-w=\frac{2i(s-z)}{(s+i)(z+i)},
+  \qquad\text{so}\qquad
+  |e^{i\theta}-w|^2=\frac{4|s-z|^2}{(1+s^2)\,|z+i|^2}.
+\]
+Therefore
+\[
+  \frac{1-|w|^2}{|e^{i\theta}-w|^2}=\frac{y\,(1+s^2)}{(x-s)^2+y^2}.
+\]
+Differentiating $e^{i\theta}=g(s)$ gives
+$ie^{i\theta}\,d\theta/ds=2i/(s+i)^2$, so $d\theta/ds=2/(1+s^2)>0$. As $s$ runs
+through $\RR$, $\theta$ increases through $(0,2\pi)$, with $\theta=\pi$ at
+$s=0$. Consequently
+\[
+  k(z,s)\,ds=\frac1\pi\,\frac{y}{(x-s)^2+y^2}\,ds
+  =\frac{1-|w|^2}{|e^{i\theta}-w|^2}\,\frac{d\theta}{2\pi}.
+\]
+By (b), the exit point from $w$ therefore has density
+$(1-|w|^2)/|e^{i\theta}-w|^2$ with respect to $d\theta/(2\pi)$, as the guide
+says; and (a) is the Poisson formula
+\[
+  u(w)=\int_0^{2\pi}u(e^{i\theta})\,
+  \frac{1-|w|^2}{|e^{i\theta}-w|^2}\,\frac{d\theta}{2\pi}.
+\]
+
+\entrypart{What survives} The formula of part~(i), the statement of part~(ii)
+and the disc formula are correct. For~(ii), the argument of step~7 applies in
+$H$ with the sets $\{\operatorname{Im}z>1/n,\ |z|<n\}$, because the exit time
+from $H$ is finite by~(i) and the path is bounded up to that time; then (i) turns
+the expectation at the exit time into the integral. Part~(iii) is correct when $g$ maps $H$ into
+$D$, by the chain rule computation in the guide. If $D$ is unbounded and
+$g\colon\bar H\to\bar D$ really is a homeomorphism, holomorphic in $H$, with
+$g(H)=D$, then $g(\RR)=\partial D$, and for bounded continuous $u$ on $\bar D$,
+harmonic in $D$, the formula of~(iv) holds as printed: apply~(ii) to $u\circ g$.
+This entry proves (a) and (b) only for bounded $D$; part~(v) for unbounded $D$ is
+not examined.
+
+\end{document}
