@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
     "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
     "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 3
+    "accepted": 4
   },
   "paths": [
     {
@@ -97,10 +97,28 @@
         ],
         "at": "2026-12-30T17:32:36.607Z",
         "summary": "The essay now shows that the speed proved for the Bayesian method cannot be beaten. For starting states that are smooth enough, no method of any kind can recover them, or the solution, at a faster rate from the same data. The proof is given in full and first explained in words. For rougher states the text says clearly that only half of the result is shown. A few small wording slips from the previous step were also corrected."
+      },
+      {
+        "title": "Compare recent results on the state, with a heat-equation proof of why the rates differ",
+        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+        "criteria": 7,
+        "attempts": 1,
+        "unchecked": [
+          "The compile, the resolved references and the rendered table width: I had only file reading and search, so I checked keys and column widths by reading and did not see a build log or PDF.",
+          "The claims about the five papers (rates, windows, norms, truth classes): I had no web access and could not compare them with the abstracts, excerpts or full texts.",
+          "Titles, authors, years and links of the two new references, arXiv 2606.06018 and 2608.26536, were not looked up; Lu, Zu and Jia are given by initials only.",
+          "That no wording is copied verbatim from the papers or excerpts: no passage is marked as a quotation, but I could not compare the text with the sources.",
+          "Older parts that the new remark relies on, mainly the contraction theorem, still use external facts (Le Cam-Birge tests, Gaussian isoperimetry) that the essay itself says were not checked against a text.",
+          "All statements about the five papers (rates, windows, norms, equations) and whether the abstract/excerpt tags are right: the papers are not in the copy and network use is not allowed.",
+          "Bibliographic data of the new references (authors, titles, arXiv numbers, links) could not be looked up offline.",
+          "The copy has no git metadata, so I could not confirm that its files correspond to the given SHA.",
+          "Older proofs outside the change (contraction theorem, stability theorem, Theorem 6.1) were not re-derived; only the parts used by the new text were read."
+        ],
+        "at": "2026-12-30T18:18:25.899Z"
       }
     ],
     "since": "2026-12-30T17:18:45.205Z",
-    "head": "24eb17c04091fd2d2e4833e56c4649b0910bd683",
+    "head": "52d9096288a40fa659451dd1fa39bb59ef95baed",
     "overview": "This batch builds the theoretical core of the essay. It proves how fast the Bayesian method recovers the starting state of a reaction-diffusion equation from noisy data, and that no method can be faster when that state is smooth enough. Both rest on a proof that the solution determines the starting state in a stable way. Simulations and a comparison with recent papers are still to come.",
     "pr": 15,
     "document": 3
@@ -108,9 +126,9 @@
   "drops": 0,
   "wake": 0,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for both reviewers",
+  "review": "Accepted · 52d9096288a40fa659451dd1fa39bb59ef95baed",
   "blocker": "",
-  "rounds": 8,
+  "rounds": 9,
   "lastAssessment": 8,
   "ideas": 3,
   "serial": 8,
@@ -128,7 +146,7 @@
     }
   ],
   "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T18:16:39.403Z",
+  "updated": "2026-12-30T18:18:25.899Z",
   "afterAssessment": "plan",
   "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
   "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
@@ -140,7 +158,7 @@
   "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
   "lease": {
     "id": "9d25f4e6-f8b0-4f8e-85a6-af131cca8fe6",
-    "until": 1798656699407
+    "until": 1798656805899
   },
   "idea": {
     "id": 8,
@@ -160,6 +178,8 @@
     "base": "24eb17c04091fd2d2e4833e56c4649b0910bd683",
     "tree": "7e11b0ad8f8fa69d2b75a505bb2facbd9de03370",
     "head": "52d9096288a40fa659451dd1fa39bb59ef95baed",
-    "pdf": "/tmp/nightdesk-pdf-OlQUdi/main.pdf"
-  }
+    "pdf": "/tmp/nightdesk-pdf-OlQUdi/main.pdf",
+    "verdict": "accept"
+  },
+  "pdf": "/tmp/nightdesk-pdf-OlQUdi/main.pdf"
 }
