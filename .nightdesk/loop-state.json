@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "build",
+  "phase": "review",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -57,8 +57,8 @@
   "batch": null,
   "drops": 0,
   "wake": 0,
-  "tests": "Not run",
-  "review": "Not requested",
+  "tests": "Passed · attempt 1",
+  "review": "Waiting for the reviewer",
   "blocker": "",
   "rounds": 3,
   "lastAssessment": 3,
@@ -71,11 +71,11 @@
     }
   ],
   "runId": "e9514e33-f39d-47ca-aa4a-c78131099d7f",
-  "updated": "2026-12-30T01:09:02.191Z",
+  "updated": "2026-12-30T01:10:44.925Z",
   "afterAssessment": "plan",
   "lease": {
     "id": "f0445f17-0a8e-41c6-ba3b-f4f12431f5f5",
-    "until": 1798595042191
+    "until": 1798595144926
   },
   "goalId": "40c4d0a8865170d08cf0ab0b9e2abd09af158424ec1a48018930b2907c199059",
   "goal": "Work on the probability guide in source.pdf.",
@@ -92,9 +92,9 @@
       "The entry says what survives of the guide's sentence, including the case of variance 1 and the unnormalised limit.",
       "Existing entries keep their mathematical content, source.pdf is unchanged, and main.tex uses only common packages."
     ],
-    "attempt": 0,
+    "attempt": 1,
     "failures": 0,
-    "base": "7fe6f9c8f7f90d755378962b6776780a96f3b41c"
-  },
-  "work": "/tmp/nightdesk-build-d98dEj"
+    "base": "7fe6f9c8f7f90d755378962b6776780a96f3b41c",
+    "head": "87f13b8c7ebe6883d3866bce672b6f7e7a865a06"
+  }
 }
