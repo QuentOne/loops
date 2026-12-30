@@ -1,0 +1,13 @@
+Corrections companion: fix wrong and imprecise statements, with full proofs
+Repair Exercise 7.12 so that it covers the unit disc
+Need: on p.25 Exercise 7.12 assumes g maps the closed half-plane homeomorphically onto the closure of D, then applies the result to the unit disc by the Cayley map. The closed half-plane is not compact and the closure of a bounded D is, so no such g exists for any bounded D. The guide notes that the point 1 corresponds to infinity but does not repair the argument. The general statement is not empty: it can hold for unbounded D. So the likely grade is Missing hypothesis, not False; the final formula for the disc is correct.
+Design: one new entry in main.tex, same parts. Corrected statement for bounded open D: g is a homeomorphism from the closed half-plane onto closure(D) minus one boundary point zeta, holomorphic in H, g(H)=D. Then the representation (iv) and exit law (v) hold. Proof: g(s) tends to zeta as |s| tends to infinity, by compactness; a Poisson-kernel estimate shows that Cauchy mass on [-R,R] is at most 8R/(pi|z|) for |z|>=2R, so the extension of a continuous boundary function is continuous at zeta too; harmonicity by composing with the inverse; identify it with E_w f(B_T) by the bounded-martingale argument, T finite as D is bounded. Disc: compute the Cayley change of variables in full and get the Poisson kernel.
+Risks: do not overstate the error; be exact about what holds for unbounded D; check every constant.
+- main.tex has a new entry with the same parts as the others, citing page 25, with exact quotes of the hypothesis on g and of the unit-disc example, and a grade that is justified.
+- The entry proves that no homeomorphism from the closed half-plane onto the closure of a bounded D exists, and says fairly that the hypothesis can hold for some unbounded D and that the guide mentions the point at infinity.
+- The corrected statement gives all hypotheses on D, g and the removed boundary point, and covers both the representation of harmonic functions and the exit distribution.
+- The proof shows continuity of the harmonic extension at every boundary point, including the removed one, with a correct explicit estimate for the half-plane Poisson kernel.
+- The proof justifies harmonicity and the identification with the expected boundary value at the exit time, including finiteness of the exit time for bounded D.
+- The unit-disc example is derived in full from the Cayley map, checks that it meets the corrected hypotheses, and obtains the Poisson kernel density with correct constants.
+- The entry says what survives, existing entries keep their mathematical content, source.pdf is unchanged, and main.tex uses only common packages.
+Base: 87f13b8c7ebe6883d3866bce672b6f7e7a865a06
