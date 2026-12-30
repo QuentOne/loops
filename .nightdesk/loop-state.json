@@ -171,7 +171,7 @@
     "pr": 18
   },
   "drops": 0,
-  "wake": 3,
+  "wake": 0,
   "tests": "Passed · attempt 1",
   "review": "Accepted · 0badebea556459e88efc0b2a9ed5283161e9c54a",
   "blocker": "",
@@ -197,7 +197,7 @@
     }
   ],
   "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
-  "updated": "2026-12-30T23:02:09.247Z",
+  "updated": "2026-12-30T23:08:40.269Z",
   "afterAssessment": "plan",
   "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
   "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
@@ -206,5 +206,9 @@
     "over": "69da8dfce20fa3da6400cfa18d926375a95555b8"
   },
   "target": "backtest",
-  "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success."
+  "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
+  "lease": {
+    "id": "6c0e3cbe-f58c-462f-8760-3e40c84ebd86",
+    "until": 1798674220273
+  }
 }
