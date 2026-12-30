@@ -26,41 +26,23 @@ Volatility target & $6.5\%$ & $10.6\%$ & $0.65$ & $-32.2\%$ & $1.64$ & $75\%$ \\
 Combination & $5.4\%$ & $8.4\%$ & $0.66$ & $-23.8\%$ & $21.33$ & $53\%$ \\
 \quad its constant & $4.5\%$ & $9.3\%$ & $0.52$ & $-34.1\%$ & $0.02$ & $53\%$ \\
 }
-\newcommand{\ReturnByCostRows}{%
-Buy and hold & $7.8\%$ & $7.8\%$ & $7.8\%$ & $7.8\%$ \\
+\newcommand{\ByCostRows}{%
+Buy and hold & $7.8\%$ & $7.8\%$ & $7.8\%$ & $7.8\%$ & $0.52$ & $0.52$ & $0.52$ & $0.52$ &  &  \\
 \addlinespace
-200-day rule & $7.1\%$ & $6.7\%$ & $6.4\%$ & $5.6\%$ \\
-\quad its constant & $6.1\%$ & $6.1\%$ & $6.1\%$ & $6.1\%$ \\
+200-day rule & $7.1\%$ & $6.7\%$ & $6.4\%$ & $5.6\%$ & $0.66$ & $0.63$ & $0.60$ & $0.54$ & $13.1$ & $24.4$ \\
+\quad its constant & $6.1\%$ & $6.1\%$ & $6.1\%$ & $6.1\%$ & $0.52$ & $0.52$ & $0.52$ & $0.52$ &  &  \\
 \addlinespace
-Turn of the month & $2.8\%$ & $1.6\%$ & $0.4\%$ & $-2.0\%$ \\
-\quad its constant & $1.7\%$ & $1.7\%$ & $1.7\%$ & $1.7\%$ \\
+Turn of the month & $2.8\%$ & $1.6\%$ & $0.4\%$ & $-2.0\%$ & $0.40$ & $0.25$ & $0.09$ & $-0.22$ & $4.6$ & none \\
+\quad its constant & $1.7\%$ & $1.7\%$ & $1.7\%$ & $1.7\%$ & $0.52$ & $0.52$ & $0.52$ & $0.52$ &  &  \\
 \addlinespace
-Reversal & $8.6\%$ & $5.1\%$ & $1.7\%$ & $-4.7\%$ \\
-\quad its constant & $3.7\%$ & $3.7\%$ & $3.7\%$ & $3.7\%$ \\
+Reversal & $8.6\%$ & $5.1\%$ & $1.7\%$ & $-4.7\%$ & $0.69$ & $0.44$ & $0.20$ & $-0.29$ & $7.1$ & $3.5$ \\
+\quad its constant & $3.7\%$ & $3.7\%$ & $3.7\%$ & $3.7\%$ & $0.52$ & $0.52$ & $0.52$ & $0.52$ &  &  \\
 \addlinespace
-Volatility target & $6.6\%$ & $6.5\%$ & $6.4\%$ & $6.2\%$ \\
-\quad its constant & $6.1\%$ & $6.1\%$ & $6.1\%$ & $6.1\%$ \\
+Volatility target & $6.6\%$ & $6.5\%$ & $6.4\%$ & $6.2\%$ & $0.65$ & $0.65$ & $0.64$ & $0.62$ & $27.5$ & $89.4$ \\
+\quad its constant & $6.1\%$ & $6.1\%$ & $6.1\%$ & $6.1\%$ & $0.52$ & $0.52$ & $0.52$ & $0.52$ &  &  \\
 \addlinespace
-Combination & $6.5\%$ & $5.4\%$ & $4.2\%$ & $2.0\%$ \\
-\quad its constant & $4.5\%$ & $4.5\%$ & $4.5\%$ & $4.5\%$ \\
-}
-\newcommand{\SharpeByCostRows}{%
-Buy and hold & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
-\addlinespace
-200-day rule & $0.66$ & $0.63$ & $0.60$ & $0.54$ \\
-\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
-\addlinespace
-Turn of the month & $0.40$ & $0.25$ & $0.09$ & $-0.22$ \\
-\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
-\addlinespace
-Reversal & $0.69$ & $0.44$ & $0.20$ & $-0.29$ \\
-\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
-\addlinespace
-Volatility target & $0.65$ & $0.65$ & $0.64$ & $0.62$ \\
-\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
-\addlinespace
-Combination & $0.79$ & $0.66$ & $0.53$ & $0.28$ \\
-\quad its constant & $0.52$ & $0.52$ & $0.52$ & $0.52$ \\
+Combination & $6.5\%$ & $5.4\%$ & $4.2\%$ & $2.0\%$ & $0.79$ & $0.66$ & $0.53$ & $0.28$ & $9.0$ & $10.7$ \\
+\quad its constant & $4.5\%$ & $4.5\%$ & $4.5\%$ & $4.5\%$ & $0.52$ & $0.52$ & $0.52$ & $0.52$ &  &  \\
 }
 \newcommand{\PeriodRows}{%
 Oct 1990 -- Aug 2000 & $0.81$ & $1.08$ & $1.32$ & $0.97$ & $1.05$ \\
@@ -75,18 +57,29 @@ Turn of the month & $0.02$ & $1.00$ &  &  & $6.9\%$ & $134$~bps & $18\%$ \\
 Reversal & $-0.25$ & $-0.09$ & $1.00$ &  & $9.1\%$ & $523$~bps & $71\%$ \\
 Volatility target & $0.75$ & $0.02$ & $-0.19$ & $1.00$ & $6.0\%$ & $14$~bps & $2\%$ \\
 }
-\newcommand{\ComparisonRows}{%
-200-day rule & 190 & $0.7$ & $13.1$~bps & $24.4$~bps \\
-Turn of the month & 677 & $-1.3$ & $4.6$~bps & none \\
-Reversal & 1,838 & $-0.6$ & $7.1$~bps & $3.5$~bps \\
-Volatility target & 275 & $1.5$ & $27.5$~bps & $89.4$~bps \\
-Combination & 2,473 & $1.6$ & $9.0$~bps & $10.7$~bps \\
+\newcommand{\CashRows}{%
+200-day rule, zero cash & $0.63$ & $0.54$ & $0.10$ & $-0.19$ to $0.38$ & $-0.27$ to $0.49$ & $0.27$ &  \\
+\quad over the cash rate & $0.46$ & $0.39$ & $0.07$ & $-0.21$ to $0.35$ & $-0.29$ to $0.45$ & $0.26$ & $2.9\%$ \\
+\addlinespace
+Turn of the month, zero cash & $0.25$ & $0.54$ & $-0.28$ & $-0.65$ to $0.08$ & $-0.77$ to $0.18$ & $0.29$ &  \\
+\quad over the cash rate & $0.19$ & $0.39$ & $-0.20$ & $-0.56$ to $0.16$ & $-0.69$ to $0.26$ & $0.29$ & $2.6\%$ \\
+\addlinespace
+Reversal, zero cash & $0.46$ & $0.54$ & $-0.08$ & $-0.32$ to $0.15$ & $-0.40$ to $0.23$ & $0.70$ &  \\
+\quad over the cash rate & $0.37$ & $0.39$ & $-0.02$ & $-0.26$ to $0.21$ & $-0.33$ to $0.29$ & $0.69$ & $2.5\%$ \\
+\addlinespace
+Volatility target, zero cash & $0.66$ & $0.54$ & $0.13$ & $-0.02$ to $0.28$ & $-0.07$ to $0.33$ & $0.25$ &  \\
+\quad over the cash rate & $0.48$ & $0.39$ & $0.09$ & $-0.05$ to $0.24$ & $-0.10$ to $0.28$ & $0.25$ & $2.7\%$ \\
+\addlinespace
+Combination, zero cash & $0.67$ & $0.54$ & $0.14$ & $-0.03$ to $0.30$ & $-0.08$ to $0.35$ & $0.58$ &  \\
+\quad over the cash rate & $0.51$ & $0.39$ & $0.12$ & $-0.04$ to $0.28$ & $-0.09$ to $0.33$ & $0.57$ & $2.9\%$ \\
 }
+\newcommand{\CashLastDay}{30~November 2018}
+\newcommand{\CashDays}{7,087}
+\newcommand{\CashRate}{$2.6\%$}
 \newcommand{\CommonDays}{5,031}
 \newcommand{\UnmatchedDays}{0}
 \newcommand{\MaxGapPoints}{$0.000117$}
 \newcommand{\MaxGapDate}{5~December 2014}
-\newcommand{\MaxGapBps}{$0.0006$}
 \newcommand{\IntervalLevel}{95\%}
 \newcommand{\BonferroniLevel}{99\%}
 \newcommand{\LuckLevel}{5\%}

@@ -105,9 +105,16 @@ def render(results):
                       plain(row["kurtosis"], 1), if_known(row["deflated"], 2)]
                      for name, row in deflated["rules"].items()]
 
-    def by_cost(field, show):
-        return by_strategy(
-            lambda name: [show(runs.loc[(name, bps), field]) for bps in levels])
+    def break_even(name, measure):
+        if name not in CONSTANT_OF:  # only a trial is compared with a constant
+            return ""
+        cost = facts["break_even_bps"][name][measure]
+        return "none" if cost is None else plain(cost, 1)
+
+    def by_cost(name):
+        return [*(percent(runs.loc[(name, bps), "return"]) for bps in levels),
+                *(plain(runs.loc[(name, bps), "sharpe"]) for bps in levels),
+                break_even(name, "return"), break_even(name, "sharpe")]
 
     study = facts["combination"]
     correlation = study["active_correlation"]
@@ -118,13 +125,21 @@ def render(results):
                      percent(study["share_of_gross_active_mean"][a], 0)]
                     for i, a in enumerate(RULES)]
 
-    def break_even(name, measure):
-        cost = facts["break_even_bps"][name][measure]
-        return "none" if cost is None else f"{plain(cost, 1)}~bps"
+    cash = facts["cash"]
 
-    comparison = [[LABELS[name], f"{facts['trades'][name]:,}",
-                   plain(facts["sharpe_gap_t"][name], 1), break_even(name, "return"),
-                   break_even(name, "sharpe")] for name in CONSTANT_OF]
+    def cash_row(label, version, name, last):
+        found, sharpe = cash[version], cash[version]["sharpe"]
+        gap = found["sharpe_gap_bootstrap"]["rules"][name]
+        ends = gap["intervals"][str(BLOCK_DAYS)]
+        return [label, plain(sharpe[name]), plain(sharpe[CONSTANT_OF[name]]),
+                plain(gap["observed"]), interval(ends["single"]), interval(ends["bonferroni"]),
+                if_known(found["deflated_sharpe"]["rules"][name]["deflated"], 2), last]
+
+    cash_rows = "\\addlinespace\n".join(
+        table([cash_row(f"{LABELS[name]}, zero cash", "zero_cash", name, ""),
+               cash_row(r"\quad over the cash rate", "cash_rate", name,
+                        percent(cash["dividend_yield_restoring_zero_cash_gap"][name]))]
+              ).removeprefix("%\n") for name in CONSTANT_OF)
 
     macros = {
         "SkfolioVersion": SOURCES["skfolio"]["version"],
@@ -137,16 +152,17 @@ def render(results):
         "HighCost": str(levels[-1]),
         "CostHeader": " & ".join(f"{bps}~bps" for bps in levels),
         "HeadlineRows": by_strategy(headline),
-        "ReturnByCostRows": by_cost("return", percent),
-        "SharpeByCostRows": by_cost("sharpe", plain),
+        "ByCostRows": by_strategy(by_cost),
         "PeriodRows": table(periods),
         "ActiveRows": table(correlations),
-        "ComparisonRows": table(comparison),
+        "CashRows": "%\n" + cash_rows,
+        "CashLastDay": day(cash["last_day"]),
+        "CashDays": f"{cash['days']:,}",
+        "CashRate": percent(cash["average_rate_a_year"]),
         "CommonDays": f"{match['common_days']:,}",
         "UnmatchedDays": str(match["days_in_one_source_only"]),
         "MaxGapPoints": plain(match["max_gap_points"], 6),
         "MaxGapDate": day(match["max_gap_date"]),
-        "MaxGapBps": plain(match["max_gap_bps"], 4),
         "IntervalLevel": f"{100 * (1 - luck):.0f}\\%",
         "BonferroniLevel": f"{100 * (1 - luck / bootstrap['trials']):.4g}\\%",
         "LuckLevel": f"{100 * luck:.0f}\\%",
@@ -189,7 +205,7 @@ def render(results):
         "NettingSaved": plain(study["cost_saved_by_netting_bps_a_year"], 0),
         "TrendVolCorrelation": plain(facts["daily_correlation"]["sma200, vol_target"]),
         "TrendVolActiveCorrelation": plain(correlation["sma200, vol_target"]),
-        "ReversalSharpeBreakEven": break_even("reversal", "sharpe"),
+        "ReversalSharpeBreakEven": f"{break_even('reversal', 'sharpe')}~bps",
     }
     lines = [f"\\newcommand{{\\{name}}}{{{text}}}" for name, text in macros.items()]
     return "% Written by run.py. Do not edit.\n" + "\n".join(lines) + "\n"

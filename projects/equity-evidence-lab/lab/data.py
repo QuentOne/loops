@@ -1,7 +1,7 @@
-"""Where the prices come from, and the only way to load them.
+"""Where the prices and the cash rate come from, and the only way to load them.
 
 The development sample ends on DEV_END. Later rows are the sealed holdout: the
-loader skips them on their date alone, before their price is even converted to
+loader skips them on their date alone, before their value is even converted to
 a number. Nothing in this project can switch that off.
 """
 import csv
@@ -28,6 +28,13 @@ SOURCES = {
         sha256="1e028cbb9c400cc018c816ccc439b33c919387e726c3ed5ca2c05c82746059de",
         column="Close", date_format="%m/%d/%Y",
     ),
+    # The package's "risk-free rate", in percent a month, dated by month.
+    "french": dict(
+        package="arch", version="9.0.0",
+        member="arch/data/frenchdata/frenchdata.csv.gz",
+        sha256="f23436727b01d879e1372e3ee277514b0962a23d2b158f1aee6a402a90994f52",
+        column="RF", date_format="%Y%m",
+    ),
 }
 
 
@@ -46,26 +53,47 @@ def load_raw(name):
     """Load a downloaded source after checking its SHA-256."""
     path = raw_path(name)
     check_sha256(path.read_bytes(), name)
+    if name == "french":
+        return load_cash_rate(path)
     return load_close(path, SOURCES[name]["column"], SOURCES[name]["date_format"])
 
 
-def load_close(path, column="SP500", date_format="%Y-%m-%d"):
-    """Closes up to DEV_END as a date-indexed Series. Later rows are dropped."""
+def _read_column(path, column, date_format):
+    """One column up to DEV_END as a date-indexed Series. Later rows are dropped."""
     opener = gzip.open if str(path).endswith(".gz") else open
-    dates, closes = [], []
+    dates, values = [], []
     with opener(path, "rt", newline="") as handle:
         for row in csv.DictReader(handle):
             day = datetime.strptime(row["Date"], date_format).date()
             if day > DEV_END:
-                continue  # sealed: the price is not read
+                continue  # sealed: the value is not read
             dates.append(day)
-            closes.append(float(row[column]))
-    close = pd.Series(closes, index=pd.DatetimeIndex(dates), name="close", dtype=float)
-    if not (close.index.is_monotonic_increasing and close.index.is_unique):
+            values.append(float(row[column]))
+    series = pd.Series(values, index=pd.DatetimeIndex(dates), dtype=float)
+    if not (series.index.is_monotonic_increasing and series.index.is_unique):
         raise ValueError("dates must be strictly increasing")
+    return series
+
+
+def load_close(path, column="SP500", date_format="%Y-%m-%d"):
+    """Closes up to DEV_END as a date-indexed Series. Later rows are dropped."""
+    close = _read_column(path, column, date_format).rename("close")
     if not ((close > 0) & (close < float("inf"))).all():
         raise ValueError("closes must be positive and finite")
     return close
+
+
+def load_cash_rate(path):
+    """Monthly cash rate up to DEV_END, as a fraction (0.0018 is 0.18%), by month.
+
+    The file is in percent a month. A rate outside -1% to 3% a month is refused: it would
+    be a wrong unit or a code for a missing value.
+    """
+    source = SOURCES["french"]
+    percent = _read_column(path, source["column"], source["date_format"])
+    if not percent.between(-1, 3).all():
+        raise ValueError("cash rates must be in percent a month")
+    return (percent / 100).rename("cash").to_period("M")
 
 
 def reconcile(a, b):

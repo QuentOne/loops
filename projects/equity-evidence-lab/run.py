@@ -14,9 +14,10 @@ from fetch_data import fetch
 from lab import ledger
 from lab.data import DEV_END, SOURCES, load_raw, raw_path, reconcile
 from lab.engine import (DAYS_PER_YEAR, EXECUTION_LAG, backtest, break_even_bps,
-                        equal_weight_average, metrics,
-                        monthly_volatility_weight, omitted_drift_cost, reversal_weight,
-                        sharpe_difference_t, sma_weight, turn_of_month_weight, wealth)
+                        daily_cash_rate, equal_weight_average, metrics,
+                        monthly_volatility_weight, omitted_drift_cost, over_cash,
+                        restoring_yield, reversal_weight, sharpe_difference_t, sma_weight,
+                        turn_of_month_weight, wealth)
 from lab.inference import (ALPHA, BLOCK_DAYS, DRAWS, OTHER_BLOCK_DAYS, SEED, daily_shape,
                            deflated_sharpe, luck_hurdle, percentile_interval, sharpe_gap_draws)
 from lab.report import BASE_BPS, COMBINATION, CONSTANT_OF, RULES, render
@@ -140,7 +141,7 @@ def summarise(runs):
     return performance, facts, curves.rename_axis("month")
 
 
-def inference(runs, trials):
+def inference(runs, trials, blocks=(BLOCK_DAYS, *OTHER_BLOCK_DAYS)):
     """Sharpe gap intervals and Deflated Sharpe Ratios, corrected for `trials`.
 
     `trials` is the ledger's count. The deflated ratios are None if the ledger
@@ -152,7 +153,7 @@ def inference(runs, trials):
         observed = metrics(runs[name, BASE_BPS])["sharpe"] - metrics(
             runs[constant, BASE_BPS])["sharpe"]
         gaps[name] = {"observed": round(float(observed), 4), "intervals": {}}
-        for block in [BLOCK_DAYS, *OTHER_BLOCK_DAYS]:
+        for block in blocks:
             draws = sharpe_gap_draws(net[name], net[constant], block)
             gaps[name]["intervals"][str(block)] = {
                 label: [round(end, 4) for end in percentile_interval(draws, alpha)]
@@ -176,6 +177,42 @@ def inference(runs, trials):
                 "deflated": round(deflated_sharpe(sharpe, hurdle, days, skew, kurtosis), 4)
                 if complete else None} for name, (sharpe, skew, kurtosis) in shapes.items()}},
     }
+
+
+def cash_study(runs, monthly, days, trials):
+    """Every Sharpe gap over zero cash and over the cash rate, on the same days.
+
+    A sensitivity of the recorded configurations: weights, exposures and costs are those of
+    `runs`, and only the return subtracted changes. So the ledger gets no row, and `trials`
+    is the count without this study. The days end with the last month that has a rate.
+    `days` are all trading days of the price file.
+    """
+    cash = daily_cash_rate(monthly, days)
+    base = {name: result for (name, bps), result in runs.items() if bps == BASE_BPS}
+    versions = {
+        "zero_cash": {name: result.loc[:cash.index[-1]] for name, result in base.items()},
+        "cash_rate": {name: over_cash(result, cash) for name, result in base.items()}}
+    used = cash[versions["zero_cash"]["sma200"].index]
+    study = {
+        "first_day": str(used.index[0].date()), "last_day": str(used.index[-1].date()),
+        "days": len(used),
+        # Simple: the average daily rate times 252, like the mean in a Sharpe ratio.
+        "average_rate_a_year": round(float(used.mean() * DAYS_PER_YEAR), 6),
+    }
+    gaps = {}
+    for version, results in versions.items():
+        sharpe = {name: float(metrics(result)["sharpe"]) for name, result in results.items()}
+        gaps[version] = {name: sharpe[name] - sharpe[constant]
+                         for name, constant in CONSTANT_OF.items()}
+        study[version] = {
+            "sharpe": {name: round(value, 4) for name, value in sharpe.items()},
+            **inference({(name, BASE_BPS): result for name, result in results.items()},
+                        trials, [BLOCK_DAYS])}
+    over = versions["cash_rate"]
+    study["dividend_yield_restoring_zero_cash_gap"] = {
+        name: round(restoring_yield(over[name], over[constant], gaps["zero_cash"][name]), 6)
+        for name, constant in CONSTANT_OF.items()}
+    return study
 
 
 def main():
@@ -216,7 +253,9 @@ def main():
         ledger.register(book, role="benchmark", rule="constant exposure",
                         parameters=f"average of {rule} rule (hindsight); {warm_up}", **shared)
 
-    facts.update(inference(runs, ledger.count_trials(book)))  # counted after this run's rows
+    trials = ledger.count_trials(book)  # counted after this run's rows
+    facts.update(inference(runs, trials))
+    facts["cash"] = cash_study(runs, load_raw("french"), close.index, trials)
     performance.to_csv(RESULTS / "performance.csv", index=False, lineterminator="\n")
     curves.to_csv(RESULTS / "wealth.csv", lineterminator="\n")
     # Lets the tests notice an edited curve without the full data.

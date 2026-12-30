@@ -8,7 +8,7 @@ import pytest
 
 import fetch_data
 from lab import data
-from lab.data import SOURCES, check_sha256, load_close, reconcile
+from lab.data import SOURCES, check_sha256, load_cash_rate, load_close, reconcile
 
 EXCERPT = Path(__file__).parent / "data" / "sp500_1990_1991.csv"
 
@@ -38,6 +38,24 @@ def test_loader_reads_the_second_date_format(tmp_path):
     assert close.index[-1] == pd.Timestamp("2018-12-31")
 
 
+def test_cash_rate_is_read_in_percent_and_sealed_after_2018(tmp_path):
+    path = tmp_path / "rates.csv"
+    # The rows after 2018 are invented: reading "MADE-UP" would raise.
+    path.write_text("Date,Mkt-RF,RF\n201811,1.69,0.18\n201812,1,0.2\n201901,1,MADE-UP\n")
+    rate = load_cash_rate(path)
+    assert rate.index.astype(str).tolist() == ["2018-11", "2018-12"]
+    assert rate.tolist() == pytest.approx([0.0018, 0.002])
+
+
+@pytest.mark.parametrize("rows", ["199001,-99.99\n", "199001,57\n", "199001,nan\n",
+                                  "199002,0.57\n199001,0.57\n", "199001,0.5\n199001,0.5\n"])
+def test_cash_rate_rejects_bad_rows(tmp_path, rows):
+    path = tmp_path / "rates.csv"
+    path.write_text("Date,RF\n" + rows)
+    with pytest.raises(ValueError):
+        load_cash_rate(path)
+
+
 @pytest.mark.parametrize("rows", [
     "1990-01-03,358.76\n1990-01-02,359.69\n",
     "1990-01-02,359.69\n1990-01-02,359.69\n",
@@ -59,7 +77,8 @@ def test_only_the_pinned_bytes_pass_the_hash_check():
 
 # Readable by the loader, so only the hash check can refuse it.
 TAMPERED = {"skfolio": b"Date,SP500\n1990-01-02,359.70\n",
-            "arch": b"Date,Close\n1/4/1999,1228.2\n"}
+            "arch": b"Date,Close\n1/4/1999,1228.2\n",
+            "french": b"Date,Mkt-RF,RF\n199001,-7.85,0.58\n"}
 
 
 @pytest.mark.parametrize("name", list(SOURCES))

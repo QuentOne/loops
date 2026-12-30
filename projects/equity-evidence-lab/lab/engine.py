@@ -90,6 +90,59 @@ def backtest(close, weight, cost_bps):
     return out
 
 
+def daily_cash_rate(monthly, days):
+    """Each day's share of its month's cash rate, up to the last month that has one.
+
+    `days` are all trading days of the price file, so that a month is spread over all of
+    its days, not only those in the sample. The shares are equal and compound to the
+    month's rate. The first day of a month carries a share, as its return runs from the last
+    close of the month before.
+    """
+    month = pd.Series(days.to_period("M"), days)
+    length = month.groupby(month).transform("size")
+    daily = (1 + month.map(monthly)) ** (1 / length) - 1
+    daily = daily.loc[:daily.last_valid_index()]
+    if daily.empty or daily.isna().any():
+        raise ValueError("a month before the last one has no cash rate")
+    return daily.rename("cash")
+
+
+def over_cash(result, cash):
+    """The `backtest` days that have a cash rate, with `net` measured over that rate.
+
+    net = held x (index return - cash) - cost. The uninvested part earns the rate, which is
+    then subtracted from the whole account: held x index + (1 - held) x cash - cost - cash.
+    """
+    days = result.index.intersection(cash.index)
+    result = result.loc[days]
+    return result.assign(net=result["net"] - result["held"] * cash[days])
+
+
+def add_dividends(result, annual_yield):
+    """Raise `net` by a made-up steady dividend: annual_yield / 252 a day on the held part."""
+    return result.assign(net=result["net"] + result["held"] * annual_yield / DAYS_PER_YEAR)
+
+
+def restoring_yield(rule, benchmark, target):
+    """The steady annual dividend yield at which the Sharpe gap of two results is `target`.
+
+    Arithmetic, not data. Searched between 0% and 20% a year.
+    """
+    def miss(annual_yield):
+        a, b = (metrics(add_dividends(result, annual_yield))["sharpe"]
+                for result in (rule, benchmark))
+        return a - b - target
+
+    low, high = 0.0, 0.20
+    start = np.sign(miss(low))
+    if start * miss(high) >= 0:
+        raise ValueError("no yield between 0% and 20% brings the gap to the target")
+    while high - low > 1e-10:
+        middle = (low + high) / 2
+        low, high = (middle, high) if np.sign(miss(middle)) == start else (low, middle)
+    return low
+
+
 def omitted_drift_cost(close, result, cost_bps):
     """Yearly cost, missing from `net`, of keeping the weights `backtest` assumes.
 

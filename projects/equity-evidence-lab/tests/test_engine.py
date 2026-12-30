@@ -5,8 +5,9 @@ import pandas as pd
 import pytest
 
 from lab.data import load_close
-from lab.engine import (backtest, break_even_bps, equal_weight_average, metrics, monthly_volatility_weight,
-                        omitted_drift_cost, reversal_weight, sharpe_difference_t, sma_weight,
+from lab.engine import (add_dividends, backtest, break_even_bps, daily_cash_rate, equal_weight_average,
+                        metrics, monthly_volatility_weight, omitted_drift_cost, over_cash,
+                        restoring_yield, reversal_weight, sharpe_difference_t, sma_weight,
                         turn_of_month_weight)
 from run import rule_weights, trial_weights
 
@@ -356,3 +357,67 @@ def test_sharpe_difference_t_against_simulation():
     stats = [sharpe_difference_t(pd.Series(a), pd.Series(2 * b)) for a, b in draws]
     assert abs(np.mean(stats)) < 0.15
     assert 0.9 < np.std(stats) < 1.1
+
+
+CASH_DAYS = pd.DatetimeIndex(["2000-01-31", "2000-02-01", "2000-02-02", "2000-02-03",
+                              "2000-02-04", "2000-03-01"])
+
+
+def monthly_rates(rates):
+    return pd.Series(rates, pd.period_range("2000-01", periods=len(rates), freq="M"), dtype=float)
+
+
+def test_monthly_cash_rate_is_spread_over_the_days_of_its_month():
+    # January has one trading day here, February four: 1.001^4 - 1 = 0.4006004001%.
+    # March has no rate, so its day is left out.
+    daily = daily_cash_rate(monthly_rates([0.005, 0.004006004001]), CASH_DAYS)
+    assert list(daily.index) == list(CASH_DAYS[:5])
+    assert daily.tolist() == pytest.approx([0.005, 0.001, 0.001, 0.001, 0.001], abs=1e-12)
+
+
+def test_a_month_without_a_rate_is_refused_before_the_last_one():
+    with pytest.raises(ValueError, match="no cash rate"):
+        daily_cash_rate(monthly_rates([0.005, np.nan, 0.002]), CASH_DAYS)
+    with pytest.raises(ValueError, match="no cash rate"):
+        daily_cash_rate(monthly_rates([0.005])[:0], CASH_DAYS)
+
+
+def test_return_over_cash_by_hand():
+    # The prices and weights of test_hand_worked_example, at 10 bps. The results start on
+    # 2 February, inside a month, and that month's rate is still spread over its four days.
+    close = pd.Series([100, 100, 110, 99, 108.9, 108.9], CASH_DAYS)
+    weight = pd.Series([0.5, 1, 0, 0, 1, 1], CASH_DAYS)
+    result = backtest(close, weight, cost_bps=10)
+    cash = daily_cash_rate(monthly_rates([0.005, 0.004006004001]), CASH_DAYS)
+    over = over_cash(result, cash)
+    # 2 Feb: 0.5 x (10% - 0.1%)  - 0.0005 =  0.0490
+    # 3 Feb: 1 x (-10% - 0.1%)   - 0.0005 = -0.1015
+    # 4 Feb: 0                   - 0.0010 = -0.0010
+    assert list(over.index) == list(CASH_DAYS[2:5])
+    assert over["net"].tolist() == pytest.approx([0.0490, -0.1015, -0.0010])
+    # The same as cash on the uninvested part, minus the cash rate on the whole account.
+    # 2 Feb: 0.5 x 10% + 0.5 x 0.1% - 0.0005 - 0.1%, and so on.
+    index, held, cost, rate = np.array([0.1, -0.1, 0.1]), np.array([0.5, 1, 0]), over["cost"], 0.001
+    assert over["net"].tolist() == pytest.approx(
+        (held * index + (1 - held) * rate - cost - rate).tolist())
+    # Weights, trades and costs do not change, and neither does the input.
+    pd.testing.assert_frame_equal(over.drop(columns="net"), result.loc[over.index].drop(columns="net"))
+    assert result["net"].iloc[0] == pytest.approx(0.0495)
+
+
+def test_restoring_yield_by_substitution():
+    close = load_close(EXCERPT)
+    rule, half = trial_weights(close)["reversal"], pd.Series(0.5, close.index)
+    a, b = (backtest(close, weight, 5).iloc[250:] for weight in (rule, half))
+    target = metrics(a)["sharpe"] - metrics(b)["sharpe"]
+    cash = pd.Series(0.03 / 252, close.index)
+    over = [over_cash(result, cash) for result in (a, b)]
+    found = restoring_yield(*over, target)
+    paid = [add_dividends(result, found) for result in over]
+    assert metrics(paid[0])["sharpe"] - metrics(paid[1])["sharpe"] == pytest.approx(target, abs=1e-6)
+    # A steady rate is undone by a dividend yield of the same size.
+    assert found == pytest.approx(0.03, abs=1e-6)
+    # By hand: a yield of 2.52% adds 0.01% a day, times the weight held.
+    assert (add_dividends(b, 0.0252)["net"] - b["net"]).tolist() == pytest.approx([0.00005] * len(b))
+    with pytest.raises(ValueError, match="no yield"):
+        restoring_yield(*over, 100)

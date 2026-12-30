@@ -32,10 +32,9 @@
 
 \begin{frame}{No edge is shown: every interval for the Sharpe gap includes zero}
   \small
-  \begin{itemize}\setlength{\itemsep}{0.45em}
-    \item \textbf{Question.} Does a rule that varies how much of the index it holds beat
-      holding a constant amount, set at that rule's own average exposure? And does combining four
-      such rules help?
+  \begin{itemize}\setlength{\itemsep}{0.25em}
+    \item \textbf{Question.} Does varying how much of the index a rule holds beat a constant amount,
+      set at the rule's own average exposure? Does combining four rules help?
     \item \textbf{Result.} Net of an assumed \BaseCost~bps, \FirstReturnDay{} to \LastReturnDay,
       the Sharpe ratios of the rules, their combination and their constant exposures were:
       \begin{itemize}
@@ -48,33 +47,37 @@
     \item \textbf{Could it be luck?} Yes. Bootstrap intervals for all five gaps include zero,
       before and after allowing for \LedgerTrials{} trials. They are wide, so they do
       not prove that there is no effect either.
+    \item \textbf{Does zero cash matter?} Somewhat. Over a real cash rate, to \CashLastDay, the three leads
+      shrink, but no conclusion changes.
     \item \textbf{What combining did.} It cut the noise around the constant exposure and saved some cost. But
       most of its active return before costs came from the reversal, the rule most exposed to costs.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Two example files agree on 1999--2018 closes; later rows are dropped}
-  \small
+  \small\renewcommand{\arraystretch}{0.95}\setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}llll@{}}
     \toprule
     PyPI package & Series & Dates in file & Use \\
     \midrule
     skfolio \SkfolioVersion & S\&P 500 close & 2 Jan 1990 -- 28 Dec 2022 & All backtests, to end of 2018 \\
     arch \ArchVersion & S\&P 500 close & 4 Jan 1999 -- 31 Dec 2018 & Cross-check only \\
+    arch \ArchVersion & \texttt{RF}, monthly percent & Jul 1926 -- Nov 2018 & Cash-rate slide only \\
     \bottomrule
   \end{tabular}
-  \footnotesize\vspace{0.6em}
-  \begin{itemize}\setlength{\itemsep}{0.35em}
+  \footnotesize\vspace{0.3em}
+  \begin{itemize}\setlength{\itemsep}{0.15em}
     \item \textbf{Match, 1999--2018.} \CommonDays{} shared days and \UnmatchedDays{}
       days in only one file. The largest close difference is \MaxGapPoints{} index
-      points, first reached on \MaxGapDate. The largest relative difference is \MaxGapBps~bps.
-    \item \textbf{What that proves.} The copies are consistent. They may share an
+      points, first reached on \MaxGapDate. So the copies are consistent, but they may share an
       original source, and 1990--1998 has no second file to check it.
     \item \textbf{Not authoritative.} skfolio calls its file stale data ``solely for
       testing and example purposes'', not to be relied on as market data. Neither package
-      names the original source.
+      names the original source of its prices.
+    \item \textbf{Cash rate.} The arch package credits its \texttt{RF} column to Ken French's data library and calls it
+      ``the risk-free rate''. It does not say which instrument that is, and we have no second file to check it.
     \item \textbf{Seal.} The loader drops every row after 31 December 2018 by its
-      date, before reading its price.
+      date, before reading its value.
     \item \textbf{The holdout is not blind.} What markets did in 2019--2022 is known
       history, so the seal is a procedure only. Its last close (28 December 2022) was
       also displayed once, while checking file dates, before any rule was fixed.
@@ -179,7 +182,7 @@
     \item \textbf{Cost.} Basis points times the absolute change in weight, including
       the first purchase. The rate of \BaseCost~bps is our assumption, not a sourced figure.
     \item \textbf{Same days for all.} Every series runs from \FirstReturnDay{} to
-      \LastReturnDay, \ReturnDays{} daily returns.
+      \LastReturnDay, \ReturnDays{} daily returns. Only the cash-rate slide stops a month earlier.
     \item \textbf{Tests.} Changing later prices leaves earlier positions of all four
       rules and of the combination unchanged, and a shorter delay fails hand-worked examples.
   \end{itemize}
@@ -205,74 +208,35 @@
   \vspace{0.1em}
   {\scriptsize\color{mix}\FirstReturnDay{} to \LastReturnDay. Return is compound, over 252 days a year.
     Sharpe is the mean daily return over its standard deviation, times $\sqrt{252}$, with no cash rate
-    subtracted. Turnover is the sum of absolute weight changes per year. Each constant is known only in
+    subtracted (a later slide subtracts one). Turnover is the sum of absolute weight changes per year. Each constant is known only in
     \textbf{hindsight}. Restoring drifted weights daily is neither charged nor counted (next slide).\par}
 \end{frame}
 
 \begin{frame}{At \HighCost~bps only the volatility target still beat its constant exposure on return}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.4\textwidth}
-      \renewcommand{\arraystretch}{0.8}\setlength{\defaultaddspace}{0.15em}\textbf{Annual return}\\[0.2em]
-      \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        Cost & \CostHeader \\
-        \midrule
-        \ReturnByCostRows
-        \bottomrule
-      \end{tabular}}
-    \end{column}
-    \begin{column}{0.4\textwidth}
-      \renewcommand{\arraystretch}{0.8}\setlength{\defaultaddspace}{0.15em}\textbf{Sharpe ratio}\\[0.2em]
-      \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        Cost & \CostHeader \\
-        \midrule
-        \SharpeByCostRows
-        \bottomrule
-      \end{tabular}}
-    \end{column}
-  \end{columns}
+  \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\defaultaddspace}{0.15em}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lrrrrrrrrrr@{}}
+    \toprule
+    & \multicolumn{4}{c}{Annual return} & \multicolumn{4}{c}{Sharpe ratio}
+      & \multicolumn{2}{c}{Break-even bps, on} \\
+    Cost & \CostHeader & \CostHeader & return & Sharpe \\
+    \midrule
+    \ByCostRows
+    \bottomrule
+  \end{tabular}
   \vspace{0.1em}
   \footnotesize
   \begin{itemize}\setlength{\itemsep}{0.1em}
-    \item \textbf{Return.} At zero cost all four rules and the combination returned more than their constants,
-      at \MidCost~bps only the 200-day rule and the volatility target. At \HighCost~bps the turn of the month and the reversal lost money.
-    \item \textbf{Sharpe.} The 200-day rule and the volatility target
-      led at every cost shown, the combination up to \MidCost~bps, the reversal only at zero cost and the turn of the month at none.
+    \item \textbf{Break-even} is the cost, paid by both, at which the rule's return (or Sharpe) falls to its
+      constant's. ``None'': behind even at zero cost.
+    \item \textbf{The \BaseCost~bps is our assumption}, not a sourced figure. The reversal leads its
+      constant on Sharpe below about \ReversalSharpeBreakEven{} and trails above. No other Sharpe verdict
+      changes between zero and \MidCost~bps.
     \item \textbf{Omitted from every result.} Fractional weights drift with prices, and the engine restores
       them daily for free. At \BaseCost~bps this would cost an estimated \VolDrift~bps a year for the
       volatility target and \ComboDrift{} for the combination, against \VolConstantDrift{} and \ComboConstantDrift{} for
       their constants.
   \end{itemize}
-\end{frame}
-
-\begin{frame}{\BaseCost~bps is an assumption, and the reversal's verdict on Sharpe depends on it}
-  \small\renewcommand{\arraystretch}{0.95}
-  \begin{tabular}{@{}lrrrr@{}}
-    \toprule
-    & & t-statistic of & \multicolumn{2}{c}{Break-even cost, on} \\
-    Against its own constant exposure & Trades & Sharpe gap & return & Sharpe \\
-    \midrule
-    \ComparisonRows
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.25em}
-  \textbf{Break-even cost} is the cost per unit traded, paid by both, at which the annual
-  return (or Sharpe) falls to that of the constant exposure. ``None'': behind even at zero cost.
-
-  \vspace{0.25em}
-  \begin{itemize}\setlength{\itemsep}{0.3em}
-    \item \textbf{The \BaseCost~bps is our assumption}, not a sourced figure for any product or period.
-    \item \textbf{The reversal turns on it.} Its Sharpe ratio is ahead of its constant's below
-      about \ReversalSharpeBreakEven{} and behind above. No other Sharpe verdict here changes between zero and \MidCost~bps.
-    \item \textbf{On return}, the turn of the month, the reversal and the combination all lose their lead
-      below \MidCost~bps.
-  \end{itemize}
-
-  \vspace{0.3em}
-  \smallprint{\FirstReturnDay{} to \LastReturnDay. The t-statistics are net of \BaseCost~bps;
-    they treat days as independent and normal, and do not allow for several trials.}
 \end{frame}
 
 \begin{frame}{Combining about halved the active volatility, but the result is still no clear edge}
@@ -303,7 +267,7 @@
       returns correlate \TrendVolCorrelation{} and their active returns \TrendVolActiveCorrelation, and of the five periods on the
       wealth slide, both beat their constants in the same two, the falls. So these are not four separate ideas.
   \end{itemize}
-  \smallprint{Share: each rule's part of the combination's mean. Net means after \BaseCost~bps.}
+  \smallprint{``Net'': after \BaseCost~bps of cost. Means and shares are before costs; share: part of the combination's mean.}
 \end{frame}
 
 \begin{frame}{The interval asks how far the Sharpe gap moves when history is reshuffled}
@@ -422,6 +386,33 @@
   \smallprint{Active return is the rule (or combination) minus its constant, net of \BaseCost~bps, over \ReturnDays{} days.}
 \end{frame}
 
+\begin{frame}{Over a real cash rate all three leads shrink, and no conclusion changes}
+  \scriptsize\renewcommand{\arraystretch}{0.84}\setlength{\defaultaddspace}{0.15em}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Net of \BaseCost~bps, & \multicolumn{2}{c}{Sharpe ratio} & Sharpe & \IntervalLevel{} & Bonferroni & Deflated & Restoring \\
+    to \CashLastDay & rule & constant & gap & interval & (\BonferroniLevel) & Sharpe & yield \\
+    \midrule
+    \CashRows
+    \bottomrule
+  \end{tabular}
+  \vspace{0.1em}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.05em}
+    \item \textbf{Leads and deficits both shrink.} The 200-day rule, the volatility target and the combination
+      lead by less; the turn of the month and the reversal trail by less. Every interval still includes
+      zero, and no Deflated Sharpe Ratio reaches \DeflatedMark.
+    \item \textbf{Restoring yield: arithmetic, not measured dividends.} The steady yearly dividend yield
+      that would bring each gap over the cash rate back to its zero-cash value.
+    \item \textbf{Not a new trial.} The weights, exposures and costs are those already in the ledger, and nothing was
+      chosen from this result. $N$ stays at \LedgerTrials.
+  \end{itemize}
+  {\scriptsize\color{mix}From \FirstReturnDay{} (\CashDays{} days), \BlockDays-day blocks. The rate file ends a month
+    before the headline sample, so zero-cash rows differ from earlier slides. The rate averages \CashRate{} a year,
+    spread evenly within each month.\par}
+\end{frame}
+
 \begin{frame}{March 2009 to 2018: every rule and the combination trailed its constant}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{0.345\textwidth}
@@ -479,8 +470,8 @@
   \footnotesize
   \begin{itemize}\setlength{\itemsep}{0.18em}
     \item \textbf{Ledger.} \LedgerTrials{} trials, one per rule and one for the combination, and \LedgerBenchmarks{} benchmarks:
-      buy and hold, and one constant exposure per trial. Cost levels are sensitivities,
-      not trials.
+      buy and hold, and one constant exposure per trial. Cost levels and the
+      cash rate are sensitivities of the same weights, not trials.
     \item \textbf{Not in the ledger.} An earlier version of one test also ran a 100-day trend window, on
       the 1990--1991 excerpt. It checked only the ledger rows, not the performance. No other window,
       weighting or combination was backtested on market data.
@@ -503,13 +494,14 @@
   \begin{itemize}\setlength{\itemsep}{0.45em}
     \item \textbf{Not tradable.} The series is a price-only index. It leaves out
       dividends, which understates buy and hold most, and no one can trade it directly.
-    \item \textbf{Cash earns zero,} and the Sharpe ratios are not measured over a cash rate. A rule and its constant
-      hold the same average exposure. So measuring over a steady cash rate would lower both mean returns by the same
-      amount, which \textbf{costs the less volatile side more Sharpe}. Zero cash thus flatters the
+    \item \textbf{Cash earns zero in the headline results.} A rule and its constant hold the same average exposure, so
+      a steady cash rate lowers both mean returns by the same amount, which
+      \textbf{costs the less volatile side more Sharpe}. Zero cash thus flatters the
       200-day rule, the volatility target and the combination, which are less volatile than their constants, and works
-      against the turn of the month and the reversal, which are more volatile.
+      against the turn of the month and the reversal, which are more volatile. The cash-rate slide measures this:
+      all five gaps move towards zero, and none changes sign.
     \item \textbf{Missing dividends push the other way.} A steady dividend yield would raise both means by the same amount, which helps the
-      less volatile side more. We did not measure the net effect.
+      less volatile side more. We have no dividend data, so this effect is not measured.
     \item \textbf{One market.} One US index over one period, with few independent
       bear markets.
     \item \textbf{The holdout is not blind.} It is sealed by procedure only (data slide).

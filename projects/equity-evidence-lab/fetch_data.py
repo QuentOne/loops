@@ -1,4 +1,4 @@
-"""Download the pinned PyPI packages and keep only their S&P 500 CSV files.
+"""Download the pinned PyPI packages and keep only the CSV files used here.
 
 The packages are neither installed nor imported. One fixed wheel is requested,
 so this works on any platform; the CSV's SHA-256 decides whether it is kept.

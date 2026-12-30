@@ -10,14 +10,21 @@ import pytest
 
 import run
 from lab import ledger
-from lab.data import SOURCES, load_close, load_raw, raw_path, reconcile
+from lab.data import SOURCES, load_cash_rate, load_close, load_raw, raw_path, reconcile
+from lab.engine import add_dividends, daily_cash_rate, metrics, over_cash
 from lab.report import (BASE_BPS, COMBINATION, CONSTANT_OF, LABELS, PERIODS, RULES, period_growth,
                         render)
 
 PROJECT = Path(__file__).parents[1]
 RESULTS = PROJECT / "results"
 EXCERPT = PROJECT / "tests" / "data" / "sp500_1990_1991.csv"
+CASH_EXCERPT = PROJECT / "tests" / "data" / "rf_1990_1991.csv"
 SLIDES = (PROJECT / "main.tex").read_text()
+
+
+def offline(prices):
+    """Stands in for load_raw: these prices for both price files, and the cash excerpt."""
+    return lambda name: load_cash_rate(CASH_EXCERPT) if name == "french" else prices
 
 
 @pytest.fixture
@@ -43,7 +50,7 @@ def test_repeated_full_run_leaves_the_same_files(tmp_path, monkeypatch):
     # The real pipeline, offline: the excerpt stands in for both downloads.
     monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(run, "raw_path", lambda name: EXCERPT)
-    monkeypatch.setattr(run, "load_raw", lambda name: load_close(EXCERPT))
+    monkeypatch.setattr(run, "load_raw", offline(load_close(EXCERPT)))
     run.main()
     first = {path.name: path.read_bytes() for path in run.RESULTS.iterdir()}
     run.main()
@@ -59,7 +66,7 @@ def test_a_window_change_is_recorded_for_every_series(tmp_path, monkeypatch):
     made_up = pd.Series(100 * np.cumprod(1 + steps), pd.bdate_range("1990-01-02", periods=500))
     monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(run, "raw_path", lambda name: EXCERPT)
-    monkeypatch.setattr(run, "load_raw", lambda name: made_up)
+    monkeypatch.setattr(run, "load_raw", offline(made_up))
     run.main()
     monkeypatch.setattr(run, "WINDOW", 100)
     run.main()
@@ -69,6 +76,7 @@ def test_a_window_change_is_recorded_for_every_series(tmp_path, monkeypatch):
     facts = json.loads((run.RESULTS / "facts.json").read_text())
     assert facts["sharpe_gap_bootstrap"]["trials"] == 10
     assert facts["deflated_sharpe"]["daily_hurdle"] is None
+    assert facts["cash"]["cash_rate"]["sharpe_gap_bootstrap"]["trials"] == 10
 
 
 def test_committed_ledger_has_one_current_row_per_configuration():
@@ -196,18 +204,21 @@ def test_slide_wording_agrees_with_the_results(table):
     assert lead(vol, "sharpe") == [0, 5, 10, 20]
     costs = frame(r"At \HighCost~bps only the volatility target still beat its constant exposure"
                   " on return")
-    assert (r"The 200-day rule and the volatility target led at every cost shown, the combination"
-            r" up to \MidCost~bps, the reversal only at zero cost and the turn of the month at"
-            " none") in costs
-    assert (r"At zero cost all four rules and the combination returned more than their constants,"
-            r" at \MidCost~bps only the 200-day rule and the volatility target.") in costs
+    # Its table shows both measures at every cost, and both break-even costs.
+    assert r"Cost & \CostHeader & \CostHeader & return & Sharpe" in costs and r"\ByCostRows" in costs
+    numbers = (RESULTS / "numbers.tex").read_text()
+    for name in CONSTANT_OF:
+        even = facts["break_even_bps"][name]
+        cells = [LABELS[name], *(f"${100 * table.loc[(name, bps), 'return']:.1f}\\%$" for bps in run.COSTS_BPS),
+                 *(f"${table.loc[(name, bps), 'sharpe']:.2f}$" for bps in run.COSTS_BPS),
+                 *("none" if cost is None else f"${cost:.1f}$" for cost in even.values())]
+        assert " & ".join(cells) + r" \\" in numbers
     assert lead(combo, "return") == [0, 5]
     assert all(pair[0]["return"][20] > 0 for pair in (trend, vol, combo))
     assert lead(vol, "return") == [0, 5, 10, 20]
     assert lead(trend, "return") == [0, 5, 10]
     assert lead(reversal, "return") == [0, 5]
     assert lead(turn, "return") == [0]
-    assert r"At \HighCost~bps the turn of the month and the reversal lost money" in costs
     assert turn[0]["return"][20] < 0 and reversal[0]["return"][20] < 0
 
     text = frame(sharpe)
@@ -228,23 +239,18 @@ def test_slide_wording_agrees_with_the_results(table):
         assert rule["volatility"][5] < constant["volatility"][5]
         assert rule["max_drawdown"][5] > constant["max_drawdown"][5]
 
-    text = frame(r"\BaseCost~bps is an assumption, and the reversal's verdict on Sharpe depends on it")
+    text = costs
     assert "``None'': behind even at zero cost" in text
-    # Break-even costs are found by varying the cost, so "all net of 5 bps" would be wrong.
-    assert (r"\LastReturnDay. The t-statistics are net of \BaseCost~bps; they treat days as"
-            " independent") in text
     assert r"\textbf{The \BaseCost~bps is our assumption}, not a sourced figure" in text
-    assert (r"ahead of its constant's below about \ReversalSharpeBreakEven{} and behind above. No"
-            r" other Sharpe verdict here changes between zero and \MidCost~bps") in text
+    assert (r"The reversal leads its constant on Sharpe below about \ReversalSharpeBreakEven{} and"
+            r" trails above. No other Sharpe verdict changes between zero and \MidCost~bps") in text
     even = {name: costs["sharpe"] for name, costs in facts["break_even_bps"].items()}
     assert [name for name, cost in even.items() if cost and cost < 10] == ["reversal"]
-    assert ("the turn of the month, the reversal and the combination all lose their lead below"
-            r" \MidCost~bps") in text
-    assert text.count("net of") == 1
+    # Break-even costs are found by varying the cost, so "all net of 5 bps" would be wrong.
+    assert "net of" not in text.lower()
     assert all(0 < facts["break_even_bps"][name]["return"] < 10
                for name in ("turn_of_month", "reversal", COMBINATION))
     assert all(facts["break_even_bps"][name]["return"] > 10 for name in ("sma200", "vol_target"))
-    numbers = (RESULTS / "numbers.tex").read_text()
     assert r"\newcommand{\MidCost}{10}" in numbers and r"\newcommand{\HighCost}{20}" in numbers
 
 
@@ -474,6 +480,17 @@ def test_committed_results_can_be_recomputed(table):
     facts["break_even_bps"] = run.break_even_costs(close)
     facts["omitted_drift_cost_bps_a_year"] = run.drift_costs(close)
     facts["reconciliation"] = reconcile(close, load_raw("arch"))
+    monthly = load_raw("french")
+    assert monthly.index[-1] == pd.Period("2018-11")
+    facts["cash"] = run.cash_study(runs, monthly, close.index, 5)
+    # The committed (rounded) yields bring each gap back to its committed zero-cash value.
+    cash, saved_cash = daily_cash_rate(monthly, close.index), facts["cash"]
+    for name, constant in CONSTANT_OF.items():
+        a, b = (metrics(add_dividends(over_cash(runs[s, BASE_BPS], cash),
+                saved_cash["dividend_yield_restoring_zero_cash_gap"][name]))["sharpe"]
+                for s in (name, constant))
+        assert a - b == pytest.approx(
+            saved_cash["zero_cash"]["sharpe_gap_bootstrap"]["rules"][name]["observed"], abs=1e-4)
     pd.testing.assert_frame_equal(performance.set_index(["strategy", "cost_bps"]), table, atol=2e-6)
     committed = pd.read_csv(RESULTS / "wealth.csv", index_col="month")
     pd.testing.assert_frame_equal(curves, committed, atol=2e-4)
@@ -560,7 +577,8 @@ def test_direction_of_zero_cash_and_missing_dividends(table):
     assert ("flatters the 200-day rule, the volatility target and the combination, which are less"
             " volatile than their constants, and works against the turn of the month and the"
             " reversal, which are more volatile") in text
-    assert "We did not measure the net effect" in text
+    assert "We have no dividend data, so this effect is not measured" in text
+    assert "all five gaps move towards zero, and none changes sign" in text  # checked below
     base = table.xs(BASE_BPS, level="cost_bps")
     calmer = {name for name, constant in CONSTANT_OF.items()
               if base["volatility"][name] < base["volatility"][constant]}
@@ -607,7 +625,9 @@ def test_readme_results_match_the_committed_files(table):
             f"Netting saves {study['cost_saved_by_netting_bps_a_year']:.0f} bps a year",
             f"{study['share_of_gross_active_mean']['reversal']:.0%} of its average active return",
             f"below about {even['reversal']['sharpe']:.1f} bps",
-            f"lead ends at about {even[COMBINATION]['sharpe']:.1f} bps",
+            f"lead over its constant ends at about {even[COMBINATION]['return']:.1f} bps on return and"
+            f" about {even[COMBINATION]['sharpe']:.1f} bps on Sharpe",
+            "It keeps the two rules that trail their constants on Sharpe",
             f"correlate {facts['daily_correlation']['sma200, vol_target']:.2f}",
             f"{drift['vol_target']:.1f} bps a year for the volatility rule and"
             f" {drift['constant_vol_target']:.1f} for its constant",
@@ -617,3 +637,92 @@ def test_readme_results_match_the_committed_files(table):
             "zero cash flatters the trend rule, the volatility target and the combination",
             "Missing dividends push the other way"]:
         assert needed in readme, needed
+
+
+def test_cash_study_by_a_second_route():
+    """Zero cash against the cash rate on the excerpt, recomputed from weights and prices."""
+    close, monthly = load_close(EXCERPT), load_cash_rate(CASH_EXCERPT)
+    monthly = monthly[:"1991-11"]  # the rate ends a month before the prices, as in the full data
+    runs = run.evaluate(close)
+    before = {key: result.copy() for key, result in runs.items()}
+    study = run.cash_study(runs, monthly, close.index, 5)
+    for key, result in runs.items():  # weights, costs and headline returns are left alone
+        pd.testing.assert_frame_equal(result, before[key])
+
+    counts = close.groupby(close.index.to_period("M")).size()
+    kept = close.index[201:][close.index[201:] <= "1991-11-29"]
+    assert (study["first_day"], study["last_day"], study["days"]) == (
+        str(close.index[201].date()), "1991-11-29", len(kept))
+    cash = np.array([(1 + monthly[day.to_period("M")]) ** (1 / counts[day.to_period("M")]) - 1
+                     for day in kept])
+    assert study["average_rate_a_year"] == pytest.approx(cash.mean() * 252, abs=1e-6)
+    index, weights = close.pct_change()[kept].to_numpy(), run.all_weights(close)
+
+    def sharpe(name, rate, dividend=0.0):
+        held = weights[name].shift(2)[kept].to_numpy()
+        cost = np.abs(np.diff(held, prepend=0)) * 5 / 1e4
+        net = held * (index + dividend / 252 - rate) - cost
+        return net.mean() / net.std(ddof=1) * 252 ** 0.5
+
+    for name, constant in CONSTANT_OF.items():
+        for version, rate in [("zero_cash", 0), ("cash_rate", cash)]:
+            assert study[version]["sharpe"][name] == pytest.approx(sharpe(name, rate), abs=1e-4)
+            found = study[version]["sharpe_gap_bootstrap"]["rules"][name]
+            assert found["observed"] == pytest.approx(sharpe(name, rate) - sharpe(constant, rate),
+                                                      abs=1e-4)
+            assert list(found["intervals"]) == ["21"]
+            assert study[version]["deflated_sharpe"]["rules"][name]["deflated"] is not None
+        restored = study["dividend_yield_restoring_zero_cash_gap"][name]
+        assert sharpe(name, cash, restored) - sharpe(constant, cash, restored) == pytest.approx(
+            sharpe(name, 0) - sharpe(constant, 0), abs=1e-4)
+
+
+def test_cash_rate_wording_agrees_with_the_results():
+    facts = json.loads((RESULTS / "facts.json").read_text())
+    cash, readme = facts["cash"], " ".join((PROJECT / "README.md").read_text().split())
+    zero, over = cash["zero_cash"], cash["cash_rate"]
+    assert (cash["first_day"], cash["last_day"]) == (facts["first_return_day"], "2018-11-30")
+    assert facts["last_return_day"] == "2018-12-31"
+    text = frame("Over a real cash rate all three leads shrink, and no conclusion changes")
+    assert ("The 200-day rule, the volatility target and the combination lead by less; the turn of"
+            " the month and the reversal trail by less.") in text
+    assert "Every interval still includes zero, and no Deflated Sharpe Ratio reaches" in text
+    gaps = {name: [version["sharpe_gap_bootstrap"]["rules"][name]["observed"]
+                   for version in (zero, over)] for name in CONSTANT_OF}
+    for name, (before, after) in gaps.items():
+        assert 0 < after / before < 1  # the same sign, and closer to zero
+    leading = ["sma200", "vol_target", COMBINATION]
+    assert [name for name, (_, after) in gaps.items() if after > 0] == leading
+    for version in (zero, over):
+        assert version["sharpe_gap_bootstrap"]["trials"] == version["deflated_sharpe"]["trials"] == 5
+        for name in CONSTANT_OF:
+            for low, high in version["sharpe_gap_bootstrap"]["rules"][name]["intervals"]["21"].values():
+                assert low < 0 < high
+            assert version["deflated_sharpe"]["rules"][name]["deflated"] < 0.95
+        assert -0.001 < version["deflated_sharpe"]["rules"]["vol_target"]["daily_active_sharpe"] < 0
+    assert "its average daily net return is slightly below its constant's" in readme
+
+    for name, constant in CONSTANT_OF.items():
+        found = over["sharpe_gap_bootstrap"]["rules"][name]["intervals"]["21"]
+        pairs = [(zero["sharpe"][s], over["sharpe"][s]) for s in (name, constant)] + [gaps[name]]
+        cells = [LABELS[name], *(f"{a:.2f} → {b:.2f}" for a, b in pairs),
+                 *(f"{low:.2f} to {high:.2f}" for low, high in (found["single"], found["bonferroni"])),
+                 f"{over['deflated_sharpe']['rules'][name]['deflated']:.2f}",
+                 f"{cash['dividend_yield_restoring_zero_cash_gap'][name]:.1%}"]
+        assert f"| {' | '.join(cells)} |" in readme, name
+    assert f"on the same {cash['days']:,} days" in readme
+
+    # Arithmetic, a sensitivity and its limits are labelled as such, in both places.
+    for words, places in [("arithmetic, not measured dividends", (text, readme)),
+                          ("ot a new trial", (text, readme)),
+                          ("nothing was chosen from", (text, readme)),
+                          (r"$N$ stays at \LedgerTrials", (text,)), ("N stays 5", (readme,)),
+                          ("does not say which instrument", (" ".join(SLIDES.split()), readme)),
+                          ("Ken French", (SLIDES, readme))]:
+        assert all(words in place for place in places), words
+    for stale in ["did not measure the net effect", "net effect was not measured"]:
+        assert stale not in readme and stale not in " ".join(SLIDES.split())
+    combining = frame("Combining about halved the active volatility, but the result is still no clear edge")
+    assert r"``Net'': after \BaseCost~bps of cost. Means and shares are before costs" in combining
+    assert "Net means" not in SLIDES
+    assert "Only the cash-rate slide stops a month earlier" in frame("Each decision is traded one close later")

@@ -9,7 +9,7 @@ import pytest
 
 import run
 from lab import ledger
-from lab.data import load_close
+from lab.data import load_cash_rate, load_close
 from lab.inference import (daily_shape, deflated_sharpe, luck_hurdle, percentile_interval,
                            sharpe_gap_draws)
 
@@ -174,7 +174,9 @@ def test_an_added_ledger_trial_widens_the_correction(tmp_path, monkeypatch):
     # The real pipeline on the short excerpt. The extra trial is made up.
     monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(run, "raw_path", lambda name: EXCERPT)
-    monkeypatch.setattr(run, "load_raw", lambda name: load_close(EXCERPT))
+    monkeypatch.setattr(run, "load_raw", lambda name: (
+        load_cash_rate(EXCERPT.with_name("rf_1990_1991.csv")) if name == "french"
+        else load_close(EXCERPT)))
 
     def facts():
         run.main()
