@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "phase": "review",
+  "phase": "context",
   "direction": "Corrections companion: fix wrong and imprecise statements, with full proofs",
   "project": "",
   "path": {
@@ -10,7 +10,7 @@
     "firstStep": "Create root main.tex with a short reading note and graded entries for the plainly false statements, each with source page, exact quote, what fails, corrected statement, full proof and what survives.",
     "measure": "Test passes. Every confirmed error has an entry with page, exact quote, grade (false / proof gap / missing hypothesis / presentation), corrected statement and proof or counterexample; a chapter-by-chapter table states what was checked. A reviewer can re-derive each entry.",
     "critique": "The guide is mostly sound, so this could become quibbles: grade entries and put mathematics first. A wrong correction is worse than the original. The test only proves that LaTeX compiles, so correctness rests on independent re-derivation. The student reads two documents. Lead with the false statements; the nowhere-differentiability proof is the most valuable single entry.",
-    "accepted": 3
+    "accepted": 4
   },
   "paths": [
     {
@@ -61,17 +61,22 @@
         "title": "Correct and prove Donsker's theorem with the variance normalisation",
         "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
         "plan": "Need: pp.19-20 say that a mean-0 finite-variance random walk can be realised as S_n=B_{T_n} with T_n a random walk of mean sigma^2, and consequently N^{-1/2} S_{Nt} -> BM weakly in C([0,infinity)). With step variance sigma^2 the limit is sigma times BM, so this is false unless sigma=1. S_{Nt} is also undefined for non-integer Nt, and the step version is not in C. The guide gives no proof of the consequence.\nDesign: add one entry to main.tex after the existing ones, same parts. Corrected statement: 0<sigma^2<infinity, S linearly interpolated, X^N_t=S_{Nt}/(sigma sqrt N) converges weakly in C([0,infinity)) (locally uniform convergence) to standard BM from 0. Take the Skorokhod embedding quoted by the guide as the input and say so: a walk with the same law as (S_n), a BM B and times T_n that are sums of i.i.d. non-negative variables of mean sigma^2. Proof: W^N_t=B_{N sigma^2 t}/(sigma sqrt N) is BM for each N; X^N at k/N equals W^N at T_k/(N sigma^2); the strong law gives uniform convergence of these times on [0,A]; interpolated values lie between neighbouring grid values; compare with the modulus of continuity of W^N on [0,A+1], whose law does not depend on N; so the distance to W^N tends to 0 in probability; conclude weak convergence through bounded uniformly continuous functionals, with that step proved or a precise standard theorem named.\nRisks: a.s. convergence to one fixed BM must not be claimed, since W^N changes with N. Do not reuse sigma for two things. Quotes must match the page."
+      },
+      {
+        "title": "Repair Exercise 7.12 so that it covers the unit disc",
+        "path": "Corrections companion: fix wrong and imprecise statements, with full proofs",
+        "plan": "Need: on p.25 Exercise 7.12 assumes g maps the closed half-plane homeomorphically onto the closure of D, then applies the result to the unit disc by the Cayley map. The closed half-plane is not compact and the closure of a bounded D is, so no such g exists for any bounded D. The guide notes that the point 1 corresponds to infinity but does not repair the argument. The general statement is not empty: it can hold for unbounded D. So the likely grade is Missing hypothesis, not False; the final formula for the disc is correct.\nDesign: one new entry in main.tex, same parts. Corrected statement for bounded open D: g is a homeomorphism from the closed half-plane onto closure(D) minus one boundary point zeta, holomorphic in H, g(H)=D. Then the representation (iv) and exit law (v) hold. Proof: g(s) tends to zeta as |s| tends to infinity, by compactness; a Poisson-kernel estimate shows that Cauchy mass on [-R,R] is at most 8R/(pi|z|) for |z|>=2R, so the extension of a continuous boundary function is continuous at zeta too; harmonicity by composing with the inverse; identify it with E_w f(B_T) by the bounded-martingale argument, T finite as D is bounded. Disc: compute the Cayley change of variables in full and get the Poisson kernel.\nRisks: do not overstate the error; be exact about what holds for unbounded D; check every constant."
       }
     ],
-    "head": "87f13b8c7ebe6883d3866bce672b6f7e7a865a06",
+    "head": "60bf6cb3b079d046f8f45b4bb28e8b3c3adeecdc",
     "pr": 8
   },
   "drops": 0,
   "wake": 1,
   "tests": "Passed · attempt 1",
-  "review": "Waiting for the reviewer",
+  "review": "Accepted · 60bf6cb3b079d046f8f45b4bb28e8b3c3adeecdc",
   "blocker": "",
-  "rounds": 4,
+  "rounds": 5,
   "lastAssessment": 3,
   "ideas": 1,
   "serial": 4,
@@ -85,11 +90,11 @@
     }
   ],
   "runId": "e9514e33-f39d-47ca-aa4a-c78131099d7f",
-  "updated": "2026-12-30T01:14:45.504Z",
+  "updated": "2026-12-30T01:15:50.706Z",
   "afterAssessment": "plan",
   "lease": {
     "id": "f0445f17-0a8e-41c6-ba3b-f4f12431f5f5",
-    "until": 1798595385504
+    "until": 1798595450706
   },
   "goalId": "40c4d0a8865170d08cf0ab0b9e2abd09af158424ec1a48018930b2907c199059",
   "goal": "Work on the probability guide in source.pdf.",
@@ -109,6 +114,7 @@
     "attempt": 1,
     "failures": 0,
     "base": "87f13b8c7ebe6883d3866bce672b6f7e7a865a06",
-    "head": "60bf6cb3b079d046f8f45b4bb28e8b3c3adeecdc"
+    "head": "60bf6cb3b079d046f8f45b4bb28e8b3c3adeecdc",
+    "verdict": "accept"
   }
 }
