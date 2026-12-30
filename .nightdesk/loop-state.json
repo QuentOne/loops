@@ -1,170 +1,19 @@
 {
   "version": 2,
-  "phase": "assess",
-  "direction": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
+  "phase": "explore",
+  "direction": "Exploring",
   "project": "",
-  "path": {
-    "title": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-    "slug": "",
-    "why": "The goal asks for precise models, assumptions, theorems and proof ideas under the general theory. The regression model, well-posedness, contraction theorem and stability estimate are used by every later section, and Nickl (arXiv 2407.14781) treats this case.",
-    "firstStep": "main.tex and refs.bib with the regression model, the periodic equation, a well-posedness statement with hypotheses, the cutoff caveat and linked sources.",
-    "measure": "Compiles with no undefined references; every theorem has explicit hypotheses and a citation or a proof; the chain prior, forward rate, stability, parameter rate is stated in full; recent results on the state are compared.",
-    "critique": "Pursue first: all other paths need its notation. Risk of becoming a textbook chapter, so keep background short and carry one theorem through. Contraction theory alone gives only a forward rate; stability and regularity steps must be explicit. Hypotheses seen only in abstracts must be marked unconfirmed.",
-    "accepted": 6
-  },
-  "paths": [
-    {
-      "title": "From rates to Gaussian limits: Bernstein-von Mises theorems and where they fail",
-      "slug": "",
-      "why": "The core of recent developments: Gaussian limits for reaction-diffusion and 2D Navier-Stokes, and the Darcy counterexample. Includes the heat-equation observation-window calculation.",
-      "firstStep": "Linearisation and the heat-equation information formula, with a numpy quadrature check.",
-      "measure": "Check agrees to a stated tolerance; comparison table with every cell cited; Darcy failure stated with its scope.",
-      "critique": "Needs path 1 first and rests on the most technical papers. The state limit holds at times bounded away from 0; at time 0 only weak norms or smooth functionals. With a late window, four regimes of the target time must be distinguished; do not claim this explains the literature.",
-      "status": "saved",
-      "reason": "Needs path 1 first and rests on the most technical papers. The state limit holds at times bounded away from 0; at time 0 only weak norms or smooth functionals. With a late window, four regimes of the target time must be distinguished; do not claim this explains the literature."
-    },
-    {
-      "title": "Inferring the law, not the state: potential, diffusivity, interaction and reaction function",
-      "slug": "",
-      "why": "The goal names potential and diffusivity explicitly. Sources: Kekkonen, Koers-Szabo-van der Vaart, Nickl-Seizilles, Nickl-Pavliotis-Ray, Altmeyer-Gaudlitz.",
-      "firstStep": "Proposition: the reaction function is identified only on the range of the solution, with proof and figure.",
-      "measure": "Script shows two reaction functions with the same solution; a table separates PDE regression from stochastic PDE asymptotics.",
-      "critique": "Real value but broad, with the highest attribution risk. Lead with the parabolic potential problem, then diffusivity; keep stochastic equations to one contrasting section.",
-      "status": "saved",
-      "reason": "Real value but broad, with the highest attribution risk. Lead with the parabolic potential problem, then diffusivity; keep stochastic equations to one contrasting section."
-    },
-    {
-      "title": "Can the posterior be computed? Algorithms with reproducible experiments",
-      "slug": "",
-      "why": "The goal asks for simulations and for theory that analyses commonly used algorithms: Langevin guarantees, cold-start failure and preconditioned Crank-Nicolson.",
-      "firstStep": "Seeded numpy pseudo-spectral 1D solver with refinement tests and one pgfplots figure from CSV.",
-      "measure": "One command regenerates all figures; solver matches the exact heat solution and shows the expected order on the nonlinear problem.",
-      "critique": "High value, highest code cost. Polynomial-time theory is for a steady Schrodinger problem and must not be presented as covering the experiment. Test the sampler against the prior and with several chains.",
-      "status": "saved",
-      "reason": "High value, highest code cost. Polynomial-time theory is for a steady Schrodinger problem and must not be presented as covering the experiment. Test the sampler against the prior and with several chains."
-    }
-  ],
-  "batch": {
-    "branch": "claude/nightdesk-batch-72fca0f6",
-    "ideas": [
-      {
-        "title": "Essay foundations: model, well-posedness and a two-sided stability theorem",
-        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-        "criteria": 7,
-        "attempts": 1,
-        "unchecked": [
-          "I had no way to run latexmk, and no log or PDF was in the folder. Criterion 1 rests on reading the source; confirm it with the actual build log.",
-          "No link was opened and no paper or abstract was read. Claims about the literature were compared only with the search excerpts in the plan's source list.",
-          "The heuristic rates N^{-(beta+1)/(2beta+2+d)} and N^{-beta/(2beta+2+d)} are consistent with each other, but neither is proved in the text or checked against a published theorem; the essay says so.",
-          "The statement that the van der Vaart and van Zanten tools cover prior mass and complexity in this setting goes slightly beyond the excerpt; which theorems apply is marked unconfirmed in the text.",
-          "Claims about the cited works were compared only with the supplied source list, not with the abstracts or papers themselves, because network use is not allowed.",
-          "The book series name 'Zurich Lectures in Advanced Mathematics' is not in the source list; only the 'zlam' in the URL supports it.",
-          "That the seven link targets resolve to the named works was not tested, because network use is not allowed."
-        ],
-        "at": "2026-12-30T17:18:45.205Z",
-        "summary": "The essay now exists: an 8-page paper that introduces reaction-diffusion equations and the problem of recovering their starting state from noisy measurements. It proves that the equation has a unique solution and that good predictions of the solution pin down the starting state, with explicit constants. It says clearly which details of the cited papers were not confirmed, because only abstracts and search excerpts were seen."
-      },
-      {
-        "title": "Posterior contraction theorem for the initial state, with full proof",
-        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-        "criteria": 8,
-        "attempts": 1,
-        "unchecked": [
-          "The paper was not compiled: I had only file reading and search, and the code folder holds no build log. References, citations and syntax were checked by eye.",
-          "The Hellinger testing fact is used without proof. Its wording and constants were not compared with Le Cam, Birge or Ghosal-Ghosh-van der Vaart.",
-          "The stated forms of the Gaussian isoperimetric inequality and the Cameron-Martin theorem were not compared with Borell or Gine-Nickl.",
-          "Descriptions of cited papers were compared only with the supplied search summaries. No full text or link was opened, and Ghosal, Ghosh and Giordano still lack first names.",
-          "Whether the rates are optimal, or already covered by a published theorem for this model, was not checked. The text claims neither.",
-          "Wording of the Le Cam-Birge testing fact, GGV Theorem 2.1, Borell's inequality and Gine-Nickl Chapter 2 against the sources: no network. The stated forms agree with the standard results as I know them.",
-          "Bibliographic data and literature claims were compared only with the supplied search notes, not with the papers; whether the URLs resolve was not tested."
-        ],
-        "at": "2026-12-30T17:27:52.231Z",
-        "summary": "The essay now has its first full statistical theorem. It shows how fast the Bayesian method recovers the starting state of a reaction-diffusion equation as the number of noisy measurements grows, and proves it step by step. The idea is first explained in words. Three classical facts used in the proof are named, linked and marked where their exact wording was not checked. The introduction now says that only a single equation, not a system, is covered."
-      },
-      {
-        "title": "Matching minimax lower bound, so the contraction rates are optimal",
-        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-        "criteria": 8,
-        "attempts": 1,
-        "unchecked": [
-          "The paper was not compiled in this review; references, citations and syntax were checked only by reading main.tex and refs.bib.",
-          "The upper-rate half of the optimality claim rests on the Le Cam/Birge testing fact and the Gaussian isoperimetric inequality, which the essay uses without proof and says were not checked against a text.",
-          "Tsybakov's book was not opened: the Chapter 2 description comes from the plan's search results, the author's first name is missing, and the series name 'Springer Series in Statistics' is not in the plan.",
-          "Kekkonen's minimax lower bound is known only from the abstract; its rates and assumptions were not checked, as the essay itself says.",
-          "Tsybakov Chapter 2 and the Kekkonen abstract were compared only with the plan's source list, not with the texts, because there was no network access.",
-          "The external facts the upper bound relies on (Le Cam-Birge testing fact, Borell's inequality, Cameron-Martin) were taken as stated; the essay itself says their wording was not checked.",
-          "The numerical stability check covered only d=1 and f=L sin(u); other dimensions and reaction terms rest on reading the proof."
-        ],
-        "at": "2026-12-30T17:32:36.607Z",
-        "summary": "The essay now shows that the speed proved for the Bayesian method cannot be beaten. For starting states that are smooth enough, no method of any kind can recover them, or the solution, at a faster rate from the same data. The proof is given in full and first explained in words. For rougher states the text says clearly that only half of the result is shown. A few small wording slips from the previous step were also corrected."
-      },
-      {
-        "title": "Compare recent results on the state, with a heat-equation proof of why the rates differ",
-        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-        "criteria": 7,
-        "attempts": 1,
-        "unchecked": [
-          "The compile, the resolved references and the rendered table width: I had only file reading and search, so I checked keys and column widths by reading and did not see a build log or PDF.",
-          "The claims about the five papers (rates, windows, norms, truth classes): I had no web access and could not compare them with the abstracts, excerpts or full texts.",
-          "Titles, authors, years and links of the two new references, arXiv 2606.06018 and 2608.26536, were not looked up; Lu, Zu and Jia are given by initials only.",
-          "That no wording is copied verbatim from the papers or excerpts: no passage is marked as a quotation, but I could not compare the text with the sources.",
-          "Older parts that the new remark relies on, mainly the contraction theorem, still use external facts (Le Cam-Birge tests, Gaussian isoperimetry) that the essay itself says were not checked against a text.",
-          "All statements about the five papers (rates, windows, norms, equations) and whether the abstract/excerpt tags are right: the papers are not in the copy and network use is not allowed.",
-          "Bibliographic data of the new references (authors, titles, arXiv numbers, links) could not be looked up offline.",
-          "The copy has no git metadata, so I could not confirm that its files correspond to the given SHA.",
-          "Older proofs outside the change (contraction theorem, stability theorem, Theorem 6.1) were not re-derived; only the parts used by the new text were read."
-        ],
-        "at": "2026-12-30T18:18:25.899Z",
-        "summary": "The essay now compares its own results with five recent papers on recovering the state of an evolving system, in one table. It also explains why published speeds differ so much. For the heat equation it proves that recovery of the starting state is extremely slow if nothing is measured near the beginning, while later states can be estimated quickly when measurements start at time zero. Details of the papers come from abstracts and search excerpts and are marked where they could not be confirmed."
-      },
-      {
-        "title": "First reproducible simulations: a checked solver and the effect of the observation window",
-        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-        "criteria": 7,
-        "attempts": 1,
-        "unchecked": [
-          "The script was not run in this review (read-only tools): the five-minute limit, the exit code and the reproduction of the committed CSV numbers were judged from the code only.",
-          "The paper was not compiled: absence of LaTeX errors and undefined references, and the look of both figures, were judged from the source. It needs a TeX installation with pgfplots 1.18 or later and a BibTeX run.",
-          "The (abstract) and (excerpt) tags in the comparison table, including those added here, were not checked against the cited papers or search excerpts.",
-          "The [-1,1] check covers only the six plotted times on the grid, not every time step or points between grid points.",
-          "The simulation uses one true state, one noise level and one truncation K=32. How the fitted slopes change with other choices was not tested; the closeness to -2/7 may depend on them.",
-          "Whether the (abstract) and (excerpt) tags and the rates attributed to the five cited papers match the sources; the papers are not in the copy and the network is not allowed.",
-          "Bit-level reproducibility and run time on other machines or numpy versions; only this machine with numpy 2.5.3 was tested."
-        ],
-        "at": "2026-12-30T18:37:39.022Z",
-        "summary": "The essay now has its first simulations, with two figures anyone can regenerate with one command in about two minutes. One figure shows how a reaction-diffusion equation evolves. The other shows, for the heat equation, that the starting state is recovered much better when measurements begin at time zero than when they begin slightly later. The numerical method is checked automatically. The text says plainly that these are illustrations for one example, not proof."
-      },
-      {
-        "title": "The same stability method for a second unknown: the absorption potential",
-        "path": "Foundations and a worked story: inferring the state of a reaction-diffusion equation",
-        "criteria": 7,
-        "attempts": 1,
-        "unchecked": [
-          "The paper was not compiled in this review (read-only tools). That there are no undefined references was judged by reading labels and citation keys, not from a LaTeX log.",
-          "The simulation script was not run. That it reproduces the committed CSV files, and the claim that the observed order is lower at larger steps, were not tested.",
-          "Kekkonen (2022) was not opened. Its rates and assumptions, and how they relate to the new lower bound, remain unconfirmed, as the paper itself says.",
-          "The other literature descriptions, and the external facts quoted from the literature in the earlier sections, were not checked against sources.",
-          "Whether the lower bounds for the potential can be attained is open; the paper says so and proves no upper bound.",
-          "The description of Kekkonen (2022), including what its abstract reports, and its bibliographic data were not compared with the source, because network use is not allowed. The text itself marks the rates and assumptions as unconfirmed."
-        ],
-        "at": "2026-12-30T18:47:00.276Z",
-        "summary": "The essay now treats a second unknown: how strongly a substance is absorbed at each place, instead of the starting state. It proves that the solution determines this absorption in a stable way, and that no method can recover it faster than a stated speed. It explains why this is harder than recovering the starting state. Whether that speed can be reached is not shown, and the text says so. Two inexact statements about the simulation script were also corrected."
-      }
-    ],
-    "since": "2026-12-30T17:18:45.205Z",
-    "head": "fb23d927884c3ef209a436fed0ff62c011bcb9b9",
-    "overview": "This batch builds the theoretical core of the essay: for noisy measurements of a reaction-diffusion equation it proves how fast the Bayesian method recovers the starting state and that no method is faster when that state is smooth enough, and it gives a speed limit for recovering an unknown absorption term. It compares recent papers, seen only through abstracts and search excerpts, and shows by proof and a reproducible simulation for the heat equation why early measurements matter. Unknown diffusivity, sampling algorithms and systems of equations are still to come.",
-    "pr": 15,
-    "document": 6
-  },
+  "path": null,
+  "paths": [],
+  "batch": null,
   "drops": 0,
   "wake": 0,
   "tests": "Passed · attempt 1",
-  "review": "Accepted · fb23d927884c3ef209a436fed0ff62c011bcb9b9",
+  "review": "PR 15 merged by owner",
   "blocker": "",
   "rounds": 11,
-  "lastAssessment": 8,
-  "ideas": 6,
+  "lastAssessment": 11,
+  "ideas": 0,
   "serial": 10,
   "pulls": [
     {
@@ -176,22 +25,23 @@
       "closed": "merged"
     },
     {
-      "number": 15
+      "number": 15,
+      "closed": "merged"
     }
   ],
-  "runId": "52113235-85c1-409a-ba2b-8aaea3808883",
-  "updated": "2026-12-30T19:08:50.760Z",
+  "runId": "7cbb6daa-c54f-4dbe-9d82-d9315017c898",
+  "updated": "2026-12-30T20:08:37.854Z",
   "afterAssessment": "plan",
-  "goalId": "fa7d5bbbf42047228dec682dd761e882863530b49ad1eb153ab96d8c91af57c4",
-  "goal": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
+  "goalId": "134e40e6651fdcb23e47bf2e126f4cac25ac7a435538144249bd3737094abcd7",
+  "goal": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "steer": {
-    "id": "76b74cb0a11942b0c9b81b74735fa412caedd1f6",
+    "id": "a73eb5efa37b5fd7da334d95a8c0aa5b6276dc3c",
     "over": "69da8dfce20fa3da6400cfa18d926375a95555b8"
   },
-  "target": "essay",
-  "topic": "Write an essay, as a LaTeX-generated paper, on \"Statistical inference for reaction-diffusion systems\", reviewing recent developments in the light of statistical theory for infinite-dimensional parameter spaces.\n\nBackground to convey: parabolic PDEs model time evolution in physics and the sciences (heat, diffusion, Schrödinger, interacting particles, fluids). Reaction-diffusion systems, used in biochemistry and population biology, describe the macroscopic behaviour of diffusion interacting with non-linear creation and destruction. The high-dimensional statistical problem is to identify parameters, such as the absorption/creation potential, the diffusivity or the state itself, from discrete observations. These are PDE-constrained non-linear regression models, and recent statistical theory gives a paradigm for analysing commonly used algorithms.\n\nThe essay must be mathematically correct, clear and well structured. State models, assumptions and theorems precisely, explain the main proof ideas, and compare results with each other and with the general theory. Add graphs and simulations that illustrate the models and results; make them reproducible from code, and do not present them as proof.\n\nFind references through web searches, starting with the most relevant recent papers. Attribute every result accurately and link each source. Never invent theorems or citations; clearly mark anything unconfirmed.\n\nA change succeeds when it makes the essay more accurate, complete or understandable, can be checked against sources or code, and the paper still compiles.",
+  "target": "backtest",
+  "topic": "Build a mid-frequency trading portfolio of strategies on equity products you judge interesting: code them, backtest them, and keep improving them, for someone who will judge the evidence.\n\nUse only free data that needs no account. State each source and its limits. Never present simulated data as real results.\n\nMake every backtest trustworthy: include trading costs, avoid look-ahead and survivorship bias, and correct for the number of strategies and variants tested, including discarded ones. Set aside a final out-of-sample period first and keep it untouched: never use it to choose, tune or revise strategies. Where free data cannot fully remove a bias, say so plainly.\n\nExplore varied strategy ideas, then study how they combine as a portfolio. Report weak or negative results honestly.\n\nWrite tests for the code that run on a small data sample.\n\nPresent the key findings as LaTeX slides and keep them consistent with the current code and results.\n\nA change succeeds when tests pass and it adds a sound strategy idea, makes the evidence more reliable, improves the portfolio without using the final period, or explains findings more clearly. A better backtest number alone is not success.",
   "lease": {
-    "id": "4427ba96-39ec-45c6-ad05-6e461a6bbc41",
-    "until": 1798659830762
+    "id": "6d555e54-8516-4b2d-882b-f7bfad15a84f",
+    "until": 1798663417857
   }
 }

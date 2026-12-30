@@ -1,2 +1,1 @@
-Foundations and a worked story: inferring the state of a reaction-diffusion equation · round 8 · continue
-Met: the paper compiles without undefined references; theorems have explicit hypotheses and a proof or citation; the chain prior, forward rate, stability, parameter rate is stated in full, with a matching lower bound. All three ideas passed the test and were accepted by reviewer and checker; the whole-batch review found nothing blocking. Missing from the measure: the comparison of recent results on the state. The whole-batch review also asks to reconcile the polynomial rates proved here with the inverse-logarithmic and 1/sqrt(N) rates reported in the introduction.
+
