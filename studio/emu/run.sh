@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Makes the whole clip on a plain Linux machine: voice, 3D, graphics, sound, edit. Safe to run again: finished parts are kept.
+set -euo pipefail
+cd "$(dirname "$0")"; ROOT=$PWD; W=${WORK:-$HOME/studio-work}; mkdir -p "$W/models"; export MODELS=$W/models
+say(){ echo "[$(date +%H:%M:%S)] $*"; }
+PY=$W/env/bin/python; CORES=$(nproc); SCALE=${SCALE:-67}; SPP=${SPP:-6}
+SUDO=; [ "$(id -u)" = 0 ] || SUDO=sudo
+say "machine: $CORES cores, $(free -g | awk '/Mem/{print $2}') GB"
+if [ ! -f "$W/ready" ]; then
+  $SUDO apt-get update -qq || true
+  $SUDO apt-get install -y -qq ffmpeg libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libgl1 libegl1 libsm6 libice6 libgomp1 libnss3 libatk-bridge2.0-0 libcups2 libgbm1 libasound2t64 bzip2 >/dev/null || $SUDO apt-get install -y -qq ffmpeg libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libgl1 libegl1 libsm6 libice6 libgomp1 bzip2 >/dev/null
+  command -v uv >/dev/null || pip install -q --break-system-packages uv
+  [ -x "$PY" ] || uv venv -q --python 3.13 "$W/env"
+  uv pip install -q --python "$PY" bpy==5.3.1 numpy==2.6.0 sherpa-onnx==2.0.4 onnx==1.24.0 onnxruntime==1.32.0 scipy soundfile pillow safetensors coremltools==9.0
+  touch "$W/ready"
+fi
+say "tools ready"
+if [ ! -f 3d/timing.json ]; then
+  ( cd "$MODELS"
+    [ -d phonon-31m-en ] || { curl -fsSL -o ph.zip https://github.com/gradium-ai/xn-ptts/releases/download/v0.10.2/phonon-31m-en-coreml.zip; python3 -I -m zipfile -e ph.zip .; }
+    [ -d sherpa-onnx-zipformer-small-en-2023-06-26 ] || curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-small-en-2023-06-26.tar.bz2 | tar xj )
+  [ -f "$MODELS/phonon-31m-en/mimi-step.onnx" ] || "$PY" voice/phonon.py convert "$MODELS/phonon-31m-en"
+  "$PY" voice/say.py
+fi
+say "voice ready"
+( cd hf; [ -d node_modules ] || npm ci --no-audit --no-fund --loglevel=error ); ( cd rm; [ -d node_modules ] || npm ci --no-audit --no-fund --loglevel=error )
+"$PY" assets.py; ( cd 3d; "$PY" face.py; "$PY" sound.py ); ( cd hf; "$PY" build.py >/dev/null )
+say "faces, sound and graphics ready"
+( cd 3d; [ -f plate_outback.png ] || "$PY" emu.py --cpu --plate >plate.log 2>&1 ); say "background ready"
+( cd 3d; "$PY" emu.py --cpu --scale "$SCALE" --spp "$SPP" 2>&1 | grep --line-buffered -E "FRAME|rror" | awk 'NR%10==1{print;fflush()}' ); say "3D ready: $(ls 3d/frames/0*.png | wc -l) frames"
+( cd hf; export HYPERFRAMES_SKIP_SKILLS=1; mkdir -p out; [ -d out/g ] || npx hyperframes render p/g --format png-sequence -o out/g -w 1 --no-browser-gpu >out/g.log 2>&1 || { tail -20 out/g.log; exit 1; } ); say "globe ready"
+"$PY" prep.py; ( cd rm; npx remotion render src/index.tsx Film out.mp4 --crf=16 --color-space=bt709 2>&1 | tail -3 )
+mkdir -p ../out; cp rm/out.mp4 ../out/emu-clip.mp4
+ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,duration -of compact ../out/emu-clip.mp4
+ffmpeg -hide_banner -i ../out/emu-clip.mp4 -af ebur128=peak=true -vf blackdetect=d=0.1 -f null - 2>&1 | grep -E "^ +(I|Peak):|black_start" || true
+ffmpeg -v error -y -i ../out/emu-clip.mp4 -vf "fps=3,scale=270:-1,tile=6x3" -frames:v 1 ../out/emu-sheet.jpg; say DONE
