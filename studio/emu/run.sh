@@ -15,6 +15,22 @@ if [ ! -f "$W/ready" ]; then
   touch "$W/ready"
 fi
 say "tools ready"
+# Remotion would download its own browser; use one that is already on the machine when there is one.
+if [ -z "${CHROME_HEADLESS:-}" ]; then
+  for d in "${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}" /opt/pw-browsers "$HOME/.cache/ms-playwright" "$HOME/.cache/hyperframes" "$HOME/.cache/puppeteer"; do
+    [ -d "$d" ] || continue
+    CHROME_HEADLESS=$(find -L "$d" -type f \( -name headless_shell -o -name chrome-headless-shell \) -perm -u+x 2>/dev/null | sort | tail -1)
+    [ -z "$CHROME_HEADLESS" ] || break
+  done
+fi
+MODE=headless-shell
+if [ -z "${CHROME_HEADLESS:-}" ]; then
+  CHROME_HEADLESS=$(find -L /opt/pw-browsers -type f -name chrome -perm -u+x 2>/dev/null | sort | tail -1)
+  [ -n "$CHROME_HEADLESS" ] || CHROME_HEADLESS=$(command -v google-chrome || command -v chromium || true)
+  MODE=chrome-for-testing
+fi
+[ -n "$CHROME_HEADLESS" ] || { say "no browser found on this machine for the final edit"; exit 1; }
+export CHROME_HEADLESS; "$CHROME_HEADLESS" --version; say "browser for the edit: $CHROME_HEADLESS ($MODE)"
 if [ ! -f 3d/timing.json ]; then
   ( cd "$MODELS"
     [ -d phonon-31m-en ] || { curl -fsSL -o ph.zip https://github.com/gradium-ai/xn-ptts/releases/download/v0.10.2/phonon-31m-en-coreml.zip; python3 -I -m zipfile -e ph.zip .; }
@@ -29,7 +45,7 @@ say "faces, sound and graphics ready"
 ( cd 3d; [ -f plate_outback.png ] || "$PY" emu.py --cpu --plate >plate.log 2>&1 ); say "background ready"
 ( cd 3d; "$PY" emu.py --cpu --scale "$SCALE" --spp "$SPP" 2>&1 | grep --line-buffered -E "FRAME|rror" | awk 'NR%10==1{print;fflush()}' ); say "3D ready: $(ls 3d/frames/0*.png | wc -l) frames"
 ( cd hf; export HYPERFRAMES_SKIP_SKILLS=1; mkdir -p out; [ -d out/g ] || npx hyperframes render p/g --format png-sequence -o out/g -w 1 --no-browser-gpu >out/g.log 2>&1 || { tail -20 out/g.log; exit 1; } ); say "globe ready"
-"$PY" prep.py; ( cd rm; npx remotion render src/index.tsx Film out.mp4 --crf=16 --color-space=bt709 2>&1 | tail -3 )
+"$PY" prep.py; ( cd rm; npx remotion render src/index.tsx Film out.mp4 --chrome-mode="$MODE" --crf=16 --color-space=bt709 2>&1 | tail -3 )
 mkdir -p ../out; cp rm/out.mp4 ../out/emu-clip.mp4
 ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,duration -of compact ../out/emu-clip.mp4
 ffmpeg -hide_banner -i ../out/emu-clip.mp4 -af ebur128=peak=true -vf blackdetect=d=0.1 -f null - 2>&1 | grep -E "^ +(I|Peak):|black_start" || true
