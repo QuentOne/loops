@@ -1,0 +1,4 @@
+<string>:10: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:2: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:01.119  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:29.748  render           | Saved: '/home/user/loops/studio/emu/3d/plate_outback.png'
