@@ -7,7 +7,7 @@ def put(o,loc=None,rot=None,s=None):
     if KEYF[0] is not None:
         for q in('location','rotation_euler','scale'):o.keyframe_insert(q,frame=KEYF[0])
 exec(open(H_+'/poses.py').read())
-P['aaah']=dict(l=(158,24),r=(150,30),b=(-6,0,0),h=(-10,0,0),g=(22,-22));P['tremble']=dict(l=(76,-24),r=(76,-24),b=(3,0,0),h=(-9,0,-4));P['glance']=dict(l=(10,4),r=(30,20),b=(0,4,0),h=(-4,15,4));P['sit']=dict(l=(30,10),r=(30,10),b=(6,0,0),h=(0,0,0),g=(82,82));P['sitW']=dict(l=(150,26),r=(150,26),b=(-4,0,0),h=(-8,0,0),g=(82,82));P['hug']=dict(l=(74,-28),r=(74,-28),b=(6,0,0),h=(-9,0,0),g=(82,82));P['rideA']=dict(l=(10,4),r=(150,34),b=(-3,0,0),h=(-5,0,0));P['rideB']=dict(l=(10,4),r=(30,20),b=(0,0,0),h=(0,0,0));P['boast']=dict(l=(12,8),r=(96,-16),b=(-6,0,0),h=(-8,0,4));P['stroll']=dict(l=(10,8),r=(10,8),b=(3,0,0),h=(0,0,0));P['balance']=dict(l=(70,60),r=(70,60),b=(0,0,4),h=(0,0,-4));P['stand']=dict(l=(10,8),r=(10,8),b=(1,0,0),h=(0,0,0));P['look']=dict(l=(34,20),r=(34,20),b=(24,0,0),h=(26,0,0))
+P['aaah']=dict(l=(158,24),r=(150,30),b=(-6,0,0),h=(-10,0,0),g=(22,-22));P['tremble']=dict(l=(76,-24),r=(76,-24),b=(3,0,0),h=(-9,0,-4));P['glance']=dict(l=(10,4),r=(30,20),b=(0,4,0),h=(-4,15,4));P['rideW']=dict(l=(150,26),r=(6,0),b=(-3,0,0),h=(-6,0,0),g=(82,82));P['sit']=dict(l=(30,10),r=(6,0),b=(6,0,0),h=(0,0,0),g=(82,82));P['sitW']=dict(l=(150,26),r=(150,26),b=(-4,0,0),h=(-8,0,0),g=(82,82));P['hug']=dict(l=(74,-28),r=(74,-28),b=(6,0,0),h=(-9,0,0),g=(82,82));P['rideA']=dict(l=(10,4),r=(150,34),b=(-3,0,0),h=(-5,0,0));P['rideB']=dict(l=(10,4),r=(30,20),b=(0,0,0),h=(0,0,0));P['boast']=dict(l=(12,8),r=(96,-16),b=(-6,0,0),h=(-8,0,4));P['stroll']=dict(l=(10,8),r=(10,8),b=(3,0,0),h=(0,0,0));P['balance']=dict(l=(70,60),r=(70,60),b=(0,0,4),h=(0,0,-4));P['stand']=dict(l=(10,8),r=(10,8),b=(1,0,0),h=(0,0,0));P['look']=dict(l=(34,20),r=(34,20),b=(24,0,0),h=(26,0,0))
 view=lambda c_,l_,fov=43,ro=0,focus=None,fs=1.8,k=1:OUT.update(c=V(c_),l=V(l_),fov=fov,ro=ro,focus=focus or l_,fs=fs,k=k)
 def grow(t,s,K): # one springy spurt per time in K
     for t0,s1 in K:s=lerp(s,s1,back(cl((t-t0)/.2))) if t>t0 else s
@@ -21,7 +21,7 @@ def poofs(i0,n,t,t0,at,r=.8,d=.5,sz=1,up=.8):
     u=(t-t0)/d
     if 0<=u<1:
         for i in range(n):a=i*2.4+i0;put(puffs[(i0+i)%44],(at[0]+math.cos(a)*r*u**.5,at[1]+math.sin(a)*r*.6*u**.5,at[2]+up*u*(.5+.3*(i%3))),(u,a,0),sz*math.sin(math.pi*u**.5)*(.6+.22*(i%3)))
-def ride(t,at,s,K,gs=.62):person(t,'girl',(at[0]+.98*s,at[1]+.02*s,at[2]+2.70*s-1.05*gs),K,size=gs,d=.12) # sits on Milo's left shoulder
+def ride(t,at,s,K,gs=.62):person(t,'girl',(at[0]+1.16*s,at[1]+.02*s,at[2]+2.70*s-1.05*gs),K,size=gs,d=.12) # sits on Milo's left shoulder
 def cable(x,y,z0,z1):put(rope,(x,y,z0),(0,0,0),(1,1,max(.01,z1-z0)))
 def splash(t,t0,at,n=26,v=5):
     u=t-t0
@@ -34,7 +34,7 @@ def sa(t,l,d): # every lie makes you taller
 def sb(t,l,d): # the mayor over the rooftops
     person(t,'mayor',(CITY,4.2,0),[(0,'proud'),(on(1,'skyscraper')-.1,'tada')],size=3.35);u=io(cl(l/d));view((CITY+1.2-1.6*u,-19,1.6+1.5*u),(CITY,3,8.4+1.5*u),48,rad(-2+2*u),(CITY,3,9),6,6)
 def sc_(t,l,d): # the shoes
-    person(t,'mayor',(CITY,4.2,0),[(0,'stand')],size=3.35);k=max(0,math.sin(l*11))*cl(l/.1);put(CAST['mayor']['leg']['r'],None,(rad(-9*k),0,0));person(t,'lady',(CITY-1.28,-2.2,0),[(0,'look'),(on(1,'shoes'),'shrug')],yaw=24,size=.36);person(t,'cow',(CITY+1.3,-2.0,0),[(0,'think')],yaw=-28,size=.36)
+    person(t,'mayor',(CITY,4.2,0),[(0,'stand')],size=3.35);k=max(0,math.sin(l*11))*cl(l/.1);put(CAST['mayor']['leg']['r'],None,(rad(-9*k),0,0));person(t,'lady',(CITY-.98,-2.2,0),[(0,'look'),(on(1,'shoes'),'shrug')],yaw=24,size=.36);person(t,'cow',(CITY+.98,-2.0,0),[(0,'think')],yaw=-28,size=.36)
     view((CITY+.6-.5*l,-9.6,1.3),(CITY,2,1.75),38,.006*k,(CITY,2.4,1),3,2.2)
 def passers(t,y=0):
     for who,x,yy,ph,s in(('cow',-2.75,1.6,0,2.5),('lady',2.75,2.3,.4,2.45)):person(t,who,(x,yy+y,0),[(0,'stroll')],yaw=(12 if x<0 else -12),size=s);legs(who,t,.9,13,ph)
@@ -52,10 +52,10 @@ def sf(t,l,d): # from the bottom: the giants cannot fit
     b=on(3,'fit');S=1.34
     for who,yw,t0,r_ in(('lady',0,C['f']-.3,1.75),('cow',104,C['f']+.18,1.95),('mayor',-104,C['f']+.42,1.95)):
         u=back(cl((t-t0)/.26));rr=lerp(6,r_,u)+.10*math.sin(t*23+yw)*(t>b);L_=rr+3.2*S;y=rad(yw);person(t,who,(UP-math.sin(y)*L_,math.cos(y)*L_,14.35-.35*(t>b)*abs(math.sin(t*9+yw))),[(0,'stand')],tilt=(90,0),yaw=yw,size=S)
-    view((UP,0,.9+1.1*l/d),(UP+.02,.05,14),32,rad(8-10*l/d)+.006*math.sin(t*31)*(t>b),(UP,0,13.5),4)
+    view((UP,0,.9+1.1*l/d),(UP+.02,.05,14),36,rad(8-10*l/d)+.006*math.sin(t*31)*(t>b),(UP,0,13.5),4)
 def su(t,l,d): # far too deep for anyone up there
     S=1.34
-    for who,yw,r_ in(('lady',0,1.9),('cow',104,2.1),('mayor',-104,2.1)):L_=r_+3.2*S;y=rad(yw);person(t,who,(UP-math.sin(y)*L_,math.cos(y)*L_,14.35),[(0,'shiver')],tilt=(90,0),yaw=yw+2*math.sin(t*2+yw),size=S)
+    for who,yw,r_ in(('lady',0,1.45),('cow',150,1.5)):L_=r_+3.2*S;y=rad(yw);person(t,who,(UP-math.sin(y)*L_,math.cos(y)*L_,14.35),[(0,'shiver')],tilt=(90,0),yaw=yw+2*math.sin(t*2+yw),size=S)
     view((UP,0,1.6-1.3*l/d),(UP+.02,.05,14),46,rad(6*l/d),(UP,0,13.5),4)
 def dangle(t,x,y,z_,s=.78,K=((0,'tremble'),)):
     sw=math.sin(t*3.1);person(t,'milo',(x+.12*sw,y,z_),list(K),tilt=(0,4*sw),yaw=10*math.sin(t*1.7),size=s,wob=2);legs('milo',t,1.5,16);put(loop,(x+.12*sw,y,z_+1.72*s),(0,rad(4*sw),0),s);cable(x+.06*sw,y+.1,z_+3.3*s,z_+22)
@@ -76,32 +76,32 @@ def sj(t,l,d):person(t,'girl',SEAT,[(0,'hug'),(st(7)+.3,'hug')],yaw=-22,size=.62
 def sk(t,l,d): # terrified, then the first lie
     b=st(9)-.04;q=l/d;person(t,'milo',(WELL-.4,.1,0),[(0,'tremble'),(on(8,'lies')-.05,'up'),(b,'boast'),(on(9,'every')-.04,'cool')],yaw=10,size=.9,wob=7*(t<b));pool(sea(t),t);view((WELL-.1,-7.3+1.3*q,3.1),(WELL-.35,0,2.72),35,.004*math.sin(t*43)*(t<b),(WELL-.4,-.5,3),1.3,.85)
 def sl(t,l,d):
-    s=grow(t,.9,((GL,1.12),));person(t,'milo',(WELL-.7,.1,0),[(0,'cool'),(GL,'shock2'),(GL+.45,'up'),(st(22)+.1,'think'),(on(22,'idea')-.05,'boast')],size=s,yaw=8);person(t,'girl',SEAT,[(0,'hug'),(GL+.08,'sitW')],yaw=-16,size=.62);pool(sea(t),t);splash(t,GL,(WELL-.7,-.5,1),14,3);view((WELL+.1,-10.0+.9*l/d,3.4),(WELL+.05,0,2.95),38,jolt(t,(GL,)),(WELL,-.2,2.6),2)
+    s=grow(t,.9,((GL,1.12),));person(t,'milo',(WELL-.92,.1,0),[(0,'cool'),(GL,'shock2'),(GL+.45,'up'),(st(22)+.1,'think'),(on(22,'idea')-.05,'boast')],size=s,yaw=8);person(t,'girl',SEAT,[(0,'hug'),(GL+.08,'sitW')],yaw=-16,size=.62);pool(sea(t),t);splash(t,GL,(WELL-.7,-.5,1),14,3);view((WELL+.1,-10.0+.9*l/d,3.4),(WELL+.05,0,2.95),38,jolt(t,(GL,)),(WELL,-.2,2.6),2)
 def sm(t,l,d):
     a=on(11,'lifts');b=on(11,'shoulders');u=io(cl((t-a)/max(.2,b-a)));s=grow(t,1.12,((GM[0],1.27),(GM[1],1.42)));x=WELL-.62
-    K=[(0,'rideB'),(a,'grab'),(b,'rideB'),(st(12),'boast'),(GM[1],'rideA')];person(t,'milo',(x,.1,0),K,size=s);SH_=(x+.98*s,.1+.02*s,2.70*s-1.05*.62);P0=V(SEAT);p_=P0.lerp(V(SH_),u)+V((0,-.5,.9))*math.sin(math.pi*u);person(t,'girl',p_,[(0,'sitW'),(b,'sit'),(st(12),'sitW')],size=.62,yaw=-10*(1-u));pool(sea(t)+.25*cl(l/2),t);[splash(t,g,(x,-.5,1.2),14,3) for g in GM]
+    K=[(0,'rideB'),(a,'grab'),(b,'rideB'),(st(12),'boast'),(GM[1],'rideA')];person(t,'milo',(x,.1,0),K,size=s);SH_=(x+1.16*s,.1+.02*s,2.70*s-1.05*.62);P0=V(SEAT);p_=P0.lerp(V(SH_),u)+V((0,-.5,.9))*math.sin(math.pi*u);person(t,'girl',p_,[(0,'sitW'),(b,'sit'),(st(12),'rideW')],size=.62,yaw=-10*(1-u));pool(sea(t)+.25*cl(l/2),t);[splash(t,g,(x,-.5,1.2),14,3) for g in GM]
     w=io(cl((t-GM[0]+.05)/.4))*.5+io(cl((t-GM[1]+.05)/.4))*.5;view((WELL+.1,-9.9-1.2*w,3.5+.5*w),(WELL+.02,0,2.95+.75*w),38,jolt(t,GM),(WELL,-.2,3.2),2,1.1)
 def sn_(t,l,d): # two hundred lies of height
-    u=l/d;zz=-1+15*(.35*u+.65*u**2.2)+.22*abs(math.sin(t*9));person(t,'milo',(WELL-.62,.1,zz),[(0,'rideA')],size=1.42,wob=7);ride(t,(WELL-.62,.1,zz),1.42,[(0,'sitW')]);pool(zz+1.0-2.2*u,t);view((WELL+.1+.06*math.sin(t*23),-10.2,zz+4.6),(WELL+.02,0,zz+4.85),39,.008*math.sin(t*19),(WELL,-.2,zz+4),2,1.1)
+    u=l/d;zz=-1+15*(.35*u+.65*u**2.2)+.22*abs(math.sin(t*9));person(t,'milo',(WELL-.62,.1,zz),[(0,'rideA')],size=1.42,wob=7);ride(t,(WELL-.62,.1,zz),1.42,[(0,'rideW')]);pool(zz+1.0-2.2*u,t);view((WELL+.1+.06*math.sin(t*23),-10.2,zz+4.6),(WELL+.02,0,zz+4.85),39,.008*math.sin(t*19),(WELL,-.2,zz+4),2,1.1)
 def crowd(t,b,x=3.1,y=3.6,s=1.9,K='shock2'):
     for who,q,yy,yw in(('cow',-x,y,-14),('lady',x,y+.4,14)):person(t,who,(q,yy,0),[(0,'look'),(b,K)],yaw=yw,size=s)
 MS=2.05
 def so(t,l,d): # out they come
     b=on(13,'burst')-.1;u=back(cl((t-b)/.34));zz=lerp(-12.5,-1.5,u) if t>b else -12.5;crowd(t,b,3.3,3.4,1.9)
-    person(t,'milo',(-.7,.4,zz),[(0,'rideA')],size=MS,wob=4);ride(t,(-.7,.4,zz),MS,[(0,'sitW')],.72);e=t-b
+    person(t,'milo',(-.7,.4,zz),[(0,'rideA')],size=MS,wob=4);ride(t,(-.7,.4,zz),MS,[(0,'rideW')],.72);e=t-b
     if e>0:
         for i,o in enumerate(bits):
             Q=random.Random(i+3);a=Q.uniform(0,6.28);v=Q.uniform(3,8.5);vz=Q.uniform(7,15);zq=.9+vz*e-9.5*e*e;h_=.2;put(o,(2*math.cos(a)+math.cos(a)*v*min(e,vz/9.5),2*math.sin(a)-.3+math.sin(a)*v*.8*min(e,vz/9.5),max(h_,zq)),(e*Q.uniform(-9,9)*(zq>h_),e*Q.uniform(-9,9)*(zq>h_),a),1)
     poofs(0,20,t,b,(0,-.6,.4),3.2,.8,2.3,2.6);poofs(20,20,t,b+.12,(0,-.8,.2),3.8,.9,2.0,1.6);view((.3,-16.8,3.2),(.05,0,4.6),44,jolt(t,(b,),.04)+.004*math.sin(t*47)*(t<b),(0,-.5,4.5),3,2.6)
 def sv(t,l,d): # silence
-    x=-.35;person(t,'milo',(x,1.2,0),[(0,'rideA'),(C['v']+.7,'rideB')],size=MS);ride(t,(x,1.2,0),MS,[(0,'sitW'),(C['v']+.9,'sit')],.72)
+    x=-.35;person(t,'milo',(x,1.2,0),[(0,'rideA'),(C['v']+.7,'rideB')],size=MS);ride(t,(x,1.2,0),MS,[(0,'rideW'),(C['v']+.9,'sit')],.72)
     for who,q,y,yw,s in(('cow',-3.0,-1.6,-128,1.15),('lady',3.0,-1.4,128,1.1),('mayor',-3.9,3.4,-40,1.9)):person(t,who,(q,y,0),[(0,'up')],yaw=yw,size=s)
     for i,o in enumerate(bits[:16]):Q=random.Random(i+3);a=Q.uniform(3.3,6.1);r=Q.uniform(2.6,4.6);put(o,(r*math.cos(a),r*math.sin(a)+.6,.2),(0,0,a),.8)
     q=l/d;view((.2,-19.5+1.0*q,4.4),(.0,0,4.75),43,0,(0,0,5),3,2.4)
 def sp(t,l,d,s=MS,K=None,G=None):
     x=-1.0;person(t,'milo',(x,1,0),K or [(0,'rideB'),(st(15),'glance')],size=s);ride(t,(x,1,0),s,G or [(0,'sit')],.78);crowd(t,0,4.6,5.2,1.8,'up');q=l/d;view((.25-.2*q,-12.6+.6*q,6.9),(-.02,1,6.75),39,jolt(t,(GS,),.03),(0,0,7),1.8,1.5)
 def sq_(t,l,d):x=-1.0;person(t,'milo',(x,1,0),[(0,'rideB'),(st(17),'cool')],size=MS);ride(t,(x,1,0),MS,[(0,'sit')],.78);q=l/d;view((-.5,-10.8+.9*q,6.9),(-.62,1,6.5),33,rad(1.5),(-1,0,7.3),1.3,1.1)
-def ss(t,l,d):sp(t,l,d,grow(t,MS,((GS,MS*1.14),)),[(0,'cool'),(GS,'drop'),(GS+.55,'glance')],[(0,'sit'),(GS,'sitW'),(GS+.5,'sit')])
+def ss(t,l,d):sp(t,l,d,grow(t,MS,((GS,MS*1.14),)),[(0,'cool'),(GS,'drop'),(GS+.55,'glance')],[(0,'sit'),(GS,'rideW'),(GS+.5,'sit')])
 FN=dict(t=st_,u=su,v=sv,a=sa,b=sb,c=sc_,d=sd,e=se,f=sf,g=sg,h=sh,i=si,j=sj,k=sk,l=sl,m=sm,n=sn_,o=so,p=sp,q=sq_,s=ss)
 WHERE={**{k:(('street','day'),'day') for k in'adt'},**{k:(('city',),'day') for k in'bc'},**{k:(('street','night','well'),'night') for k in'eg'},**{k:(('up',),'up') for k in'fu'},**{k:(('in',),'well') for k in'hijklmn'},**{k:(('street','night'),'night') for k in'opqsv'}}
 def scene(k,t): # show only the set in use

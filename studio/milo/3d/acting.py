@@ -10,7 +10,7 @@ C=dict(a=0,b=st(1)-.08,c=on(1,'and')-.05,d=st(2)-.08,r=on(2,'so')-.05,t=st(20)-.
 FLAT=('r',)
 SHOTS=sorted(C.items(),key=lambda k:k[1]);z=(0,0)
 # every growth spurt: the picture, the +1 INCH sticker and the sound all use these times
-GA=[.3,on(0,'lie')+.05,on(0,'taller')];GL=on(10,'inch');GM=[on(12,'astronaut')+.1,on(12,'soup')+.05];GS=on(18,'inch')+.05;GROW=[*GA,GL,*GM,GS]
+GA=[.3,on(0,'lie')+.05,on(0,'taller')];GL=on(10,'inch');GM=[on(12,'pirate')+.1,on(12,'soup')+.05];GS=on(18,'inch')+.05;GROW=[*GA,GL,*GM,GS]
 MUG=on(20,'cup')-.06
 TALK=dict(milo=(9,12,17),girl=(7,15))
 F=dict(

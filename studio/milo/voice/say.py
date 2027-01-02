@@ -3,7 +3,7 @@ os.environ.setdefault('ORT_THREADS','1')
 from fractions import Fraction
 from multiprocessing import get_context
 from lib import *
-HZ=190;FPS=30;TAIL=1.7;TAKES=14;MORE={12:34};D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../3d/') # Trevor, lifted to 190 Hz by plain resampling
+HZ=190;FPS=30;TAIL=1.7;TAKES=14;MORE={12:24};D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../3d/') # Trevor, lifted to 190 Hz by plain resampling
 L=[l.rstrip('\n').split('|') for l in open(D+'../script.txt') if l.strip() and l[0]!='#'];IDS=[int(l[0]) for l in L];L=[l[1:] for l in L] # pause after the line | text, *word* = coloured
 def times(a,want):
     q=R.create_stream();q.accept_waveform(16000,np.concatenate([np.zeros(4800,'f'),sg.resample_poly(a,2,3).astype('f'),np.zeros(4800,'f')]));R.decode_stream(q);W=[]
