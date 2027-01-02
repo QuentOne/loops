@@ -1,0 +1,11 @@
+@font-face{font-family:Lilita;src:url(Lilita.ttf)}
+*{box-sizing:border-box;margin:0}
+html,body{margin:0;background:transparent}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Lilita;color:#fff}
+.abs{position:absolute;left:0;top:0}
+.fill{position:absolute;inset:0}
+.room{background:radial-gradient(circle at 50% 42%,#6a3fc4 0,#40237f 42%,#221046 100%)}
+.rays{position:absolute;left:-700px;top:-340px;width:2480px;height:2480px;background:repeating-conic-gradient(rgba(255,255,255,.055) 0 10deg,transparent 10deg 20deg);border-radius:50%}
+.dots{position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.10) 3px,transparent 4px) 0 0/34px 34px;-webkit-mask:linear-gradient(transparent 55%,#000)}
+.slab{border-radius:34px;box-shadow:inset 0 7px 0 rgba(255,255,255,.35),inset 0 -12px 0 rgba(0,0,0,.18),0 18px 0 var(--d),0 34px 40px rgba(10,0,30,.45)}
+.ink{-webkit-text-stroke:18px #1b1030;paint-order:stroke fill}

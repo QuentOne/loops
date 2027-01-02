@@ -73,7 +73,15 @@ def setf(f):
     KEYF[0]=None;LAST[:]=list(TOUCH.values());sc.frame_set(f)
 Fs=[int(float(x)*FPS+.001)+1 for x in arg('still','').split(',')] if '--still' in sys.argv else list(range(1,N+1))
 Fs=[f for f in Fs if shot(f)[1][0] not in FLAT][int(arg('off',0))::int(arg('mod',1))];out=arg('out',HERE+'/frames');os.makedirs(out,exist_ok=True);T0=time.time();n_=0
-for f in Fs:
+import subprocess
+def todo(): # with QUEUE set, several machines share the frames: each takes the next 8 when it is free
+    q=os.environ.get('QUEUE')
+    if not q or '--still' in sys.argv:yield from Fs;return
+    while True:
+        k=int(subprocess.run(['bash',HERE+'/../next.sh',q],capture_output=True,text=True,check=True).stdout)
+        if k*8>=len(Fs):return
+        yield from Fs[k*8:k*8+8]
+for f in todo():
     p=f'{out}/{f:04d}.png'
     if os.path.exists(p) and '--still' not in sys.argv:continue
     setf(f);sc.render.filepath=f'{out}/tmp_{f}.png';bpy.ops.render.render(write_still=True);os.replace(f'{out}/tmp_{f}.png',p);n_+=1;print('FRAME',f,'avg',round((time.time()-T0)/n_,2),flush=True)
