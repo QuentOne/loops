@@ -6,7 +6,7 @@
 4|.20|But I have *never* left the ground.
 5|.22|I worry about *everything,* so the kids at school call me *Brick.*
 6|.06|My mom always says,
-7|.32|Worry is just *love* in heavy *shoes.*
+7|.32|Worry is just *love* wearing heavy *shoes.*
 8|.24|Then a *clown* came to my sister's birthday, and he was way too *funny.*
 9|.18|Almost the *whole* town laughed so hard, they floated past the *clouds,* straight toward *space.*
 10|.24|I was the only one too *worried* to laugh.
@@ -19,7 +19,7 @@
 18|.30|And for the first time in my *life,* I felt *happy.*
 19|.24|My feet *left* the ground.
 20|.22|We were all floating *away,* when I *remembered.*
-21|.26|Worry is just *love* in heavy *shoes.*
+21|.26|Worry is just *love* wearing heavy *shoes.*
 22|.12|So I *worried.*
 25|.08|What if my sister got *cold?*
 26|.08|What if Mom got *lost?*

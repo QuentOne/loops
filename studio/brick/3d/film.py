@@ -75,9 +75,10 @@ if not PLATE:
     STR=mat('#FFF6E0',.8,emit=.25);strs=[root(lathe([(.001,0),(.03,0),(.03,1),(.001,1)],STR,None,FAR,n=8)) for _ in range(22)]
     cone=root(empty(loc=FAR));lathe([(.001,-.5),(.03,-.5),(.24,.05),(.001,.05)],mat('#D9974A',.8,bump=.6,scale=14),cone,n=20);blob(.27,mat('#FF9EC0',.5,coat=.3),cone,(0,0,.2),amp=.15);blob(.22,mat('#FFF1D6',.5,coat=.3),cone,(0,0,.52),amp=.15)
     pie=root(empty(loc=FAR));lathe([(.001,0),(.46,0),(.62,.16),(.001,.16)],mat('#D9974A',.8),pie,rot=(math.pi/2,0,0),n=28);CRM=mat('#FFFDF7',.5,coat=.4);blob(.52,CRM,pie,(0,-.2,0),amp=.35,sub=4,sq=(1.05,.42,1));[blob(.15,CRM,pie,(.5*math.cos(a),-.22,.5*math.sin(a)),amp=.4,seed=j,sub=2) for j,a in enumerate((.3,1.5,2.8,4.1,5.2))]
-    pants=root(empty(loc=FAR));PM=mat('#2A3152',.85,bump=.3,scale=10);[box(.76,.86,.86,PM,pants,(s*.37,0,.56),.07) for s in(-1,1)];box(1.52,.9,.26,PM,pants,(0,0,1.06),.07);[box(.78,.88,.12,mat('#FFD23F',.7),pants,(s*.37,0,.26),.03) for s in(-1,1)];box(.2,.94,.2,GOLD,pants,(0,0,1.06),.04)
+    pants=root(empty(loc=FAR));PM=mat('#2A3152',.85,bump=.3,scale=10);[box(.74,.88,.9,PM,pants,(s*.43,0,.56),.07,rot=(0,rad(-9*s),0)) for s in(-1,1)];box(1.52,.9,.26,PM,pants,(0,0,1.06),.07);[box(.79,.93,.18,mat('#FFD23F',.7),pants,(s*.48,0,.2),.04,rot=(0,rad(-9*s),0)) for s in(-1,1)];box(.2,.94,.2,GOLD,pants,(0,0,1.06),.04)
     brk=root(empty(loc=FAR));box(1.25,.62,.5,mat('#C4512F',.9,bump=.8,scale=14,c2='#A8401F'),brk,r=.05)
     ladder=root(empty(loc=FAR));LM=mat('#D9DEE8',.35,metal=.4);[box(.14,.14,26,LM,ladder,(s*.62,0,-13),.03) for s in(-1,1)];[box(1.24,.12,.12,RED,ladder,(0,0,-.5-i*.75),.03) for i in range(30)]
+    FLF=mat('#FFFFFF',1,emit=.25);fluff=[root(blob(.3,FLF,None,FAR,amp=.4,seed=i,sub=3)) for i in range(38)]
     BILL=mat('#5FBF6A',.8);bills=[root(box(.5,.02,.26,BILL,None,FAR,.01,1)) for _ in range(12)]
     papers=[root(box(.5,.02,.66,WHITE,None,FAR,.01,1)) for _ in range(6)]
     ST=[mat('#CDBFA8',.9,bump=.6,scale=6,c2='#B8A98F'),mat('#D9CDB8',.9,bump=.6,scale=6,c2='#C4B69C')];Q=random.Random(8)
@@ -121,7 +122,7 @@ if not PLATE:
     Q=random.Random(2);[blob(Q.uniform(.06,.15),mat('#DCE7FF',1,emit=5),None,(SKY+Q.uniform(-30,30),66,Q.uniform(4,62)),amp=0,sub=1) for i in range(130)];MN=mat('#FFF3CF',1,emit=2.2);lathe([(.001,0),(5,0),(5,.1),(.001,.1)],MN,None,(SKY+7,64,32),(math.pi/2,0,0),n=64);[lathe([(.001,0),(r,0),(r,.05),(.001,.05)],mat('#EBD9A6',1,emit=1.7),None,(SKY+7+a,63.8,32+b),(math.pi/2,0,0),n=24) for a,b,r in((-1.5,1.3,1),(1.5,-.8,1.3),(.5,2.5,.6),(-1.2,-2.2,.7))];endset('stars')
 exec(open(H_+'/light.py').read());SUN=[q for q in col.objects if q.type=='LIGHT' and q.data.type=='SUN'][0];bgn=sc.world.node_tree.nodes['Background']
 K_=(3.4,2.6,4.6)
-MOOD=dict(day=('#FFEFD2','#3FA4F0',.85,'#FFE9C4',3.7,'#FFF2DC',120,'#9ADCFF',260,K_),gold=('#FFD79A','#F0876A',.8,'#FFB060',3.3,'#FFE2BC',150,'#FFA070',300,K_),sky=('#BDE4FF','#2F86E0',.9,'#FFF0D8',3.3,'#FFF2DC',130,'#9ADCFF',260,K_),space=('#4F7FE0','#0A1036',.6,'#C9D6FF',1.5,'#FFE6C8',260,'#8FB0FF',380,K_),hall=('#FFE8C8','#FFD9A8',.55,'#FFE0B0',1.1,'#FFEBCF',210,'#FFC88A',90,(2.6,1.4,4.4)),room=('#F4F0E0','#E8F0F0',.9,'#FFFFFF',0,'#FFF4E0',330,'#BFE3FF',60,(3,1,1.5)))
+MOOD=dict(day=('#FFEFD2','#3FA4F0',.85,'#FFE9C4',3.7,'#FFF2DC',120,'#9ADCFF',260,K_),gold=('#FFE6BC','#86B4E6',.95,'#FFD2A0',3.6,'#FFF0DC',140,'#FFB98A',300,K_),sky=('#BDE4FF','#2F86E0',.9,'#FFF0D8',3.3,'#FFF2DC',130,'#9ADCFF',260,K_),space=('#4F7FE0','#0A1036',.6,'#C9D6FF',1.5,'#FFE6C8',260,'#8FB0FF',380,K_),hall=('#FFE8C8','#FFD9A8',.55,'#FFE0B0',1.1,'#FFEBCF',210,'#FFC88A',90,(2.6,1.4,4.4)),room=('#F4F0E0','#E8F0F0',.9,'#FFFFFF',0,'#FFF4E0',330,'#BFE3FF',60,(3,1,1.5)))
 def mood(a,k=1,b=None,u=0): # u blends from mood a to mood b
     A_,B_2=MOOD[a],MOOD[b or a];c=lambda i:[p+(q-p)*u for p,q in zip(lin(A_[i]),lin(B_2[i]))];n=lambda i:A_[i]+(B_2[i]-A_[i])*u
     rp.color_ramp.elements[0].color=c(0);rp.color_ramp.elements[1].color=c(1);bgn.inputs[1].default_value=n(2);SUN.data.color=c(3)[:3];SUN.data.energy=n(4);key_l.data.color=c(5)[:3];key_l.data.energy=n(6)*k;rim_l.data.color=c(7)[:3];rim_l.data.energy=n(8)*k;rim_l.location=A_[9]
