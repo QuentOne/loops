@@ -1,0 +1,4 @@
+<string>:10: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:2: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:00.717  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:46.043  render           | Saved: '/home/user/loops/studio/milo/3d/plate_night.png'
