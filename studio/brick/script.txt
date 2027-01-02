@@ -1,0 +1,28 @@
+# id|pause after|text. Ids name lines in the cut list, so new lines can be added anywhere
+0|.20|In *this* world, being *happy* makes you *float.*
+1|.18|You see, one *smile* lifts your feet, but laugh too *hard,* and you're *gone.*
+2|.14|My teacher grades homework on the *ceiling.*
+3|.22|My grandpa won the *lottery,* so now we fly him like a *kite.*
+4|.20|But I have *never* left the ground.
+5|.22|I worry about *everything,* so the kids at school call me *Brick.*
+6|.06|My mom always says,
+7|.32|Worry is just *love* in heavy *shoes.*
+8|.24|Then a *clown* came to my sister's birthday, and he was way too *funny.*
+9|.18|Almost the *whole* town laughed so hard, they floated past the *clouds,* straight toward *space.*
+10|.24|I was the only one too *worried* to laugh.
+11|.18|A fireman caught my *sister,* but he felt like a *hero,* so he floated off *too.*
+12|.50|Our grumpy *principal* held on the longest, until the fireman's *pants* fell on his *head.*
+13|.34|Now *nobody* was left on the ground, except *me.*
+15|.16|So I grabbed Grandpa's *kite* string, Grandpa grabbed my *sister,* and she grabbed *everybody* else.
+16|.05|I pulled them closer, until my sister yelled,
+17|.26|You're *doing* it!
+18|.30|And for the first time in my *life,* I felt *happy.*
+19|.24|My feet *left* the ground.
+20|.22|We were all floating *away,* when I *remembered.*
+21|.26|Worry is just *love* in heavy *shoes.*
+22|.12|So I *worried.*
+25|.08|What if my sister got *cold?*
+26|.08|What if Mom got *lost?*
+27|.16|What if the *clown* needed to *pee?*
+23|.34|And *boom,* I dropped like a *brick,* and pulled the *whole* town down with me.
+24|0|Now the town still floats every *Sunday,* but everybody wants to be tied to *Brick.*

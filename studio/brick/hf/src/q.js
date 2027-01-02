@@ -1,0 +1,9 @@
+// everything Brick worries about, piling up on one small boy
+const rays=el('rays',$('#bg')),w=$('#w');
+const B=el('abs',w);B.style.cssText='left:390px;top:960px;width:300px;height:640px;transform-origin:50% 100%';
+const b=(l,t,W,H,bg,r=18,p=B)=>{const d=el('abs',p);d.style.cssText=`left:${l}px;top:${t}px;width:${W}px;height:${H}px;background:${bg};border-radius:${r}px;box-shadow:inset -12px -12px 0 rgba(0,0,0,.14)`;return d};
+b(60,420,84,150,'#33415E',12);b(156,420,84,150,'#33415E',12);b(34,540,124,80,'#23273A',20);b(142,540,124,80,'#23273A',20);b(4,216,56,200,'#E5322D');b(240,216,56,200,'#E5322D');b(48,206,204,224,'#E5322D');b(50,4,200,206,'#F2B98E',46);b(44,-20,212,76,'#6B3F24',34);
+for(const q of [102,178]){b(q-24,82,68,76,'#fff',40);const p=b(q,108,24,30,'#26161C',14);p.style.boxShadow='none'}b(118,176,64,13,'#26161C',7);
+const floor=el('abs',w);floor.style.cssText='left:0;top:1572px;width:1080px;height:400px;background:#2C1858;border-top:12px solid #8C6BE0';
+const N_=[['DID I LOCK<br>THE DOOR?',270,250,-5,'#FFD23F','#C98A12'],['IS THE FISH<br>OKAY?',800,330,4,'#3BC4F2','#1579A6'],['WHAT IF<br>IT RAINS?',265,560,3,'#FF8A3D','#B9501A'],["WHAT IF IT<br>DOESN'T?",815,640,-4,'#3BE07A','#178A45'],['WHO IS<br>THAT?!',200,880,-6,'#F26D85','#A8324C'],['AM I A<br>FISH?',885,930,6,'#B98CF2','#6F3FB8']].map(([t,x,y,r,c,d])=>{const e=el('abs slab',w,t);e.style.cssText=`left:${x-215}px;top:${y-95}px;width:430px;padding:22px 10px 30px;text-align:center;font-size:72px;line-height:1.02;color:#2A1236;background:${c};--d:${d}`;return [e,r]});
+start(t=>{tf(rays,{r:t*9});const step=(DUR-.25)/N_.length;let hit=0;N_.forEach(([e,r],i)=>{const a=.05+i*step;tf(e,{s:pop(t,a,.18),r:r+1.5*Math.sin(t*7+i)});hit+=spr(t,a+.05,26,9)});tf(B,{x:5*Math.sin(t*43),sx:1+.07*hit,sy:1-.09*hit-.06*U(t,0,DUR)})});
