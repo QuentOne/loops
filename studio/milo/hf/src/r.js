@@ -10,5 +10,5 @@ function man(x,k,h,c){ // blocky figure whose legs are as long as the lies
 const A=man(210,1.35,2900,{top:'#2D3358',legs:'#3A4170',skin:'#F0B48A',hair:'#14161F',brim:'#14161F'}),B=man(545,1.1,1010,{top:'#8E6CC0',legs:'#51407A',skin:'#C98A5E',hair:'#2A1C16'}),M=man(850,.62,270,{top:'#FF8A3D',legs:'#3E5C8A',skin:'#F2B98E',hair:'#1AA6A0',brim:'#148780'});
 const tag=(x,y,t,bg,d,fs,W)=>{const e=el('abs slab',w,t);e.style.cssText=`left:${x-W/2}px;top:${y}px;width:${W}px;height:${fs*1.45}px;line-height:${fs*1.4}px;text-align:center;font-size:${fs}px;background:${bg};--d:${d}`;return e};
 const ta=tag(210,1490,'1,500 FT','#E5322D','#8E1414',78,350),tb=tag(545,1490,'60 FT','#8E6CC0','#51407A',78,270),tm=tag(850,1490,'5 FT','#FFD23F','#C98A12',78,230);tm.style.color='#3A1F0A';
-start(t=>{tf(rays,{r:t*9});const z=E.io(U(t,SM-.02,.42)),s=lerp(1,2.05,z)+.03*Math.max(0,t-MA);tf(w,{x:lerp(0,-290,z),y:lerp(0,-360,z)+lerp(190,0,E.o(U(t,0,.5))),s});
+start(t=>{tf(rays,{r:t*9});const z=E.io(U(t,MA-.08,.42)),s=lerp(1,1.75,z)+.03*Math.max(0,t-MA);tf(w,{x:lerp(0,-270,z),y:lerp(-130,-330,z)+lerp(1300,0,E.io(U(t,0,.6))),s});
   [[A,0],[B,.07],[M,.14]].forEach(([e,a],i)=>tf(e,{sy:.25+.75*pop(t,a-.06,.3),sx:1,r:i<2?1.2*Math.sin(t*5+i):0}));[[ta,.16],[tb,.24],[tm,.32]].forEach(([e,a])=>tf(e,{s:pop(t,a)*(e===tm?1+.12*spr(t,MA,16,5):1)}))});

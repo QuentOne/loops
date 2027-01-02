@@ -15,5 +15,5 @@ def sc(n,a,b,V,css='',body='',js=(),bg='<div class="fill room" id="bg"></div>'):
 {EX.get(n,'')}
 {open(f'{HF}/src/{n}.js').read()}</script></body></html>''')
 GEO=('d3-array.min.js','d3-geo.min.js','topojson-client.min.js','world.js');EX={}
-sc('r',C['r'],C['e'],dict(SM=on(2,'smallest'),MA=on(2,'man')),body='<div id="w" class="fill"></div>')
+sc('r',C['r'],C['t'],dict(SM=on(2,'smallest'),MA=on(2,'man')),body='<div id="w" class="fill"></div>')
 json.dump(dict(scenes=S,cuts={k:round(v,4) for k,v in SHOTS},words=WD,dur=DUR,N=N,fps=FPS,grow=GROW),open(HF+'/edit.json','w'));shutil.copy(HF+'/edit.json',HF+'/../rm/src/edit.json');print(S)

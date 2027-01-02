@@ -5,8 +5,8 @@ from acting import *
 W=WD;SR=48000;EVT=[];ev=lambda t,k,g=1,p=1:EVT.append((t,k,g,p));many=lambda t0,dt,n,k,g,f:[ev(t0+dt*q,k,g,f(q)) for q in range(n)];L=lambda l,w,n=1:on(l,w,n)
 # few effects on purpose: one signature sound for growing, and one each for the fall, the rope, the water and the burst
 for k,t in enumerate(GROW):ev(t,'grow',1,1+.05*(k%3))
-ev(on(2,'milo')+.41,'mug',1);ev(on(3,'falls')+.02,'fall',1);ev(on(5,'snaps'),'snap',1);ev(on(5,'water'),'water',1);ev(on(13,'burst')-.1,'boom',1);ev(on(13,'burst')-.08,'rubble',1)
-SEC=((0,C['e']-.1,'b'),(C['e'],C['j']-.05,'s'),(st(9)+.05,st(15)-.1,'b'),(GS+.1,DUR-.7,'b'))
+ev(MUG,'mug',1);ev(on(3,'falls')+.02,'fall',1);ev(on(5,'snaps'),'snap',1);ev(on(5,'water'),'water',1);ev(on(13,'burst')-.1,'boom',1);ev(on(13,'burst')-.08,'rubble',1)
+SEC=((0,C['e']-.1,'b'),(C['e'],C['j']-.05,'s'),(st(9)+.05,st(24)-.12,'b'),(GS+.1,DUR-.7,'b'))
 E=dict(events=sorted(EVT))
 M=int(DUR*SR);rng=np.random.default_rng(3);v=sf.read('voice.wav')[0][:M];v=np.pad(v,(0,M-len(v)));T=lambda d:np.arange(int(d*SR))/SR;bp=lambda x,a,b:sosfilt(butter(2,[a,b],'bp',fs=SR,output='sos'),x);nz=lambda t:rng.normal(size=len(t));fx=np.zeros(M+SR*2);S=np.sin;P2=2*np.pi
 def coin(p):t=T(.5);return sum(a*S(P2*h*p*t)*np.exp(-t*q) for h,a,q in((2093,.5,9),(3136,.6,8),(5230,.3,14),(7400,.15,22)))

@@ -1,19 +1,25 @@
-.24|In *this* world, every *lie* you tell makes you one inch *taller.*
-.16|The mayor is taller than a *skyscraper,* and he blames his *shoes.*
-.34|But Milo has *never* lied, so he's the *smallest* man in town.
-.18|One night, a little girl *falls* down a deep well, and the giants can't *fit* inside.
-.18|So they tie a *rope* around Milo and lower him *down.*
-.26|He finds her, but the rope *snaps,* and the water starts *rising.*
-.06|She whispers,
-.42|Are we going to be *okay?*
-.28|Milo is *terrified,* so for the first time ever, he *lies.*
-.26|Of course, I do this *every* day.
-.34|And he grows one *inch.*
-.06|So he lifts her onto his shoulders and shouts,
-.16|I'm an *astronaut,* and I invented *soup!*
-.40|She laughs all the way up, and two *hundred* lies later, they *burst* out of the well.
-.06|Outside, she asks him,
-.36|Were you *scared* down there?
-.08|Milo smiles and says,
-.50|Not even for a *second.*
-0|And he grows one more *inch.*
+# id|pause after|text. Ids name lines in the cut list, so new lines can be added anywhere
+0|.24|In *this* world, every *lie* you tell makes you one inch *taller.*
+1|.16|The mayor is taller than a *skyscraper,* and he blames his *shoes.*
+2|.34|But Milo has *never* lied, so he's the *smallest* man in town.
+20|.34|People even use his head as a *cup* holder.
+3|.18|One night, a little girl *falls* down a deep well, and the giants can't *fit* inside.
+4|.18|So they tie a *rope* around Milo and lower him *down.*
+5|.26|He finds her, but the rope *snaps,* and the water starts *rising.*
+21|.42|Now *nobody* up there can reach them.
+6|.06|She whispers,
+7|.42|Are we going to be *okay?*
+8|.28|Milo is *terrified,* so for the first time ever, he *lies.*
+9|.26|Of course, I do this *every* day.
+10|.34|And he grows one *inch.*
+22|.24|That's when Milo gets an *idea.*
+11|.06|So he lifts her onto his shoulders and shouts,
+12|.16|I'm an *astronaut,* and I invented *soup!*
+23|.22|And with every *single* lie, they rise a little *higher.*
+13|.40|She laughs all the way up, and two *hundred* lies later, they *burst* out of the well.
+24|.75|The whole town stares at Milo in *silence.*
+14|.06|Then the girl asks him,
+15|.36|Were you *scared* down there?
+16|.08|Milo smiles and says,
+17|.50|Not even for a *second.*
+18|0|And he grows one more *inch.*
